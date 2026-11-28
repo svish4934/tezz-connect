@@ -41,7 +41,7 @@ jobs:
           preview_url="$(printf '%s\\n' "$output" | grep -Eo 'https://pr-[^"]+[.]workers[.]dev' | head -n 1)"
           test -n "$preview_url" || { echo "Wrangler did not return a PR Preview URL"; exit 1; }
           preview_base="${preview_url%/}"
-          while IFS='|' read -r route expected_heading; do
+          while IFS='|' read -r route expected_heading expected_count expected_slug; do
             echo "Smoke testing ${route}"
             body="$(curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-all-errors "$preview_base$route")"
             if ! printf '%s' "$body" | grep -Fq "<h1>${expected_heading}</h1>"; then
@@ -49,13 +49,22 @@ jobs:
               printf '%s\n' "$body" | head -c 1200
               exit 1
             fi
-            echo "PASS ${route}: ${expected_heading}"
+            actual_count="$(printf '%s' "$body" | grep -o 'class="tb-card"' | wc -l | tr -d ' ')"
+            if [ "$actual_count" -ne "$expected_count" ]; then
+              echo "::error::Preview route ${route} returned ${actual_count} static article cards; expected ${expected_count}"
+              exit 1
+            fi
+            if ! printf '%s' "$body" | grep -Fq "href=\"/blog/${expected_slug}/\""; then
+              echo "::error::Preview route ${route} is missing its expected category-specific article link: ${expected_slug}"
+              exit 1
+            fi
+            echo "PASS ${route}: ${expected_heading} (${actual_count} cards; verified ${expected_slug})"
           done <<'ROUTES'
-          /blog/category/broadband-isp-insights/|Broadband & ISP Insights
-          /blog/category/internet-in-everyday-life/|Internet in Everyday Life
-          /blog/category/internet-problems-fixes/|Internet Problems & Fixes
-          /blog/category/internet-speed-performance/|Internet Speed & Performance
-          /blog/category/internet-technology-updates/|Internet Technology & Updates
+          /blog/category/broadband-isp-insights/|Broadband & ISP Insights|4|what-to-check-before-buying-broadband-plan
+          /blog/category/internet-in-everyday-life/|Internet in Everyday Life|6|video-calls-lag-good-internet-speed
+          /blog/category/internet-problems-fixes/|Internet Problems & Fixes|6|strong-wifi-signal-slow-internet
+          /blog/category/internet-speed-performance/|Internet Speed & Performance|1|different-speed-test-results
+          /blog/category/internet-technology-updates/|Internet Technology & Updates|20|internet-in-2040-2075-2125-scenarios-not-predictions
           ROUTES
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
       - name: Comment Preview URL on pull request
