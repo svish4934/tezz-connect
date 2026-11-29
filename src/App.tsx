@@ -291,17 +291,17 @@ function NetworkStarterTools() {
     }
   }
   return <div className="starter-tools-stack">
-    <div className="starter-tools-heading"><span className="section-kicker">NEW · FREE NETWORK UTILITIES</span><h3>Three practical tools to get more from your connection.</h3><p>These checks run on demand. No account is required, and DNS queries are sent to Cloudflare's public DNS resolver.</p></div>
+    <div className="starter-tools-heading"><span className="section-kicker">NEW · FREE NETWORK UTILITIES</span><h3>Three practical tools to get more from your connection.</h3><p>Run each tool only when you need it. No account is required.</p></div>
     <div className="starter-tool-grid">
       <article className="starter-tool-card">
-        <div className="starter-tool-icon"><Globe2 size={20}/></div><span className="section-kicker">TOOL 01</span><h3>My public IP address</h3>
+        <div className="starter-tool-card-head"><div className="starter-tool-icon"><Globe2 size={20}/></div><div><span className="section-kicker">TOOL 01</span><h3>My public IP address</h3></div></div>
         <p>See the public IP address that your request presents to the TEZZ network edge. This is not your device's private Wi-Fi address.</p>
         <div className="starter-result-value" aria-live="polite">{ip || 'Not checked'}</div><div className="starter-result-caption">{ipStatus}</div>
         <button className="doctor-run-test" onClick={checkPublicIp} disabled={ipLoading}>{ipLoading ? 'Checking…' : ip ? 'Check again' : 'Detect my IP'} <span aria-hidden="true">→</span></button>
         <small className="starter-privacy-note">Privacy: the edge already receives your IP to deliver this page. This endpoint returns it to your browser only; TEZZ does not save it in a database.</small>
       </article>
       <article className="starter-tool-card">
-        <div className="starter-tool-icon"><Search size={20}/></div><span className="section-kicker">TOOL 02</span><h3>DNS lookup</h3>
+        <div className="starter-tool-card-head"><div className="starter-tool-icon"><Search size={20}/></div><div><span className="section-kicker">TOOL 02</span><h3>DNS lookup</h3></div></div>
         <p>Look up common DNS records to understand how a domain points to services on the internet.</p>
         <form className="starter-dns-form" onSubmit={lookupDns}>
           <label htmlFor="tezz-dns-domain">Domain name</label><input id="tezz-dns-domain" value={hostname} onChange={event=>setHostname(event.target.value)} placeholder="example.com" autoComplete="url"/>
@@ -309,10 +309,10 @@ function NetworkStarterTools() {
           <button className="doctor-run-test" type="submit" disabled={dnsLoading}>{dnsLoading ? 'Looking up…' : 'Look up DNS'} <span aria-hidden="true">→</span></button>
         </form>
         <div className="starter-dns-output" aria-live="polite"><p>{dnsStatus || 'Enter a domain and choose a record type.'}</p>{dnsAnswers.map((answer,index)=><div className="starter-dns-answer" key={answer.name+answer.data+index}><strong>{answer.data}</strong><span>TTL {answer.TTL}s</span></div>)}</div>
-        <small className="starter-privacy-note">DNS query is sent to Cloudflare DNS over HTTPS. TXT records can contain verification data; avoid looking up domains you do not administer.</small>
+        <small className="starter-privacy-note">DNS queries are sent securely to a public DNS resolver. TXT records can contain verification data; avoid looking up domains you do not administer.</small>
       </article>
       <article className="starter-tool-card">
-        <div className="starter-tool-icon"><Wifi size={20}/></div><span className="section-kicker">TOOL 03</span><h3>Wi-Fi problem solver</h3>
+        <div className="starter-tool-card-head"><div className="starter-tool-icon"><Wifi size={20}/></div><div><span className="section-kicker">TOOL 03</span><h3>Wi-Fi problem solver</h3></div></div>
         <p>Choose what is going wrong and where it happens. Get a practical first troubleshooting sequence.</p>
         <label htmlFor="tezz-wifi-symptom">What is the problem?</label>
         <select id="tezz-wifi-symptom" value={symptom} onChange={event=>{setSymptom(event.target.value);setWifiAdvice(false)}}><option value="slow">Wi-Fi feels slow</option><option value="drops">Connection keeps dropping</option><option value="video">Video calls freeze</option><option value="gaming">Online games lag</option></select>
