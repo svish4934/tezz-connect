@@ -70,7 +70,25 @@ export default function NetworkEdgeMap({ colo, organization, loading, error, upd
         </g>
         {edge && <g filter="url(#edgeMapGlow)"><circle cx={edge.x} cy={edge.y} r="27" fill="#22d3ee" opacity=".13"/><circle cx={edge.x} cy={edge.y} r="13" fill="#65f3ff" opacity=".22"/><circle cx={edge.x} cy={edge.y} r="7" fill="#65f3ff"/><circle cx={edge.x} cy={edge.y} r="2.5" fill="#fff"/></g>}
         {gpsPoint && <g filter="url(#edgeMapGlow)"><circle cx={gpsPoint.x} cy={gpsPoint.y} r="24" fill="#a78bfa" opacity=".15"/><circle cx={gpsPoint.x} cy={gpsPoint.y} r="11" fill="#a78bfa" opacity=".25"/><circle cx={gpsPoint.x} cy={gpsPoint.y} r="6.5" fill="#c4b5fd" stroke="#fff" strokeWidth="1.5"/><circle cx={gpsPoint.x} cy={gpsPoint.y} r="2" fill="#fff"/></g>}
-        <g fill="#e3f7ff" fontSize="17" fontWeight="650"><text x="30" y="38">WORLD VIEW</text>{edge && <text x={edge.x>760?edge.x-20:edge.x+20} y={Math.max(55,edge.y-24)} textAnchor={edge.x>760?"end":"start"}>{edge.label}</text>}{gpsPoint && <text x={gpsPoint.x>760?gpsPoint.x-18:gpsPoint.x+18} y={Math.min(445,Math.max(70,gpsPoint.y+27))} textAnchor={gpsPoint.x>760?"end":"start"}>Your device</text>}</g>
+        <g fill="#e3f7ff" fontSize="16" fontWeight="700"><text x="30" y="38">WORLD VIEW</text></g>
+        {edge && (() => {
+          const labelX = Math.max(12, Math.min(870, edge.x + 18))
+          const labelY = Math.max(48, Math.min(430, edge.y + 38))
+          return <g>
+            <path d={`M${edge.x} ${edge.y} L${labelX + 5} ${labelY - 8}`} stroke="#65f3ff" strokeWidth="1.5" opacity=".9"/>
+            <rect x={labelX} y={labelY - 22} width="112" height="28" rx="8" fill="#062238" stroke="#65dff0" strokeWidth="1"/>
+            <text x={labelX + 56} y={labelY - 4} fill="#e8fbff" fontSize="14" fontWeight="700" textAnchor="middle">{edge.label}</text>
+          </g>
+        })()}
+        {gpsPoint && (() => {
+          const labelX = Math.max(12, Math.min(850, gpsPoint.x - 112))
+          const labelY = Math.max(38, Math.min(420, gpsPoint.y - 42))
+          return <g>
+            <path d={`M${gpsPoint.x} ${gpsPoint.y} L${labelX + 100} ${labelY + 8}`} stroke="#c4b5fd" strokeWidth="1.5" opacity=".9"/>
+            <rect x={labelX} y={labelY - 12} width="112" height="26" rx="8" fill="#211b43" stroke="#b9a7ff" strokeWidth="1"/>
+            <text x={labelX + 56} y={labelY + 6} fill="#f4f0ff" fontSize="13" fontWeight="700" textAnchor="middle">Your device</text>
+          </g>
+        })()}
       </svg>
       <div className="edge-map-legend"><span><i className="edge-map-dot real"/> TEZZ serving edge</span>{gpsPoint && <span><i className="edge-map-dot gps"/> Your GPS location</span>}<span>Geographic outlines: Natural Earth</span></div>
     </div>
