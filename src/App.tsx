@@ -1288,7 +1288,7 @@ function App() {
               </article>
               <article className="homepage-network-diagnostic">
                 <span className="homepage-network-diagnostic-kicker">03 · LATENCY UNDER LOAD</span>
-                <strong>{result?.loadLatency?.downloadP95 !== null && result?.loadLatency?.downloadP95 !== undefined && result?.loadLatency?.uploadP95 !== null && result?.loadLatency?.uploadP95 !== undefined ? `+${Math.max(0, Math.round(Math.max(result.loadLatency.downloadP95, result.loadLatency.uploadP95) - result.ping))} ms` : 'Not tested'}</strong>
+                <strong>{result?.loadLatency?.downloadP95 !== null && result?.loadLatency?.downloadP95 !== undefined && result?.loadLatency?.uploadP95 !== null && result?.loadLatency?.uploadP95 !== undefined ? `${Math.round(Math.max(result.loadLatency.downloadP95, result.loadLatency.uploadP95) - result.ping) > 0 ? '+' : ''}${Math.round(Math.max(result.loadLatency.downloadP95, result.loadLatency.uploadP95) - result.ping)} ms` : 'Not tested'}</strong>
                 <p>{result?.loadLatency ? `Idle median ${result.ping} ms · download P95 ${result.loadLatency.downloadP95 === null ? 'insufficient samples' : result.loadLatency.downloadP95.toFixed(0) + ' ms'} · upload P95 ${result.loadLatency.uploadP95 === null ? 'insufficient samples' : result.loadLatency.uploadP95.toFixed(0) + ' ms'}.` : 'Latency is sampled while download and upload transfers are running.'}</p>
                 <small>Browser-based bufferbloat indicator, not a certification.</small>
               </article>
