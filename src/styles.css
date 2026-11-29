@@ -6201,12 +6201,10 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 
 
 /* Homepage network diagnostics: compact, responsive evidence cards. */
-/* Compact network-quality cards: reduce the oversized panel and make each
-   diagnostic readable as an independent card on desktop and mobile. */
+/* Visual network-quality feature cards. */
 .homepage-network-diagnostics {
   width: min(1180px, calc(100% - 40px));
   margin: 18px auto 28px;
-  padding: 0;
   color: #18181b;
 }
 .homepage-network-diagnostics-heading {
@@ -6214,7 +6212,7 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
   padding: 0 2px;
 }
 .homepage-network-diagnostics-heading h2 {
@@ -6243,59 +6241,51 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .homepage-network-diagnostics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 .homepage-network-diagnostic {
-  position: relative;
   min-width: 0;
-  min-height: 0;
-  padding: 14px 13px 12px;
-  overflow: hidden;
+  min-height: 148px;
+  padding: 17px 16px 15px;
   border: 1px solid #e4e4e7;
-  border-top: 3px solid #ff9e7d;
-  border-radius: 15px;
+  border-radius: 16px;
   background: #fff;
-  box-shadow: 0 4px 14px rgba(24, 24, 27, .045);
+  box-shadow: 0 5px 18px rgba(24, 24, 27, .045);
+  transition: transform .18s ease, box-shadow .18s ease;
 }
-.homepage-network-diagnostic:nth-child(2) { border-top-color: #facc15; }
-.homepage-network-diagnostic:nth-child(3) { border-top-color: #ef4444; }
-.homepage-network-diagnostic:nth-child(4) { border-top-color: #a1a1aa; }
-.homepage-network-diagnostic-kicker {
-  display: block;
-  min-height: 25px;
-  color: #52525b;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .065em;
-  line-height: 1.4;
+.homepage-network-diagnostic:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 24px rgba(24, 24, 27, .075);
 }
-.homepage-network-diagnostic > strong {
-  display: block;
-  margin: 6px 0 7px;
+.homepage-network-diagnostic-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  margin-bottom: 13px;
+  border-radius: 13px;
+}
+.homepage-network-diagnostic-icon.variation { color: #e45d48; background: #fff0eb; }
+.homepage-network-diagnostic-icon.packet { color: #b68a00; background: #fff8d9; }
+.homepage-network-diagnostic-icon.load { color: #dc4141; background: #fff0f0; }
+.homepage-network-diagnostic-icon.route { color: #64748b; background: #f1f5f9; }
+.homepage-network-diagnostic h3 {
+  margin: 0 0 6px;
   color: #18181b;
-  font-size: clamp(15px, 1.65vw, 19px);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -.02em;
 }
 .homepage-network-diagnostic p {
-  min-height: 0;
-  margin: 0 0 9px;
-  color: #3f3f46;
+  margin: 0;
+  color: #52525b;
   font-size: 11px;
-  line-height: 1.45;
+  line-height: 1.5;
   overflow-wrap: anywhere;
-}
-.homepage-network-diagnostic small {
-  display: block;
-  padding-top: 8px;
-  border-top: 1px solid #e4e4e7;
-  color: #71717a;
-  font-size: 9px;
-  line-height: 1.4;
 }
 @media (max-width: 900px) {
   .homepage-network-diagnostics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .homepage-network-diagnostic { padding: 13px; }
 }
 @media (max-width: 560px) {
   .homepage-network-diagnostics {
@@ -6308,11 +6298,11 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
     gap: 9px;
   }
   .homepage-network-diagnostics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .homepage-network-diagnostic { padding: 11px 10px; border-radius: 12px; }
-  .homepage-network-diagnostic-kicker { min-height: 30px; font-size: 8px; }
-  .homepage-network-diagnostic > strong { font-size: 14px; }
-  .homepage-network-diagnostic p { font-size: 10px; }
-  .homepage-network-diagnostic small { font-size: 8px; }
+  .homepage-network-diagnostic { min-height: 132px; padding: 13px 11px; border-radius: 13px; }
+  .homepage-network-diagnostic-icon { width: 37px; height: 37px; margin-bottom: 10px; border-radius: 11px; }
+  .homepage-network-diagnostic-icon svg { width: 20px; height: 20px; }
+  .homepage-network-diagnostic h3 { font-size: 13px; }
+  .homepage-network-diagnostic p { font-size: 10px; line-height: 1.45; }
 }
 @media (max-width: 360px) {
   .homepage-network-diagnostics-grid { grid-template-columns: 1fr; }
