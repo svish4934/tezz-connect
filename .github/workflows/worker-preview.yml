@@ -77,13 +77,20 @@ jobs:
               -D "$headers_file" -o "$body_file" "$preview_base$asset"
             echo "Response headers for ${asset}:"
             tr -d '\r' < "$headers_file" | grep -iE '^(HTTP/|content-type:|cache-control:|etag:|last-modified:|age:|cf-cache-status:|content-length:)' || true
-            echo "SHA-256 and byte count for ${asset}:"
-            sha256sum "$body_file"
+            source_file="public${asset}"
+            echo "Repository and preview SHA-256 for ${asset}:"
+            sha256sum "$source_file" "$body_file"
+            echo "Preview byte count:"
             wc -c < "$body_file"
             if [ ! -s "$body_file" ]; then
               echo "::error::Preview asset ${asset} is empty"
               exit 1
             fi
+            if ! cmp -s "$source_file" "$body_file"; then
+              echo "::error::Preview asset ${asset} does not match the checked-out repository file"
+              exit 1
+            fi
+            echo "PASS: preview asset ${asset} exactly matches repository source"
             rm -f "$headers_file" "$body_file"
           done
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
