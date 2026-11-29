@@ -105,7 +105,7 @@ jobs:
           test -n "$app_asset" || { echo "::error::Could not locate the application JavaScript bundle"; exit 1; }
           app_bundle="$(mktemp)"
           curl --fail --silent --show-error --location "$preview_base$app_asset" -o "$app_bundle"
-          for expected in 'tezz_benchmark_consent_v1' 'Contribute my future tests anonymously' 'Refresh my results'; do
+          for expected in 'tezz_benchmark_consent_v1' 'Contribute my future tests anonymously' 'Refresh my results' 'isolated community dataset' 'Run a speed test'; do
             grep -Fq "$expected" "$app_bundle" || { echo "::error::Deployed application bundle is missing Global Network control: $expected"; exit 1; }
           done
           echo "PASS deployed bundle contains anonymous opt-in and personal-result refresh controls"
