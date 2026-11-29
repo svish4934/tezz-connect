@@ -291,7 +291,7 @@ function NetworkStarterTools() {
     }
   }
   return <div className="starter-tools-stack">
-    <div className="starter-tools-heading"><span className="section-kicker">NEW · FREE NETWORK UTILITIES</span><h3>Three practical tools to get more from your connection.</h3><p>These checks run on demand. No account is required, and DNS queries are sent to Cloudflare's public DNS resolver.</p></div>
+    <div className="starter-tools-heading"><span className="section-kicker">NEW · FREE NETWORK UTILITIES</span><h3>Three practical tools to get more from your connection.</h3><p>Run each tool only when you need it. No account is required.</p></div>
     <div className="starter-tool-grid">
       <article className="starter-tool-card">
         <div className="starter-tool-card-head"><div className="starter-tool-icon"><Globe2 size={20}/></div><div><span className="section-kicker">TOOL 01</span><h3>My public IP address</h3></div></div>
@@ -309,7 +309,7 @@ function NetworkStarterTools() {
           <button className="doctor-run-test" type="submit" disabled={dnsLoading}>{dnsLoading ? 'Looking up…' : 'Look up DNS'} <span aria-hidden="true">→</span></button>
         </form>
         <div className="starter-dns-output" aria-live="polite"><p>{dnsStatus || 'Enter a domain and choose a record type.'}</p>{dnsAnswers.map((answer,index)=><div className="starter-dns-answer" key={answer.name+answer.data+index}><strong>{answer.data}</strong><span>TTL {answer.TTL}s</span></div>)}</div>
-        <small className="starter-privacy-note">DNS query is sent to Cloudflare DNS over HTTPS. TXT records can contain verification data; avoid looking up domains you do not administer.</small>
+        <small className="starter-privacy-note">DNS queries are sent securely to a public DNS resolver. TXT records can contain verification data; avoid looking up domains you do not administer.</small>
       </article>
       <article className="starter-tool-card">
         <div className="starter-tool-card-head"><div className="starter-tool-icon"><Wifi size={20}/></div><div><span className="section-kicker">TOOL 03</span><h3>Wi-Fi problem solver</h3></div></div>
