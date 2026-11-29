@@ -6307,3 +6307,195 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 @media (max-width: 360px) {
   .homepage-network-diagnostics-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Global Network refresh — consistent TEZZ warm-light palette and readable hierarchy. */
+.global-network-panel {
+  padding: clamp(16px, 2.5vw, 26px) !important;
+  border: 1px solid #e8e5df !important;
+  border-radius: 20px !important;
+  background: linear-gradient(155deg, #ffffff 0%, #fafafa 62%, #fff7ed 100%) !important;
+  color: #18181b !important;
+  box-shadow: 0 10px 30px rgba(24, 24, 27, .055) !important;
+}
+.global-network-panel .doctor-heading h2 { color: #18181b !important; }
+.global-network-panel .doctor-heading p { color: #52525b !important; }
+.global-network-panel .doctor-heading .section-kicker,
+.global-network-panel > .doctor-heading .section-kicker { color: #a13d32 !important; }
+.global-network-panel .doctor-symbol {
+  background: #fff0eb !important;
+  color: #dc4545 !important;
+  border: 1px solid #ffd8cc !important;
+}
+
+/* The map remains a dark, high-contrast visualization; its surrounding card is light. */
+.global-network-panel .edge-map-card {
+  margin: 18px 0 16px !important;
+  padding: clamp(14px, 2vw, 22px) !important;
+  border: 1px solid #e4e4e7 !important;
+  border-radius: 18px !important;
+  background: #ffffff !important;
+  color: #18181b !important;
+  box-shadow: 0 8px 24px rgba(24, 24, 27, .06) !important;
+}
+.global-network-panel .edge-map-heading h3 {
+  color: #18181b !important;
+  font-size: clamp(18px, 2.2vw, 23px) !important;
+  line-height: 1.25 !important;
+}
+.global-network-panel .edge-map-heading p {
+  color: #52525b !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+.global-network-panel .edge-map-heading .section-kicker {
+  color: #a13d32 !important;
+}
+.global-network-panel .edge-map-live {
+  background: #ecfdf5 !important;
+  border: 1px solid #bbf7d0 !important;
+  color: #047857 !important;
+}
+.global-network-panel .edge-map-live.is-unavailable {
+  background: #fff7ed !important;
+  border-color: #fed7aa !important;
+  color: #9a3412 !important;
+}
+.global-network-panel .edge-map-visual {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05) !important;
+}
+.global-network-panel .edge-map-visual svg {
+  min-height: 0 !important;
+  max-height: 390px;
+}
+.global-network-panel .edge-map-legend {
+  background: #07172c !important;
+  color: #dbeafe !important;
+  font-size: 10px !important;
+}
+.global-network-panel .edge-map-details {
+  gap: 12px !important;
+  margin-top: 12px !important;
+}
+.global-network-panel .edge-map-details > div {
+  padding: 15px !important;
+  border: 1px solid #e4e4e7 !important;
+  border-radius: 13px !important;
+  background: #fafafa !important;
+}
+.global-network-panel .edge-map-details span {
+  color: #71717a !important;
+  font-size: 11px !important;
+}
+.global-network-panel .edge-map-details strong {
+  color: #18181b !important;
+  font-size: 14px !important;
+}
+.global-network-panel .edge-map-details > div:first-child strong {
+  color: #dc4545 !important;
+  font-size: 23px !important;
+}
+.global-network-panel .edge-map-details small {
+  color: #52525b !important;
+  line-height: 1.5 !important;
+}
+.global-network-panel .edge-map-details .edge-map-location-primary {
+  color: #6d4ac7 !important;
+}
+.global-network-panel .edge-map-details .edge-map-location-value {
+  color: #312e81 !important;
+}
+.global-network-panel .edge-map-gps-button {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: linear-gradient(110deg, #ef4444, #dc4545) !important;
+  color: #ffffff !important;
+  box-shadow: 0 5px 13px rgba(220, 69, 69, .18) !important;
+}
+.global-network-panel .edge-map-gps-button:hover:not(:disabled) {
+  filter: brightness(.96) !important;
+}
+.global-network-panel .edge-map-footer {
+  padding: 12px 13px !important;
+  border: 1px solid #fed7aa !important;
+  border-radius: 12px !important;
+  background: #fff7ed !important;
+}
+.global-network-panel .edge-map-footer small {
+  color: #52525b !important;
+  font-size: 10px !important;
+  line-height: 1.55 !important;
+}
+.global-network-panel .edge-map-footer .doctor-run-test {
+  min-height: 40px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: linear-gradient(110deg, #ef4444, #dc4545) !important;
+  color: #ffffff !important;
+  box-shadow: 0 5px 13px rgba(220, 69, 69, .18) !important;
+}
+.global-network-panel .global-benchmarks-card,
+.global-network-panel .global-baseline-card {
+  margin-top: 14px !important;
+  padding: clamp(16px, 2.2vw, 23px) !important;
+  border-radius: 16px !important;
+}
+.global-network-panel .global-benchmarks-heading h3,
+.global-network-panel .global-baseline-card h3 {
+  color: #18181b !important;
+}
+.global-network-panel .global-benchmarks-card .section-kicker,
+.global-network-panel .global-baseline-card .section-kicker {
+  color: #a13d32 !important;
+}
+.global-network-panel .global-benchmarks-heading button,
+.global-network-panel .global-benchmarks-card button {
+  background: linear-gradient(110deg, #ef4444, #dc4545) !important;
+  box-shadow: 0 5px 13px rgba(220, 69, 69, .16) !important;
+}
+.global-network-panel .global-network-note {
+  margin-top: 14px !important;
+  background: #f0fdf4 !important;
+  border: 1px solid #bbf7d0 !important;
+  color: #365b4a !important;
+}
+.global-network-panel .global-network-note svg { color: #15803d !important; }
+
+@media (max-width: 640px) {
+  .global-network-panel { padding: 14px 11px !important; border-radius: 16px !important; }
+  .global-network-panel .edge-map-card { padding: 12px !important; margin: 14px 0 !important; }
+  .global-network-panel .edge-map-heading { display: flex !important; flex-direction: column !important; gap: 9px !important; }
+  .global-network-panel .edge-map-heading h3 { font-size: 18px !important; }
+  .global-network-panel .edge-map-heading p { font-size: 11px !important; }
+  .global-network-panel .edge-map-live { align-self: flex-start; margin-top: 0 !important; }
+  .global-network-panel .edge-map-details { grid-template-columns: 1fr !important; }
+  .global-network-panel .edge-map-details > div { padding: 13px !important; }
+  .global-network-panel .edge-map-footer { align-items: stretch !important; }
+  .global-network-panel .edge-map-footer .doctor-run-test { width: 100% !important; }
+  .global-network-panel .global-benchmark-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+
+/* Compact privacy notice at the end of the Global Network page. */
+.global-network-panel .global-network-note {
+  margin: 10px 0 0 !important;
+  padding: 9px 11px !important;
+  gap: 8px !important;
+  border-radius: 10px !important;
+  font-size: 9px !important;
+  line-height: 1.45 !important;
+}
+.global-network-panel .global-network-note svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 640px) {
+  .global-network-panel .global-network-note {
+    margin-top: 9px !important;
+    padding: 8px 10px !important;
+    font-size: 9px !important;
+    line-height: 1.4 !important;
+  }
+}

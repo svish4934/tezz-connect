@@ -55,7 +55,7 @@ export default function NetworkEdgeMap({ colo, organization, loading, error, upd
   const gpsPoint = deviceLocation ? { x: ((deviceLocation.longitude + 180) / 360) * 1000, y: ((90 - deviceLocation.latitude) / 180) * 470 } : null
   const visitorArea = [visitorLocation?.city, visitorLocation?.region, visitorLocation?.countryCode].filter(Boolean).join(', ')
   return <section className="edge-map-card" aria-label="Network serving location map">
-    <div className="edge-map-heading"><div><span className="section-kicker">NETWORK LOCATION</span><h3>Where your test is being served from</h3><p>This shows the connection point handling the test, separately from your internet provider and approximate area.</p></div><span className={`edge-map-live${loading ? " is-loading" : error || !colo ? " is-unavailable" : ""}`}><i/> {loading ? "LOOKING UP" : error || !colo ? "NO EDGE DATA" : "LOCATION FOUND"}</span></div>
+    <div className="edge-map-heading"><div><span className="section-kicker">NETWORK LOCATION</span><h3>Where your test is being served from</h3><p>This shows where your TEZZ test connection is handled. Your internet provider and approximate area are shown separately.</p></div><span className={`edge-map-live${loading ? " is-loading" : error || !colo ? " is-unavailable" : ""}`}><i/> {loading ? "CONNECTING" : error || !colo ? "STATUS UNAVAILABLE" : "SERVER CONNECTED"}</span></div>
     <div className="edge-map-visual">
       <svg viewBox="0 0 1000 470" role="img" aria-label={`World map showing ${edge ? `TEZZ serving edge at ${edge.label}` : 'serving edge unavailable'}${gpsPoint ? ' and your GPS-confirmed device location' : ''}`}>
         <defs>
@@ -70,15 +70,33 @@ export default function NetworkEdgeMap({ colo, organization, loading, error, upd
         </g>
         {edge && <g filter="url(#edgeMapGlow)"><circle cx={edge.x} cy={edge.y} r="27" fill="#22d3ee" opacity=".13"/><circle cx={edge.x} cy={edge.y} r="13" fill="#65f3ff" opacity=".22"/><circle cx={edge.x} cy={edge.y} r="7" fill="#65f3ff"/><circle cx={edge.x} cy={edge.y} r="2.5" fill="#fff"/></g>}
         {gpsPoint && <g filter="url(#edgeMapGlow)"><circle cx={gpsPoint.x} cy={gpsPoint.y} r="24" fill="#a78bfa" opacity=".15"/><circle cx={gpsPoint.x} cy={gpsPoint.y} r="11" fill="#a78bfa" opacity=".25"/><circle cx={gpsPoint.x} cy={gpsPoint.y} r="6.5" fill="#c4b5fd" stroke="#fff" strokeWidth="1.5"/><circle cx={gpsPoint.x} cy={gpsPoint.y} r="2" fill="#fff"/></g>}
-        <g fill="#e3f7ff" fontSize="17" fontWeight="650"><text x="30" y="38">WORLD VIEW</text>{edge && <text x={edge.x>760?edge.x-20:edge.x+20} y={Math.max(55,edge.y-24)} textAnchor={edge.x>760?"end":"start"}>{edge.label}</text>}{gpsPoint && <text x={gpsPoint.x>760?gpsPoint.x-18:gpsPoint.x+18} y={Math.min(445,Math.max(70,gpsPoint.y+27))} textAnchor={gpsPoint.x>760?"end":"start"}>Your device</text>}</g>
+        <g fill="#e3f7ff" fontSize="16" fontWeight="700"><text x="30" y="38">WORLD VIEW</text></g>
+        {edge && (() => {
+          const labelX = Math.max(12, Math.min(870, edge.x + 18))
+          const labelY = Math.max(48, Math.min(430, edge.y + 38))
+          return <g>
+            <path d={`M${edge.x} ${edge.y} L${labelX + 5} ${labelY - 8}`} stroke="#65f3ff" strokeWidth="1.5" opacity=".9"/>
+            <rect x={labelX} y={labelY - 22} width="112" height="28" rx="8" fill="#062238" stroke="#65dff0" strokeWidth="1"/>
+            <text x={labelX + 56} y={labelY - 4} fill="#e8fbff" fontSize="14" fontWeight="700" textAnchor="middle">{edge.label}</text>
+          </g>
+        })()}
+        {gpsPoint && (() => {
+          const labelX = Math.max(12, Math.min(850, gpsPoint.x - 112))
+          const labelY = Math.max(38, Math.min(420, gpsPoint.y - 42))
+          return <g>
+            <path d={`M${gpsPoint.x} ${gpsPoint.y} L${labelX + 100} ${labelY + 8}`} stroke="#c4b5fd" strokeWidth="1.5" opacity=".9"/>
+            <rect x={labelX} y={labelY - 12} width="112" height="26" rx="8" fill="#211b43" stroke="#b9a7ff" strokeWidth="1"/>
+            <text x={labelX + 56} y={labelY + 6} fill="#f4f0ff" fontSize="13" fontWeight="700" textAnchor="middle">Your device</text>
+          </g>
+        })()}
       </svg>
       <div className="edge-map-legend"><span><i className="edge-map-dot real"/> TEZZ serving edge</span>{gpsPoint && <span><i className="edge-map-dot gps"/> Your GPS location</span>}<span>Geographic outlines: Natural Earth</span></div>
     </div>
     <div className="edge-map-details">
-      <div><span className="section-kicker">TEZZ CONNECTION POINT</span><strong>{edge?.label || (loading ? 'Finding location…' : 'Not available')}</strong><small>{edge ? 'Detected network edge location' : 'We could not identify a mapped city'}</small>{colo && <small>Cloudflare colo code: {colo.toUpperCase()}</small>}</div>
+      <div><span className="section-kicker">TEZZ TEST SERVER</span><strong>{edge?.label || (loading ? 'Checking connection…' : 'Region unavailable')}</strong><small>{colo ? 'Your test is connected to the TEZZ test endpoint.' : 'The test server location could not be identified.'}</small></div>
       <div><span>Your internet provider</span><strong>{organization || 'Not identified'}</strong>{deviceLocationStatus === 'available' && deviceLocation ? <><small className="edge-map-location-primary">GPS-confirmed device location</small><strong className="edge-map-location-value">{deviceLocation.latitude.toFixed(5)}, {deviceLocation.longitude.toFixed(5)}</strong><small>Reported accuracy ±{Math.round(deviceLocation.accuracyMeters)} m · coordinates stay on this device</small></> : <small className="edge-map-location-primary">{deviceLocationStatus === 'loading' ? 'Getting device location…' : 'Device location not verified'}</small>}{visitorLocationStatus === 'loading' ? <small>IP estimate: Checking…</small> : <small>Approximate IP estimate: {visitorArea || (visitorLocationStatus === 'available' ? 'Area not identified' : 'Not available')}</small>}<small>IP estimate may differ from your actual location.</small><button type="button" className="edge-map-gps-button" onClick={requestDeviceLocation} disabled={deviceLocationStatus === 'loading'}><span aria-hidden="true">⌖</span>{deviceLocationStatus === 'loading' ? 'Finding device location…' : deviceLocationStatus === 'available' ? 'Refresh GPS location' : 'Verify my location'}</button>{deviceLocationError && <small className="edge-map-location-error" role="status">{deviceLocationError}</small>}</div>
     </div>
-    <div className="edge-map-footer"><small>{updatedAt ? `Updated at ${updatedAt}.` : 'Edge metadata is provided by the network handling this request.'} The cyan point marks the TEZZ serving edge; the purple point marks your device only after GPS permission. Country outlines are geographic reference data, not network routes.</small><button className="doctor-run-test" onClick={onRefresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh edge details'} ↻</button></div>
+    <div className="edge-map-footer"><small>{updatedAt ? `Updated at ${updatedAt}.` : 'TEZZ test-server information.'} The cyan point marks the TEZZ serving edge; the purple point marks your device only after GPS permission. Country outlines are geographic reference data, not network routes.</small><button className="doctor-run-test" onClick={onRefresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh edge details'} ↻</button></div>
     {error && <p className="latency-error" role="alert">{error}</p>}
   </section>
 }
