@@ -66,6 +66,26 @@ jobs:
           /blog/category/internet-speed-performance/|Internet Speed & Performance|1|different-speed-test-results
           /blog/category/internet-technology-updates/|Internet Technology & Updates|20|internet-in-2040-2075-2125-scenarios-not-predictions
           ROUTES
+
+          # Record what the deployed preview actually serves for the Blog's
+          # deferred JavaScript and article data. This is diagnostic only.
+          for asset in /blog/blog.js /blog/blog-data.js; do
+            headers_file="$(mktemp)"
+            body_file="$(mktemp)"
+            echo "Inspecting preview asset: ${asset}"
+            curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-all-errors \
+              -D "$headers_file" -o "$body_file" "$preview_base$asset"
+            echo "Response headers for ${asset}:"
+            tr -d '\r' < "$headers_file" | grep -iE '^(HTTP/|content-type:|cache-control:|etag:|last-modified:|age:|cf-cache-status:|content-length:)' || true
+            echo "SHA-256 and byte count for ${asset}:"
+            sha256sum "$body_file"
+            wc -c < "$body_file"
+            if [ ! -s "$body_file" ]; then
+              echo "::error::Preview asset ${asset} is empty"
+              exit 1
+            fi
+            rm -f "$headers_file" "$body_file"
+          done
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
       - name: Comment Preview URL on pull request
         uses: actions/github-script@v7
