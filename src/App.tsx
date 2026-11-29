@@ -1270,33 +1270,29 @@ function App() {
           </section>
           <section className="homepage-network-diagnostics" aria-labelledby="homepage-network-diagnostics-title">
             <div className="homepage-network-diagnostics-heading">
-              <div><span className="section-kicker">NETWORK QUALITY CHECKS</span><h2 id="homepage-network-diagnostics-title">More than download speed.</h2><p>Four clear diagnostics, with browser measurement limits shown honestly.</p></div>
-              <button type="button" className="doctor-run-test" onClick={() => navigateTo('Global Network')}>View network edge <span aria-hidden="true">→</span></button>
+              <div><span className="section-kicker">NETWORK QUALITY</span><h2 id="homepage-network-diagnostics-title">Know more about your connection.</h2><p>Explore the signals behind a better internet experience.</p></div>
+              <button type="button" className="doctor-run-test" onClick={() => navigateTo('Global Network')}>Explore network <span aria-hidden="true">→</span></button>
             </div>
             <div className="homepage-network-diagnostics-grid">
               <article className="homepage-network-diagnostic">
-                <span className="homepage-network-diagnostic-kicker">01 · RESPONSE VARIATION</span>
-                <strong>{result ? `${result.jitter.toFixed(1)} ms` : 'Not tested'}</strong>
-                <p>{result ? 'Mean change between consecutive HTTP response-time samples to the TEZZ edge.' : 'Run a speed test to measure response-time consistency.'}</p>
-                <small>Browser HTTP variation; not packet-level jitter.</small>
+                <div className="homepage-network-diagnostic-icon variation"><Activity size={23} strokeWidth={2}/></div>
+                <h3>Response consistency</h3>
+                <p>Understand how steadily your connection responds.</p>
               </article>
               <article className="homepage-network-diagnostic">
-                <span className="homepage-network-diagnostic-kicker">02 · PACKET LOSS</span>
-                <strong>Not measurable here</strong>
-                <p>{result && typeof result.probeFailures === 'number' ? `HTTP probe failures: ${result.probeFailures} of ${result.probeCount ?? 7} requests.` : 'Browser HTTP checks cannot identify dropped IP packets.'}</p>
-                <small>HTTP failures are not reported as packet loss.</small>
+                <div className="homepage-network-diagnostic-icon packet"><ShieldCheck size={23} strokeWidth={2}/></div>
+                <h3>Packet delivery</h3>
+                <p>Learn why reliable data delivery matters for calls and gaming.</p>
               </article>
               <article className="homepage-network-diagnostic">
-                <span className="homepage-network-diagnostic-kicker">03 · LATENCY UNDER LOAD</span>
-                <strong>{result?.loadLatency?.downloadP95 !== null && result?.loadLatency?.downloadP95 !== undefined && result?.loadLatency?.uploadP95 !== null && result?.loadLatency?.uploadP95 !== undefined ? `${Math.round(Math.max(result.loadLatency.downloadP95, result.loadLatency.uploadP95) - result.ping) > 0 ? '+' : ''}${Math.round(Math.max(result.loadLatency.downloadP95, result.loadLatency.uploadP95) - result.ping)} ms` : 'Not tested'}</strong>
-                <p>{result?.loadLatency ? `Idle median ${result.ping} ms · download P95 ${result.loadLatency.downloadP95 === null ? 'insufficient samples' : result.loadLatency.downloadP95.toFixed(0) + ' ms'} · upload P95 ${result.loadLatency.uploadP95 === null ? 'insufficient samples' : result.loadLatency.uploadP95.toFixed(0) + ' ms'}.` : 'Latency is sampled while download and upload transfers are running.'}</p>
-                <small>Browser-based bufferbloat indicator, not a certification.</small>
+                <div className="homepage-network-diagnostic-icon load"><Zap size={23} strokeWidth={2}/></div>
+                <h3>Performance under load</h3>
+                <p>Explore how heavy downloads and uploads affect responsiveness.</p>
               </article>
               <article className="homepage-network-diagnostic">
-                <span className="homepage-network-diagnostic-kicker">04 · TEST SERVER ROUTING</span>
-                <strong>{edgeInfo?.colo && edgeInfo.colo !== 'Not provided' ? edgeInfo.colo : edgeLoading ? 'Detecting edge…' : 'Edge not available'}</strong>
-                <p>{edgeInfo ? `Cloudflare automatically routed this request through ${edgeInfo.colo}, ${[edgeInfo.region, edgeInfo.country].filter(value => value && value !== 'Not provided').join(', ') || 'location not provided'}.` : edgeError || 'The test endpoint uses automatic Cloudflare routing.'}</p>
-                <small>Automatic edge selection; no manual server list is configured.</small>
+                <div className="homepage-network-diagnostic-icon route"><Globe2 size={23} strokeWidth={2}/></div>
+                <h3>Network route</h3>
+                <p>Discover the Cloudflare network edge handling your test.</p>
               </article>
             </div>
           </section>
