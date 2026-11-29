@@ -75,6 +75,41 @@ jobs:
           preview_url="$(printf '%s\\n' "$output" | grep -Eo 'https://pr-[^"]+[.]workers[.]dev' | head -n 1)"
           test -n "$preview_url" || { echo "Wrangler did not return a PR Preview URL"; exit 1; }
           preview_base="${preview_url%/}"
+
+          # Global Network regression checks: confirm the deployed preview serves
+          # the live benchmark API and the built UI includes both visitor controls.
+          echo "Smoke testing Global Network benchmark API"
+          benchmark_file="$(mktemp)"
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-all-errors \
+            "$preview_base/api/v1/benchmarks/summary" -o "$benchmark_file"
+          node - "$benchmark_file" <<'NODE'
+          const fs = require('node:fs');
+          const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (payload.ok !== true || payload.window !== 'last_7_days' ||
+              payload.minimumSamples !== 30 || !Array.isArray(payload.regions)) {
+            throw new Error('Benchmark summary response does not match the public API contract');
+          }
+          for (const region of payload.regions) {
+            if (!Number.isFinite(region.sample_count) || region.sample_count < 30) {
+              throw new Error('A region below the 30-contribution publication threshold was returned');
+            }
+          }
+          console.log('PASS benchmark API contract and publication threshold');
+          NODE
+          rm -f "$benchmark_file"
+
+          echo "Checking Global Network controls in the deployed application bundle"
+          app_html="$(mktemp)"
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-all-errors "$preview_base/" -o "$app_html"
+          app_asset="$(grep -Eo 'src="/assets/[^"]+\.js"' "$app_html" | head -n 1 | cut -d '"' -f 2)"
+          test -n "$app_asset" || { echo "::error::Could not locate the application JavaScript bundle"; exit 1; }
+          app_bundle="$(mktemp)"
+          curl --fail --silent --show-error --location "$preview_base$app_asset" -o "$app_bundle"
+          for expected in 'tezz_benchmark_consent_v1' 'Contribute my future tests anonymously' 'Refresh my results'; do
+            grep -Fq "$expected" "$app_bundle" || { echo "::error::Deployed application bundle is missing Global Network control: $expected"; exit 1; }
+          done
+          echo "PASS deployed bundle contains anonymous opt-in and personal-result refresh controls"
+          rm -f "$app_html" "$app_bundle"
           while IFS='|' read -r route expected_heading expected_count expected_slug; do
             echo "Smoke testing ${route}"
             body="$(curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-all-errors "$preview_base$route")"
