@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 
 type TestState = 'idle' | 'running' | 'complete' | 'error'
-type TestResult = { download: number; upload: number; ping: number; jitter: number; date: string; trace?: number[] }
+type TestResult = { download: number; upload: number; ping: number; jitter: number; date: string; trace?: number[]; probeFailures?: number; probeCount?: number; loadLatency?: { downloadP95: number | null; uploadP95: number | null; downloadSamples: number; uploadSamples: number; downloadFailures: number; uploadFailures: number } }
 type LatencyRecord = { average: number; min: number; max: number; jitter: number; failures: number; date: string }
 type StabilityRecord = { average: number; highest: number; p95?: number; jitter: number; spikes: number; failures: number; samples: number; date: string }
 type ServiceResult = { name: string; status: 'Checking' | 'Responding' | 'Could not verify'; ms?: number }
@@ -53,19 +53,53 @@ function choosePayloadBytes(calibrationMbps: number): number {
   return 2_000_000
 }
 
-async function measurePing(): Promise<{ ping: number; jitter: number }> {
+async function measurePing(): Promise<{ ping: number; jitter: number; probeFailures: number; probeCount: number }> {
   const warmup = await fetch('/api/v1/speed/ping', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
   if (!warmup.ok) throw new Error('Latency test endpoint unavailable')
   const samples: number[] = []
-  for (let i = 0; i < 7; i++) {
+  let probeFailures = 0
+  const probeCount = 7
+  for (let i = 0; i < probeCount; i++) {
     const start = performance.now()
-    const response = await fetch('/api/v1/speed/ping', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
-    if (!response.ok) throw new Error('Latency test endpoint unavailable')
-    samples.push(performance.now() - start)
+    try {
+      const response = await fetch(`/api/v1/speed/ping?baseline=${i + 1}&t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
+      if (!response.ok) throw new Error('Latency test endpoint unavailable')
+      samples.push(performance.now() - start)
+    } catch {
+      probeFailures += 1
+    }
   }
+  if (samples.length < 3) throw new Error('Too few successful HTTP latency probes. Check your connection and try again.')
   const differences = samples.slice(1).map((value, index) => Math.abs(value - samples[index]))
   const meanVariation = differences.length ? differences.reduce((sum, value) => sum + value, 0) / differences.length : 0
-  return { ping: median(samples), jitter: meanVariation }
+  return { ping: median(samples), jitter: meanVariation, probeFailures, probeCount }
+}
+
+type LoadedLatencySample = { p95: number | null; samples: number; failures: number }
+
+async function measureConcurrentHttpLatency(durationMs: number): Promise<LoadedLatencySample> {
+  const samples: number[] = []
+  let failures = 0
+  const startedAt = performance.now()
+  let probe = 0
+  while (performance.now() - startedAt < durationMs && probe < 8) {
+    const requestStarted = performance.now()
+    try {
+      const response = await fetch(`/api/v1/speed/ping?load=${probe + 1}&t=${Date.now()}`, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000),
+      })
+      if (!response.ok) throw new Error('Loaded latency probe failed')
+      samples.push(performance.now() - requestStarted)
+    } catch {
+      failures += 1
+    }
+    probe += 1
+    if (performance.now() - startedAt < durationMs) {
+      await new Promise(resolve => window.setTimeout(resolve, 350))
+    }
+  }
+  return { p95: samples.length >= 3 ? percentile(samples, 0.95) : null, samples: samples.length, failures }
 }
 
 async function measureDownload(durationMs: number, maxBytes: number, onSample: (mbps: number, receivedBytes: number) => void): Promise<number> {
@@ -899,7 +933,7 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    if (activeTab === 'Global Network') void refreshEdgeInfo()
+    if (activeTab === 'Global Network' || activeTab === 'Overview') void refreshEdgeInfo()
   }, [activeTab, refreshEdgeInfo])
 
   async function runLatencyCheck() {
@@ -1029,6 +1063,7 @@ function App() {
     setTestError('')
     try {
       const latency = await measurePing()
+      const loadLatency = { downloadP95: null as number | null, uploadP95: null as number | null, downloadSamples: 0, uploadSamples: 0, downloadFailures: 0, uploadFailures: 0 }
       const transferErrors: string[] = []
       let download: number | null = null
       let upload: number | null = null
@@ -1042,11 +1077,21 @@ function App() {
         const downloadRuns: number[] = []
         const sampleMaxBytes = 8_333_333
         for (let run = 0; run < 3; run++) {
-          downloadRuns.push(await measureDownload(2500, sampleMaxBytes, (mbps, received) => {
+          const transfer = measureDownload(2500, sampleMaxBytes, (mbps, received) => {
             setLiveSpeed(Number(mbps.toFixed(1)))
             appendSpeedSample(mbps)
             setDownloadBytes(received)
-          }))
+          })
+          if (run === 0) {
+            setTestPhase('Measuring download speed and latency under load')
+            const [speed, loaded] = await Promise.all([transfer, measureConcurrentHttpLatency(2500)])
+            downloadRuns.push(speed)
+            loadLatency.downloadP95 = loaded.p95
+            loadLatency.downloadSamples = loaded.samples
+            loadLatency.downloadFailures = loaded.failures
+          } else {
+            downloadRuns.push(await transfer)
+          }
         }
         download = median(downloadRuns)
       } catch (error) {
@@ -1069,11 +1114,21 @@ function App() {
         // payloads to avoid excessive data use on fast connections.
         const uploadSampleCount = payloadBytes <= 2_000_000 ? 3 : 2
         for (let run = 0; run < uploadSampleCount; run++) {
-          runs.push(await measureUpload(payloadBytes, (sentBytes, mbps) => {
+          const transfer = measureUpload(payloadBytes, (sentBytes, mbps) => {
             setUploadBytes(sentBytes)
             setUploadLiveSpeed(Number(mbps.toFixed(1)))
             appendSpeedSample(mbps)
-          }))
+          })
+          if (run === 0) {
+            setTestPhase('Measuring upload speed and latency under load')
+            const [speed, loaded] = await Promise.all([transfer, measureConcurrentHttpLatency(2500)])
+            runs.push(speed)
+            loadLatency.uploadP95 = loaded.p95
+            loadLatency.uploadSamples = loaded.samples
+            loadLatency.uploadFailures = loaded.failures
+          } else {
+            runs.push(await transfer)
+          }
         }
         upload = median(runs)
       } catch (error) {
@@ -1095,7 +1150,7 @@ function App() {
       setServiceResults(checks)
       setServicePhase('complete')
       setProgress(92)
-      const next = { ping: Math.round(latency.ping), download: Number(download.toFixed(1)), upload: Number(upload.toFixed(1)), jitter: Number(latency.jitter.toFixed(1)), date: new Date().toISOString(), trace: speedTraceRef.current.slice(-36) }
+      const next = { ping: Math.round(latency.ping), download: Number(download.toFixed(1)), upload: Number(upload.toFixed(1)), jitter: Number(latency.jitter.toFixed(1)), probeFailures: latency.probeFailures, probeCount: latency.probeCount, loadLatency, date: new Date().toISOString(), trace: speedTraceRef.current.slice(-36) }
       setResult(next)
       setHistory(current => [next, ...current].slice(0, 50))
       if (benchmarkConsent) void submitBenchmarkContribution(next)
@@ -1211,6 +1266,38 @@ function App() {
             <div className="tezz-stat green"><div className="tezz-stat-icon"><ArrowLeftRight size={18}/></div><span>{speedText(language, 'HTTP latency')}</span><strong>{result?result.ping:'—'} <small>ms</small></strong></div>
             <div className="tezz-stat red"><div className="tezz-stat-icon"><Activity size={18}/></div><span>{speedText(language, 'HTTP variation')}</span><strong>{result?result.jitter.toFixed(1):'—'} <small>ms</small></strong></div>
           </section>
+            </div>
+          </section>
+          <section className="homepage-network-diagnostics" aria-labelledby="homepage-network-diagnostics-title">
+            <div className="homepage-network-diagnostics-heading">
+              <div><span className="section-kicker">NETWORK QUALITY CHECKS</span><h2 id="homepage-network-diagnostics-title">More than download speed.</h2><p>Four clear diagnostics, with browser measurement limits shown honestly.</p></div>
+              <button type="button" className="doctor-run-test" onClick={() => navigateTo('Global Network')}>View network edge <span aria-hidden="true">→</span></button>
+            </div>
+            <div className="homepage-network-diagnostics-grid">
+              <article className="homepage-network-diagnostic">
+                <span className="homepage-network-diagnostic-kicker">01 · RESPONSE VARIATION</span>
+                <strong>{result ? `${result.jitter.toFixed(1)} ms` : 'Not tested'}</strong>
+                <p>{result ? 'Mean change between consecutive HTTP response-time samples to the TEZZ edge.' : 'Run a speed test to measure response-time consistency.'}</p>
+                <small>Browser HTTP variation; not packet-level jitter.</small>
+              </article>
+              <article className="homepage-network-diagnostic">
+                <span className="homepage-network-diagnostic-kicker">02 · PACKET LOSS</span>
+                <strong>Not measurable here</strong>
+                <p>{result && typeof result.probeFailures === 'number' ? `HTTP probe failures: ${result.probeFailures} of ${result.probeCount ?? 7} requests.` : 'Browser HTTP checks cannot identify dropped IP packets.'}</p>
+                <small>HTTP failures are not reported as packet loss.</small>
+              </article>
+              <article className="homepage-network-diagnostic">
+                <span className="homepage-network-diagnostic-kicker">03 · LATENCY UNDER LOAD</span>
+                <strong>{result?.loadLatency?.downloadP95 !== null && result?.loadLatency?.downloadP95 !== undefined && result?.loadLatency?.uploadP95 !== null && result?.loadLatency?.uploadP95 !== undefined ? `${Math.round(Math.max(result.loadLatency.downloadP95, result.loadLatency.uploadP95) - result.ping) > 0 ? '+' : ''}${Math.round(Math.max(result.loadLatency.downloadP95, result.loadLatency.uploadP95) - result.ping)} ms` : 'Not tested'}</strong>
+                <p>{result?.loadLatency ? `Idle median ${result.ping} ms · download P95 ${result.loadLatency.downloadP95 === null ? 'insufficient samples' : result.loadLatency.downloadP95.toFixed(0) + ' ms'} · upload P95 ${result.loadLatency.uploadP95 === null ? 'insufficient samples' : result.loadLatency.uploadP95.toFixed(0) + ' ms'}.` : 'Latency is sampled while download and upload transfers are running.'}</p>
+                <small>Browser-based bufferbloat indicator, not a certification.</small>
+              </article>
+              <article className="homepage-network-diagnostic">
+                <span className="homepage-network-diagnostic-kicker">04 · TEST SERVER ROUTING</span>
+                <strong>{edgeInfo?.colo && edgeInfo.colo !== 'Not provided' ? edgeInfo.colo : edgeLoading ? 'Detecting edge…' : 'Edge not available'}</strong>
+                <p>{edgeInfo ? `Cloudflare automatically routed this request through ${edgeInfo.colo}, ${[edgeInfo.region, edgeInfo.country].filter(value => value && value !== 'Not provided').join(', ') || 'location not provided'}.` : edgeError || 'The test endpoint uses automatic Cloudflare routing.'}</p>
+                <small>Automatic edge selection; no manual server list is configured.</small>
+              </article>
             </div>
           </section>
             <section className="homepage-hero-intro" aria-labelledby="homepage-hero-title">
