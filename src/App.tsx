@@ -1453,7 +1453,7 @@ function App() {
                 <p className="global-baseline-foot">{personalPerformanceBaseline.previousDownload === null ? 'Complete at least 8 speed tests to compare the latest five with the preceding five.' : `Compared with the median of ${personalPerformanceBaseline.previousCount} earlier tests. Different devices, networks and test conditions can affect results.`}</p>
               </> : <div className="empty-history"><Activity size={18}/><span>Run a speed test to establish your first local performance baseline.</span></div>}
             </div>
-            <div className="global-network-note"><ShieldCheck size={16}/><span>Privacy and accuracy: TEZZ displays the Cloudflare data-centre code separately from coarse source-network country, region and ASN metadata supplied with the request. It does not request GPS, expose your street address or run a separate IP geolocation lookup.</span></div>
+            <div className="global-network-note"><ShieldCheck size={16}/><span>Your speed test works without precise location. If you choose “Verify my location”, your browser will ask permission. Precise GPS coordinates stay on this device. An approximate network area may be estimated separately from your connection.</span></div>
           </section>}
           {activeTab === 'Network' && <section className="network-intel-panel">
             <h1 className="sr-only">Network Tools</h1>
