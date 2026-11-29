@@ -1041,7 +1041,8 @@ function App() {
   }
 
   async function submitBenchmarkContribution(test: TestResult) {
-    if (!benchmarkConsent) return
+    const consentStillEnabled = (() => { try { return localStorage.getItem('tezz_benchmark_consent_v1') === 'true' } catch { return false } })()
+    if (!consentStillEnabled) return
     setBenchmarkStatus('Sharing anonymous aggregate…')
     try {
       const response = await fetch('/api/v1/benchmarks/submit', {
