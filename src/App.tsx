@@ -499,6 +499,38 @@ function App() {
   }
   const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([path, tab]) => [tab, path]))
   const [activeTab, setActiveTab] = useState(() => routeToTab[stripLocalePrefix(window.location.pathname)] ?? 'Overview')
+
+  const [showChristmasGreeting, setShowChristmasGreeting] = useState(false)
+  useEffect(() => {
+    if (activeTab !== 'Overview') {
+      setShowChristmasGreeting(false)
+      return
+    }
+    try {
+      if (sessionStorage.getItem('tezz-christmas-greeting-dismissed') === 'true') return
+    } catch { /* The greeting can still appear when session storage is unavailable. */ }
+    const timer = window.setTimeout(() => setShowChristmasGreeting(true), 900)
+    return () => window.clearTimeout(timer)
+  }, [activeTab])
+
+  function closeChristmasGreeting() {
+    setShowChristmasGreeting(false)
+    try { sessionStorage.setItem('tezz-christmas-greeting-dismissed', 'true') } catch { /* Dismissal is session-local when storage is available. */ }
+  }
+
+  async function shareChristmasGreeting() {
+    const message = 'Merry Christmas in Advance from TEZZ CONNECT! May your festive season be full of happiness, peace and wonderful connections. https://tezzconnect.online'
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Christmas wishes from TEZZ CONNECT', text: message }) } catch { /* Sharing can be cancelled by the visitor. */ }
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(message)
+      window.alert('Christmas greeting copied. You can share it anywhere.')
+    } catch {
+      window.prompt('Copy this Christmas greeting:', message)
+    }
+  }
   useEffect(() => {
     if (activeTab === 'Global Network' && !benchmarkLoaded && !benchmarkLoading) void refreshBenchmarkRegions()
   }, [activeTab, benchmarkLoaded, benchmarkLoading])
@@ -1248,6 +1280,13 @@ function App() {
           <a href="/blog/">Blog</a>
           <div className="tezz-mobile-controls"><button type="button" className="tezz-header-search" aria-label="Search TEZZ CONNECT" onClick={() => { setSearchOpen(true); setSearchQuery(''); setMobileMenuOpen(false) }}><Search size={17}/> Search</button></div>
         </nav>}
+        {activeTab === 'Overview' && showChristmasGreeting && <aside className="tezz-christmas-card" aria-label="TEZZ CONNECT Christmas greeting">
+          <div className="tezz-christmas-card-top"><span>TEZZ CONNECT · SEASON'S GREETINGS</span><button type="button" onClick={closeChristmasGreeting} aria-label="Close greeting">×</button></div>
+          <div className="tezz-christmas-card-icon" aria-hidden="true">✨ 🎄 ✨</div>
+          <h2>Merry Christmas in Advance!</h2>
+          <p>May this festive season bring happiness, good health and wonderful moments to you and your loved ones. Stay connected and stay joyful!</p>
+          <div className="tezz-christmas-card-footer"><button type="button" onClick={() => void shareChristmasGreeting()}>Share wishes</button><span>WITH WARM WISHES</span></div>
+        </aside>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
           {activeTab === 'Overview' && <>
             <section className="homepage-hero-intro" aria-labelledby="homepage-hero-title">
