@@ -6476,3 +6476,26 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .global-network-panel .edge-map-footer .doctor-run-test { width: 100% !important; }
   .global-network-panel .global-benchmark-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+
+/* Compact privacy notice at the end of the Global Network page. */
+.global-network-panel .global-network-note {
+  margin: 10px 0 0 !important;
+  padding: 9px 11px !important;
+  gap: 8px !important;
+  border-radius: 10px !important;
+  font-size: 9px !important;
+  line-height: 1.45 !important;
+}
+.global-network-panel .global-network-note svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 640px) {
+  .global-network-panel .global-network-note {
+    margin-top: 9px !important;
+    padding: 8px 10px !important;
+    font-size: 9px !important;
+    line-height: 1.4 !important;
+  }
+}
