@@ -1292,7 +1292,7 @@ function App() {
               <article className="homepage-network-diagnostic">
                 <div className="homepage-network-diagnostic-icon route"><Globe2 size={23} strokeWidth={2}/></div>
                 <h3>Network route</h3>
-                <p>Discover the Cloudflare network edge handling your test.</p>
+                <p>Discover the test server handling your connection.</p>
               </article>
             </div>
           </section>
