@@ -6735,11 +6735,13 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .starter-wifi-advice p { color: #52525b !important; font-size: 10px !important; line-height: 1.55 !important; }
 .starter-wifi-advice a { color: #b93832 !important; }
 
-@media (max-width: 1100px) {
+/* Keep three columns in mobile-browser desktop mode (typically ~980 CSS px).
+   Use two columns for narrow tablets and stack only at phone-width viewports. */
+@media (max-width: 900px) and (min-width: 761px) {
   .starter-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .starter-tool-card:nth-child(3) { grid-column: 1 / -1 !important; }
 }
-@media (max-width: 760px), (pointer:coarse) and (max-width:1400px) {
+@media (max-width: 760px) {
   .starter-tool-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 9px !important; }
   .starter-tool-card:nth-child(3) { grid-column: auto !important; }
   .starter-tool-card { padding: 12px !important; }
