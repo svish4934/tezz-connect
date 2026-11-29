@@ -452,8 +452,9 @@ function App() {
   const [testError, setTestError] = useState('')
   const [history, setHistory] = useState<TestResult[]>(loadHistory)
   const [result, setResult] = useState<TestResult | null>(null)
-  const [benchmarkConsent] = useState(() => { try { return localStorage.getItem('tezz_benchmark_consent_v1') === 'true' } catch { return false } })
-  const [, setBenchmarkStatus] = useState('')
+  const [benchmarkConsent, setBenchmarkConsent] = useState(() => { try { return localStorage.getItem('tezz_benchmark_consent_v1') === 'true' } catch { return false } })
+  const [benchmarkStatus, setBenchmarkStatus] = useState('')
+  const [benchmarkUpdatedAt, setBenchmarkUpdatedAt] = useState<Date | null>(null)
   type BenchmarkRegion = { country_code: string; region_code: string; sample_count: number; download_avg_mbps: number | null; upload_avg_mbps: number | null; latency_avg_ms: number | null; jitter_avg_ms: number | null }
   const [benchmarkRegions, setBenchmarkRegions] = useState<BenchmarkRegion[]>([])
   const [benchmarkLoading, setBenchmarkLoading] = useState(false)
@@ -470,7 +471,11 @@ function App() {
       if (!data.ok || !Array.isArray(data.regions)) throw new Error('The benchmark service returned an invalid response.')
       setBenchmarkRegions(data.regions.filter(region => Number.isFinite(region.sample_count) && region.sample_count >= 30))
       setBenchmarkLoaded(true)
+      setBenchmarkUpdatedAt(new Date())
     } catch (error) {
+      setBenchmarkRegions([])
+      setBenchmarkLoaded(false)
+      setBenchmarkUpdatedAt(null)
       setBenchmarkError(error instanceof Error ? error.message : 'Could not load regional benchmark data.')
     } finally {
       setBenchmarkLoading(false)
@@ -1021,6 +1026,20 @@ function App() {
     }
   }
 
+  function updateBenchmarkConsent(checked: boolean) {
+    try {
+      if (checked) localStorage.setItem('tezz_benchmark_consent_v1', 'true')
+      else localStorage.removeItem('tezz_benchmark_consent_v1')
+      setBenchmarkConsent(checked)
+      setBenchmarkStatus(checked
+        ? 'Opt-in enabled. Only future completed speed tests will be shared as anonymous regional aggregates.'
+        : 'Anonymous sharing is off. Future speed tests will remain on this browser.')
+    } catch {
+      setBenchmarkConsent(false)
+      setBenchmarkStatus('Your browser could not save this preference. Anonymous sharing remains off.')
+    }
+  }
+
   async function submitBenchmarkContribution(test: TestResult) {
     if (!benchmarkConsent) return
     setBenchmarkStatus('Sharing anonymous aggregate…')
@@ -1041,6 +1060,7 @@ function App() {
       const data = await response.json() as { message?: string }
       if (!response.ok) throw new Error(data.message || 'Contribution could not be recorded.')
       setBenchmarkStatus('Thank you. Your anonymous aggregate contribution was recorded.')
+      await refreshBenchmarkRegions()
     } catch (error) {
       setBenchmarkStatus(error instanceof Error ? error.message : 'Contribution could not be recorded.')
     }
@@ -1423,7 +1443,7 @@ function App() {
                 <div><div className="section-kicker">{speedText(language, 'COMMUNITY NETWORK BENCHMARKS')}</div><h3>{speedText(language, 'Regional performance overview')}</h3><p>Aggregated results from people who explicitly opted in to contribute completed TEZZ CONNECT tests.</p></div>
                 <button className="doctor-run-test" onClick={refreshBenchmarkRegions} disabled={benchmarkLoading}>{benchmarkLoading ? 'Refreshing…' : 'Refresh data'} <span aria-hidden="true">↻</span></button>
               </div>
-              <div className="global-benchmark-meta"><span>Reporting window: last 7 days</span><span>Publication threshold: 30 contributions per region</span></div>
+              <div className="global-benchmark-meta"><span>Reporting window: last 7 days</span><span>Publication threshold: 30 contributions per region</span>{benchmarkUpdatedAt && <span>Updated {benchmarkUpdatedAt.toLocaleTimeString()}</span>}</div>
               {benchmarkError && <p className="latency-error" role="alert">{benchmarkError}</p>}
               {benchmarkLoading && !benchmarkLoaded ? <div className="global-benchmark-empty"><Activity size={19}/><span>Loading regional aggregates…</span></div> :
                 benchmarkRegions.length ? <div className="global-benchmark-table-wrap"><div className="global-benchmark-list">
@@ -1438,11 +1458,15 @@ function App() {
                   </article>)}
                 </div></div> : <div className="global-benchmark-empty"><Globe2 size={21}/><div><strong>{benchmarkLoaded ? 'No regions meet the publication threshold yet.' : 'Regional data has not loaded.'}</strong><span>TEZZ only publishes a regional cohort after at least 30 opted-in contributions are available in the seven-day window. No placeholder or estimated figures are shown.</span></div></div>}
               <p className="global-benchmark-disclaimer">These are averages from participating TEZZ CONNECT tests, not a census of all users or an ISP-wide service rating. Repeat tests may contribute more than once, so counts are contributions rather than unique people or devices. HTTP latency is measured to the TEZZ edge. Regions with fewer than 30 contributions are withheld.</p>
+              <div className="benchmark-opt-in">
+                <label><input type="checkbox" checked={benchmarkConsent} onChange={event => updateBenchmarkConsent(event.currentTarget.checked)} /><span><strong>Contribute my future tests anonymously</strong><small>When enabled, only the download, upload, HTTP response and response-variation measurements from future completed tests are added to regional aggregates. Your saved history, IP address and precise GPS coordinates are not included in the contribution.</small></span></label>
+                {benchmarkStatus && <p role="status" aria-live="polite">{benchmarkStatus}</p>}
+              </div>
             </div>
             <div className="global-baseline-card">
               <div className="section-kicker">PERSONAL PERFORMANCE BASELINE</div>
-              <h3>Your recent connection trend</h3>
-              <p className="global-baseline-intro">A private summary calculated from speed tests saved in this browser. No test history is uploaded or shared.</p>
+              <div className="global-baseline-title-row"><h3>Your recent connection trend</h3><button type="button" className="doctor-run-test" onClick={() => setHistory(loadHistory())}>Refresh my results <span aria-hidden="true">↻</span></button></div>
+              <p className="global-baseline-intro">A private summary calculated from the latest five completed speed tests saved in this browser. Run a new speed test to add a fresh result. No test history is uploaded or shared.</p>
               {personalPerformanceBaseline ? <>
                 <div className="global-baseline-grid">
                   <div><span>Median download · last {personalPerformanceBaseline.count}</span><strong>{personalPerformanceBaseline.medianDownload.toFixed(1)} <small>Mbps</small></strong></div>
