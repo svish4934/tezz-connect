@@ -6562,3 +6562,191 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .global-baseline-title-row { align-items: flex-start; flex-direction: column; gap: 2px; }
   .global-baseline-title-row .doctor-run-test { align-self: flex-start; }
 }
+
+
+/* Network Tools: compact, editorial utility cards in the TEZZ light palette. */
+.starter-tools-stack {
+  margin: 16px 0 22px !important;
+  padding: clamp(15px, 2vw, 22px) !important;
+  border: 1px solid #e9e5df !important;
+  border-radius: 18px !important;
+  background: linear-gradient(155deg, #ffffff 0%, #fffdfa 58%, #fff7ed 100%) !important;
+  box-shadow: 0 8px 24px rgba(24, 24, 27, .045) !important;
+}
+.starter-tools-heading {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-bottom: 14px !important;
+}
+.starter-tools-heading .section-kicker,
+.starter-tool-card>.section-kicker,
+.starter-tool-card-head .section-kicker {
+  color: #a13d32 !important;
+  font-size: 9px !important;
+  letter-spacing: 1.35px !important;
+}
+.starter-tools-heading h3 {
+  margin: 3px 0 2px !important;
+  color: #18181b !important;
+  font-size: clamp(17px, 2vw, 21px) !important;
+  letter-spacing: -.45px !important;
+}
+.starter-tools-heading p {
+  color: #71717a !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+.starter-tool-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 11px !important;
+}
+.starter-tool-card {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+  padding: 14px !important;
+  border: 1px solid #e8e6e2 !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  box-shadow: 0 3px 12px rgba(24, 24, 27, .035) !important;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.starter-tool-card:hover {
+  border-color: #f2b8a9 !important;
+  box-shadow: 0 7px 18px rgba(24, 24, 27, .06) !important;
+  transform: translateY(-1px);
+}
+.starter-tool-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 9px;
+}
+.starter-tool-icon {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px;
+  margin: 0 !important;
+  border: 1px solid #ffddd3 !important;
+  border-radius: 10px !important;
+  background: #fff1ec !important;
+  color: #df4b45 !important;
+}
+.starter-tool-card-head > div:last-child { min-width: 0; }
+.starter-tool-card-head h3 {
+  margin: 3px 0 0 !important;
+  color: #18181b !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.2px;
+}
+.starter-tool-card>p {
+  min-height: 0 !important;
+  margin: 0 0 10px !important;
+  color: #62626b !important;
+  font-size: 10px !important;
+  line-height: 1.55 !important;
+}
+.starter-result-value {
+  padding: 10px 11px !important;
+  border: 1px solid #e7e5e4 !important;
+  border-radius: 9px !important;
+  background: #fafafa !important;
+  color: #18181b !important;
+  font-size: 16px !important;
+  font-weight: 750 !important;
+}
+.starter-result-caption {
+  min-height: 0 !important;
+  margin: 5px 0 9px !important;
+  color: #71717a !important;
+  font-size: 9px !important;
+}
+.starter-tool-card .doctor-run-test {
+  min-height: 40px !important;
+  margin-top: 8px !important;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: linear-gradient(105deg, #ef4444, #dc4545) !important;
+  color: #ffffff !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  box-shadow: 0 4px 11px rgba(220, 69, 69, .15) !important;
+}
+.starter-tool-card .doctor-run-test:disabled { opacity: .65 !important; }
+.starter-privacy-note {
+  margin-top: 9px !important;
+  color: #777780 !important;
+  font-size: 9px !important;
+  line-height: 1.45 !important;
+}
+.starter-dns-form {
+  gap: 6px !important;
+}
+.starter-dns-form label,
+.starter-tool-card>label {
+  margin-top: 3px !important;
+  color: #3f3f46 !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+}
+.starter-dns-form input,
+.starter-dns-form select,
+.starter-tool-card>select {
+  min-height: 38px !important;
+  padding: 8px 10px !important;
+  border: 1px solid #e4e4e7 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  color: #18181b !important;
+  font-size: 10px !important;
+}
+.starter-dns-form .doctor-run-test { margin-top: 5px !important; }
+.starter-dns-output {
+  margin-top: 7px !important;
+  color: #52525b !important;
+  font-size: 9px !important;
+}
+.starter-dns-output p { margin: 0 0 5px !important; line-height: 1.4 !important; }
+.starter-dns-answer {
+  padding: 7px 8px !important;
+  border-color: #e7e5e4 !important;
+  border-radius: 8px !important;
+  background: #fafafa !important;
+}
+.starter-dns-answer strong { color: #18181b !important; }
+.starter-dns-answer span { color: #71717a !important; }
+.starter-tool-card>select { margin: 4px 0 7px !important; }
+.starter-wifi-advice {
+  margin-top: 9px !important;
+  padding: 10px !important;
+  border: 1px solid #fed7aa !important;
+  border-radius: 9px !important;
+  background: #fff7ed !important;
+}
+.starter-wifi-advice strong { color: #18181b !important; }
+.starter-wifi-advice p { color: #52525b !important; font-size: 10px !important; line-height: 1.55 !important; }
+.starter-wifi-advice a { color: #b93832 !important; }
+
+@media (max-width: 1100px) {
+  .starter-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .starter-tool-card:nth-child(3) { grid-column: 1 / -1 !important; }
+}
+@media (max-width: 760px), (pointer:coarse) and (max-width:1400px) {
+  .starter-tool-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 9px !important; }
+  .starter-tool-card:nth-child(3) { grid-column: auto !important; }
+  .starter-tool-card { padding: 12px !important; }
+  .starter-tool-card-head { margin-bottom: 7px !important; }
+  .starter-tool-card>p { margin-bottom: 7px !important; }
+  .starter-tool-card .doctor-run-test { min-height: 39px !important; }
+  .starter-privacy-note { font-size: 8.5px !important; }
+  .starter-tools-stack { padding: 14px 11px !important; border-radius: 15px !important; }
+  .starter-tools-heading { margin-bottom: 11px !important; }
+}
