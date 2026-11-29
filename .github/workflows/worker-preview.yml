@@ -26,6 +26,40 @@ jobs:
         run: npm install
       - name: Build application
         run: npm run build
+      - name: Test Blog category JavaScript rendering
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const expected = [
+            ['broadband-isp-insights', 4, 'what-to-check-before-buying-broadband-plan'],
+            ['internet-in-everyday-life', 6, 'video-calls-lag-good-internet-speed'],
+            ['internet-problems-fixes', 6, 'strong-wifi-signal-slow-internet'],
+            ['internet-speed-performance', 1, 'different-speed-test-results'],
+            ['internet-technology-updates', 20, 'internet-in-2040-2075-2125-scenarios-not-predictions']
+          ];
+          const data = fs.readFileSync('public/blog/blog-data.js', 'utf8');
+          const script = fs.readFileSync('public/blog/blog.js', 'utf8');
+          for (const [category, count, sampleSlug] of expected) {
+            const articles = { innerHTML: '', hidden: false };
+            const document = {
+              body: { dataset: { blogPage: 'category', category } },
+              getElementById(id) {
+                if (id === 'tb-articles') return articles;
+                return null;
+              }
+            };
+            const window = { location: { search: '' } };
+            const context = { window, document, URLSearchParams };
+            vm.runInNewContext(data, context, { filename: 'blog-data.js' });
+            vm.runInNewContext(script, context, { filename: 'blog.js' });
+            const cards = articles.innerHTML.match(/<article class="tb-card">/g) || [];
+            if (cards.length !== count || !articles.innerHTML.includes('/blog/' + sampleSlug + '/')) {
+              throw new Error(category + ': expected ' + count + ' cards and sample ' + sampleSlug + ', got ' + cards.length);
+            }
+            console.log('PASS ' + category + ': ' + cards.length + ' dynamically rendered cards');
+          }
+          NODE
       - name: Create isolated Cloudflare Worker Preview
         id: preview
         env:
@@ -40,6 +74,59 @@ jobs:
           printf '%s\n' "$output"
           preview_url="$(printf '%s\\n' "$output" | grep -Eo 'https://pr-[^"]+[.]workers[.]dev' | head -n 1)"
           test -n "$preview_url" || { echo "Wrangler did not return a PR Preview URL"; exit 1; }
+          preview_base="${preview_url%/}"
+          while IFS='|' read -r route expected_heading expected_count expected_slug; do
+            echo "Smoke testing ${route}"
+            body="$(curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-all-errors "$preview_base$route")"
+            if ! printf '%s' "$body" | grep -Fq "<h1>${expected_heading}</h1>"; then
+              echo "::error::Preview route ${route} did not return its expected category heading: ${expected_heading}"
+              printf '%s\n' "$body" | head -c 1200
+              exit 1
+            fi
+            actual_count="$(printf '%s' "$body" | grep -o 'class="tb-card"' | wc -l | tr -d ' ')"
+            if [ "$actual_count" -ne "$expected_count" ]; then
+              echo "::error::Preview route ${route} returned ${actual_count} static article cards; expected ${expected_count}"
+              exit 1
+            fi
+            if ! printf '%s' "$body" | grep -Fq "href=\"/blog/${expected_slug}/\""; then
+              echo "::error::Preview route ${route} is missing its expected category-specific article link: ${expected_slug}"
+              exit 1
+            fi
+            echo "PASS ${route}: ${expected_heading} (${actual_count} cards; verified ${expected_slug})"
+          done <<'ROUTES'
+          /blog/category/broadband-isp-insights/|Broadband & ISP Insights|4|what-to-check-before-buying-broadband-plan
+          /blog/category/internet-in-everyday-life/|Internet in Everyday Life|6|video-calls-lag-good-internet-speed
+          /blog/category/internet-problems-fixes/|Internet Problems & Fixes|6|strong-wifi-signal-slow-internet
+          /blog/category/internet-speed-performance/|Internet Speed & Performance|1|different-speed-test-results
+          /blog/category/internet-technology-updates/|Internet Technology & Updates|20|internet-in-2040-2075-2125-scenarios-not-predictions
+          ROUTES
+
+          # Record what the deployed preview actually serves for the Blog's
+          # deferred JavaScript and article data. This is diagnostic only.
+          for asset in /blog/blog.js /blog/blog-data.js; do
+            headers_file="$(mktemp)"
+            body_file="$(mktemp)"
+            echo "Inspecting preview asset: ${asset}"
+            curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-all-errors \
+              -D "$headers_file" -o "$body_file" "$preview_base$asset"
+            echo "Response headers for ${asset}:"
+            tr -d '\r' < "$headers_file" | grep -iE '^(HTTP/|content-type:|cache-control:|etag:|last-modified:|age:|cf-cache-status:|content-length:)' || true
+            source_file="public${asset}"
+            echo "Repository and preview SHA-256 for ${asset}:"
+            sha256sum "$source_file" "$body_file"
+            echo "Preview byte count:"
+            wc -c < "$body_file"
+            if [ ! -s "$body_file" ]; then
+              echo "::error::Preview asset ${asset} is empty"
+              exit 1
+            fi
+            if ! cmp -s "$source_file" "$body_file"; then
+              echo "::error::Preview asset ${asset} does not match the checked-out repository file"
+              exit 1
+            fi
+            echo "PASS: preview asset ${asset} exactly matches repository source"
+            rm -f "$headers_file" "$body_file"
+          done
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
       - name: Comment Preview URL on pull request
         uses: actions/github-script@v7
