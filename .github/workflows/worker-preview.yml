@@ -26,6 +26,40 @@ jobs:
         run: npm install
       - name: Build application
         run: npm run build
+      - name: Test Blog category JavaScript rendering
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const expected = [
+            ['broadband-isp-insights', 4, 'what-to-check-before-buying-broadband-plan'],
+            ['internet-in-everyday-life', 6, 'video-calls-lag-good-internet-speed'],
+            ['internet-problems-fixes', 6, 'strong-wifi-signal-slow-internet'],
+            ['internet-speed-performance', 1, 'different-speed-test-results'],
+            ['internet-technology-updates', 20, 'internet-in-2040-2075-2125-scenarios-not-predictions']
+          ];
+          const data = fs.readFileSync('public/blog/blog-data.js', 'utf8');
+          const script = fs.readFileSync('public/blog/blog.js', 'utf8');
+          for (const [category, count, sampleSlug] of expected) {
+            const articles = { innerHTML: '', hidden: false };
+            const document = {
+              body: { dataset: { blogPage: 'category', category } },
+              getElementById(id) {
+                if (id === 'tb-articles') return articles;
+                return null;
+              }
+            };
+            const window = { location: { search: '' } };
+            const context = { window, document, URLSearchParams };
+            vm.runInNewContext(data, context, { filename: 'blog-data.js' });
+            vm.runInNewContext(script, context, { filename: 'blog.js' });
+            const cards = articles.innerHTML.match(/<article class="tb-card">/g) || [];
+            if (cards.length !== count || !articles.innerHTML.includes('/blog/' + sampleSlug + '/')) {
+              throw new Error(category + ': expected ' + count + ' cards and sample ' + sampleSlug + ', got ' + cards.length);
+            }
+            console.log('PASS ' + category + ': ' + cards.length + ' dynamically rendered cards');
+          }
+          NODE
       - name: Create isolated Cloudflare Worker Preview
         id: preview
         env:
