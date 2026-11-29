@@ -1297,19 +1297,7 @@ function App() {
                   ? <p>See how your internet connection performs. Measure download and upload speeds, check how quickly our test endpoint responds, and understand how consistent the results are.</p>
                   : <p>{speedText(language, 'Check download, upload, HTTP latency and response variation in seconds.')}</p>}
               </div>
-              <ul className="homepage-hero-benefits">
-                {language === 'en' ? <>
-                  <li><CheckCircle2 size={17}/> Download and upload throughput</li>
-                  <li><CheckCircle2 size={17}/> Browser-based HTTP response time and variation</li>
-                  <li><CheckCircle2 size={17}/> Clear guidance for everyday browsing, calls and gaming</li>
-                  <li><CheckCircle2 size={17}/> Free to use · no account needed</li>
-                </> : <>
-                  <li><CheckCircle2 size={17}/> {speedText(language, 'Sustained streaming download · client-timed, server-confirmed upload')}</li>
-                  <li><CheckCircle2 size={17}/> {speedText(language, 'HTTP latency, response variation & stability')}</li>
-                  <li><CheckCircle2 size={17}/> {speedText(language, 'Gaming & streaming readiness')}</li>
-                  <li><CheckCircle2 size={17}/> {speedText(language, 'Free, instant results')}</li>
-                </>}
-              </ul>
+
             </section>
           <section className={`tezz-hero ${state === 'running' ? 'is-testing' : ''}`}>
             <div className="tezz-meter-wrap tezz-digital-wrap" id="tezz-speed-test">
