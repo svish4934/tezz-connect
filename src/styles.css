@@ -6792,3 +6792,87 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .starter-tools-stack .starter-tool-card,
   .starter-tools-stack .starter-tool-card:nth-child(3) { grid-column: auto !important; }
 }
+
+
+/* TEZZ CONNECT seasonal greeting: a single floating homepage card only. */
+.tezz-christmas-card {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1200;
+  width: min(350px, calc(100vw - 28px));
+  padding: 22px 22px 19px;
+  border: 1px solid #ead9b6;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fffdf7, #fff4df);
+  color: #20332b;
+  box-shadow: 0 18px 60px rgba(0, 21, 14, .34);
+  animation: tezz-christmas-arrive .45s ease-out both;
+}
+.tezz-christmas-card-top,
+.tezz-christmas-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tezz-christmas-card-top > span {
+  color: #47715b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.tezz-christmas-card-top button {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e9eee8;
+  color: #294336;
+  font-size: 22px;
+  line-height: 1;
+}
+.tezz-christmas-card-icon { margin: 13px 0 5px; font-size: 28px; }
+.tezz-christmas-card h2 {
+  margin: 0;
+  color: #173b2c;
+  font-family: Georgia, serif;
+  font-size: 29px;
+  font-weight: 500;
+  line-height: 1.08;
+}
+.tezz-christmas-card p {
+  margin: 10px 0 16px;
+  color: #53645a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.tezz-christmas-card-footer button {
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #1e5942;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tezz-christmas-card-footer span {
+  color: #78877c;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .07em;
+}
+@keyframes tezz-christmas-arrive {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 520px) {
+  .tezz-christmas-card { right: 14px; bottom: 14px; padding: 19px; }
+  .tezz-christmas-card h2 { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tezz-christmas-card { animation: none; }
+}
