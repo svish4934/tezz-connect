@@ -2433,17 +2433,7 @@ img, svg { max-width:100%; }
 }
 
 
-/* Mobile Network Tools: enforce a single readable card column on phones and touch-first devices. */
-@media screen and (max-width: 760px), screen and (pointer: coarse) and (max-width: 1400px) {
-  .starter-tools-stack .starter-tool-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-auto-flow: row !important; gap: 12px !important; }
-  .starter-tools-stack .starter-tool-card, .starter-tools-stack .starter-tool-card:nth-child(3) { grid-column: 1 / -1 !important; width: 100% !important; min-width: 0 !important; max-width: none !important; }
-  .starter-tools-stack .starter-tool-card > p { min-height: 0 !important; font-size: 13px !important; line-height: 1.6 !important; }
-  .starter-tools-stack .starter-tool-card h3 { font-size: 18px !important; line-height: 1.3 !important; }
-  .starter-tools-stack .starter-tool-card .section-kicker, .starter-tools-stack .starter-tool-card > label, .starter-tools-stack .starter-dns-form label { font-size: 11px !important; }
-  .starter-tools-stack .starter-tool-card .doctor-run-test { min-height: 48px !important; width: 100% !important; }
-}
-
-
+/* Desktop-mode browsers on touch devices must follow viewport width, not pointer type. */
 /* Mobile social-app tiles: align icon, platform name and status as one centered stack. */
 @media (hover: none) and (pointer: coarse), (max-width: 760px) {
   .tezz-social-panel .services-grid {
@@ -6751,4 +6741,54 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .starter-privacy-note { font-size: 8.5px !important; }
   .starter-tools-stack { padding: 14px 11px !important; border-radius: 15px !important; }
   .starter-tools-heading { margin-bottom: 11px !important; }
+}
+
+
+/* Desktop-mode Network Tools: compact three-column cards.
+   Chrome Android Desktop site still reports a coarse pointer; ignore pointer type. */
+@media screen and (min-width: 761px) {
+  .starter-tools-stack .starter-tool-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    gap: 9px !important;
+  }
+  .starter-tools-stack .starter-tool-card,
+  .starter-tools-stack .starter-tool-card:nth-child(3) {
+    grid-column: auto !important;
+    min-width: 0 !important;
+    padding: 10px !important;
+    border-radius: 11px !important;
+  }
+  .starter-tools-stack .starter-tool-card-head { gap: 7px !important; margin-bottom: 7px !important; }
+  .starter-tools-stack .starter-tool-icon {
+    width: 29px !important; height: 29px !important; flex-basis: 29px !important;
+    border-radius: 8px !important;
+  }
+  .starter-tools-stack .starter-tool-card-head h3 { font-size: 12px !important; line-height: 1.25 !important; }
+  .starter-tools-stack .starter-tool-card > p { margin-bottom: 7px !important; font-size: 9px !important; line-height: 1.4 !important; }
+  .starter-tools-stack .starter-result-value { padding: 7px !important; font-size: 11px !important; overflow-wrap: anywhere !important; }
+  .starter-tools-stack .starter-result-caption,
+  .starter-tools-stack .starter-privacy-note { font-size: 8px !important; line-height: 1.35 !important; }
+  .starter-tools-stack .starter-tool-card .doctor-run-test {
+    min-height: 32px !important; margin-top: 6px !important; padding: 6px 8px !important; font-size: 9px !important;
+  }
+  .starter-tools-stack .starter-dns-form { gap: 4px !important; }
+  .starter-tools-stack .starter-dns-form label,
+  .starter-tools-stack .starter-tool-card > label { margin-top: 2px !important; font-size: 8px !important; }
+  .starter-tools-stack .starter-dns-form input,
+  .starter-tools-stack .starter-dns-form select,
+  .starter-tools-stack .starter-tool-card > select {
+    min-height: 31px !important; padding: 5px 7px !important; font-size: 9px !important;
+  }
+  .starter-tools-stack .starter-dns-output { font-size: 8px !important; }
+  .starter-tools-stack .starter-dns-answer { padding: 5px 6px !important; }
+  .starter-tools-stack .starter-wifi-advice { margin-top: 6px !important; padding: 7px !important; }
+  .starter-tools-stack .starter-wifi-advice p,
+  .starter-tools-stack .starter-wifi-advice a { font-size: 8px !important; line-height: 1.4 !important; }
+}
+@media screen and (max-width: 760px) {
+  .starter-tools-stack .starter-tool-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .starter-tools-stack .starter-tool-card,
+  .starter-tools-stack .starter-tool-card:nth-child(3) { grid-column: auto !important; }
 }
