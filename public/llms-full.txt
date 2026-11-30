@@ -117,6 +117,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [How Optical Fibre Carries Internet Data: Light, FTTH and Fibre Broadband](https://tezzconnect.online/blog/how-optical-fibre-carries-internet-data-ftth-pon/): Learn how optical fibre carries internet data using light, how FTTH and passive optical networks work, and what GPON, XGS-PON, ONTs, splitters and fibre faults mean.
 
+- [How USB-C Works: Charging, Data, Video and Power Delivery](https://tezzconnect.online/blog/how-usb-c-works-power-delivery-data-video/): USB-C is a connector, not a speed guarantee. Learn USB data standards, USB Power Delivery, cable ratings, video Alt Mode, USB4 and safe charger choices.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
