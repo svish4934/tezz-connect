@@ -71,6 +71,12 @@ const app: ExportedHandler<Env> = {
       }
     }
 
+    // Serve the expanded AI discovery index as a static text asset.
+    if (url.pathname === "/llms-full.txt") {
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
+      return env.ASSETS.fetch(request)
+    }
+
     // Agent discovery files are served explicitly so SPA fallback never returns HTML.
     if (url.pathname === "/llms.txt") {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
@@ -96,7 +102,7 @@ const app: ExportedHandler<Env> = {
 
     if (url.pathname === "/robots.txt") {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
-      const body = "User-agent: *\nAllow: /\n\nSitemap: https://tezzconnect.online/sitemap.xml\nSitemap: https://tezzconnect.online/blog/sitemap.xml\n"
+      const body = "User-agent: *\nAllow: /\n\n# AI answer and search discovery crawlers\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Perplexity-User\nAllow: /\n\n# Google-Extended is a control token; allowing it permits Gemini training and non-Search grounding.\nUser-agent: Google-Extended\nAllow: /\n\n# Bing index also supports Microsoft Copilot discovery.\nUser-agent: Bingbot\nAllow: /\n\nSitemap: https://tezzconnect.online/sitemap.xml\nSitemap: https://tezzconnect.online/blog/sitemap.xml\n"
       return new Response(request.method === "HEAD" ? null : body, {
         status: 200,
         headers: { ...noStore, "Content-Type": "text/plain; charset=utf-8" },
