@@ -49,7 +49,7 @@ function calculateHealthScore(record: StabilityRecord): HealthScore | null {
 function assessLoadedLatency(result: TestResult | null): LoadedLatencyAssessment {
   const loaded = result?.loadLatency
   if (!result || !loaded || loaded.downloadP95 === null || loaded.uploadP95 === null ||
-      loaded.downloadSamples < 3 || loaded.uploadSamples < 3 ||
+      loaded.downloadSamples < 6 || loaded.uploadSamples < 6 ||
       !Number.isFinite(loaded.downloadP95) || !Number.isFinite(loaded.uploadP95)) return null
   // This is an indicative browser HTTP latency increase, not a packet-level bufferbloat test.
   const downloadIncrease = Math.max(0, loaded.downloadP95 - result.ping)
@@ -96,7 +96,7 @@ async function measureConcurrentHttpLatency(durationMs: number): Promise<LoadedL
   let failures = 0
   const startedAt = performance.now()
   let probe = 0
-  while (performance.now() - startedAt < durationMs && probe < 8) {
+  while (performance.now() - startedAt < durationMs && probe < 12) {
     const requestStarted = performance.now()
     try {
       const response = await fetch(`/api/v1/speed/ping?load=${probe + 1}&t=${Date.now()}`, {
@@ -110,7 +110,7 @@ async function measureConcurrentHttpLatency(durationMs: number): Promise<LoadedL
     }
     probe += 1
     if (performance.now() - startedAt < durationMs) {
-      await new Promise(resolve => window.setTimeout(resolve, 350))
+      await new Promise(resolve => window.setTimeout(resolve, 200))
     }
   }
   return { p95: samples.length >= 3 ? percentile(samples, 0.95) : null, samples: samples.length, failures }
@@ -1250,7 +1250,7 @@ function App() {
           })
           if (run === 0) {
             setTestPhase('Measuring download speed and latency under load')
-            const [speed, loaded] = await Promise.all([transfer, measureConcurrentHttpLatency(2500)])
+            const [speed, loaded] = await Promise.all([transfer, measureConcurrentHttpLatency(3500)])
             downloadRuns.push(speed)
             loadLatency.downloadP95 = loaded.p95
             loadLatency.downloadSamples = loaded.samples
@@ -1287,7 +1287,7 @@ function App() {
           })
           if (run === 0) {
             setTestPhase('Measuring upload speed and latency under load')
-            const [speed, loaded] = await Promise.all([transfer, measureConcurrentHttpLatency(2500)])
+            const [speed, loaded] = await Promise.all([transfer, measureConcurrentHttpLatency(3500)])
             runs.push(speed)
             loadLatency.uploadP95 = loaded.p95
             loadLatency.uploadSamples = loaded.samples
@@ -1780,7 +1780,7 @@ function App() {
           {state === 'complete' && result && <section className="report-panel">
             <div className="report-heading"><div><div className="section-kicker">YOUR CONNECTION REPORT</div><h2>Internet health summary</h2><p>Completed {new Date(result.date).toLocaleString()}</p></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="report-copy" onClick={shareResultImage}>Share result image</button><button className="report-copy" onClick={copyReport}><ClipboardCopy size={15}/> Copy report</button></div></div>
             <div className="report-summary"><div><span>Overall assessment</span><strong>{quality}</strong></div><div><span>Public endpoints responding</span><strong>{serviceResults.filter(item => item.status === 'Responding').length} / {services.length}</strong></div><div><span>Test data transferred</span><strong>Download up to 25 MB · upload up to 10 MB per run</strong></div><div><span>Loaded HTTP latency increase</span><strong>{loadedLatencyAssessment ? `${loadedLatencyAssessment.worstIncrease.toFixed(1)} ms · ${loadedLatencyAssessment.grade}` : 'Insufficient samples'}</strong></div><div><span>Detected network organization</span><strong>{edgeInfo?.organization || 'Not identified'}{edgeInfo?.asn ? ` · ASN ${edgeInfo.asn}` : ''}</strong></div><div><span>TEZZ serving edge</span><strong>{edgeInfo?.colo || 'Not identified'}</strong></div></div>
-            <p className="report-note">This report combines streamed download throughput (up to 25 MB or 6 seconds) and client-timed, server-confirmed upload throughput (up to 10 MB per transfer), median browser HTTP response-time samples, mean absolute difference between consecutive HTTP response-time samples and public website endpoint checks. {loadedLatencyAssessment ? `Loaded HTTP latency rose by ${loadedLatencyAssessment.downloadIncrease.toFixed(1)} ms during download and ${loadedLatencyAssessment.uploadIncrease.toFixed(1)} ms during upload; the displayed grade is an indicative browser-edge comparison, not a packet-level bufferbloat certification.` : 'Loaded HTTP latency could not be graded because at least three successful samples were not available for both transfer phases.'} Results describe this test session and may vary by device, Wi-Fi, ISP routing and server location. App checks do not verify sign-in or in-app features.</p>
+            <p className="report-note">This report combines streamed download throughput (up to 25 MB or 6 seconds) and client-timed, server-confirmed upload throughput (up to 10 MB per transfer), median browser HTTP response-time samples, mean absolute difference between consecutive HTTP response-time samples and public website endpoint checks. {loadedLatencyAssessment ? `Loaded HTTP latency rose by ${loadedLatencyAssessment.downloadIncrease.toFixed(1)} ms during download and ${loadedLatencyAssessment.uploadIncrease.toFixed(1)} ms during upload; the displayed grade is an indicative browser-edge comparison, not a packet-level bufferbloat certification.` : 'Loaded HTTP latency could not be graded because at least six successful samples were not available for both transfer phases.'} Results describe this test session and may vary by device, Wi-Fi, ISP routing and server location. App checks do not verify sign-in or in-app features.</p>
             {reportMessage && <span className="report-feedback" role="status">{reportMessage}</span>}
           </section>}
 
