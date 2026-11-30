@@ -105,6 +105,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [What Is SD-WAN? Architecture, Overlay Networks, Traffic Steering and Security](https://tezzconnect.online/blog/what-is-sd-wan-architecture-overlay-underlay-app-aware-routing/): Learn how software-defined WAN connects branches, cloud and remote sites using overlays, multiple internet and private links, application-aware routing, central policy and security.
 
+- [What Is a Network Firewall? Stateful Inspection, Rules, Zones and DMZs](https://tezzconnect.online/blog/what-is-a-network-firewall-stateful-inspection-acls-dmz/): Understand how network firewalls filter traffic, track connections, use ACLs and security zones, protect DMZs, and support network segmentation.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
