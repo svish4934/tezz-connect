@@ -49,7 +49,7 @@ for (const path of guidePages) {
   assert.match(read(path), /<script defer src="\/site-discovery\.js"><\/script>/, path + " must load cross-site links");
 }
 assert.match(blogScript, /site-discovery\.js/);
-assert.match(read("public/blog/author/suraj-vishwakarma/index.html"), /<script defer src="\\/site-discovery\\.js"><\\/script>/, "Blog author page must load cross-site links");
+assert.match(read("public/blog/author/suraj-vishwakarma/index.html"), /<script defer src="\/site-discovery\.js"><\/script>/, "Blog author page must load cross-site links");
 assert.match(blogScript, /!document\.createElement/, "Blog loader must safely skip DOM injection in non-browser tests");
 
 console.log("PASS AI discovery index, crawler policy parity, 37+ Blog links, 17 Knowledge Hub pages and cross-site navigation");
