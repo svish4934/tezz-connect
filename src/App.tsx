@@ -1336,7 +1336,7 @@ function App() {
   }
 
   useEffect(() => {
-    const requestedAutoStart = stripLocalePrefix(window.location.pathname).replace(/\\/+$/, '') === '/fast'
+    const requestedAutoStart = stripLocalePrefix(window.location.pathname).replace(/\/+$/, '') === '/fast'
     if (!requestedAutoStart || autoStartRef.current || state !== 'idle') return
     autoStartRef.current = true
     void runTest()
