@@ -121,6 +121,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [How Does a Website Load? From DNS to Browser Rendering](https://tezzconnect.online/blog/how-a-website-loads-dns-browser-rendering/): Follow a website request from URL and DNS through connection, TLS, CDN, HTTP, HTML parsing, CSS, JavaScript and browser rendering.
 
+- [What Is Li-Fi? How Visible Light Communication Works](https://tezzconnect.online/blog/what-is-lifi-visible-light-communication/): Learn how Li-Fi sends data through modulated light, how it differs from Wi-Fi and VLC, its standards, benefits, limitations, indoor uses and future.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
