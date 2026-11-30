@@ -97,6 +97,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [How DNS Caching Works: TTL, Negative Caching and Resolver Behaviour](https://tezzconnect.online/blog/dns-caching-ttl-negative-caching-serve-stale-resolver-guide/): Learn how DNS caches speed up lookups, how TTL expiry works, why NXDOMAIN can persist, and how resolver caches, serve-stale and troubleshooting fit together.
 - [Encrypted DNS Explained: DoH vs DoT vs DoQ, Privacy and Setup](https://tezzconnect.online/blog/encrypted-dns-doh-dot-doq-privacy-setup-guide/): Learn how DNS over HTTPS, DNS over TLS and DNS over QUIC encrypt DNS queries, how they differ from DNSSEC and VPNs, and how to choose and configure encrypted DNS.
 - [What Is a Network Packet? Headers, Encapsulation, MTU and Fragmentation](https://tezzconnect.online/blog/what-is-a-network-packet-headers-encapsulation-mtu-fragmentation/): Understand how network packets carry data, what Ethernet, IP, TCP and UDP headers do, how encapsulation works, and why MTU, fragmentation and packet captures matter.
+- [What Is Subnetting? CIDR, Subnet Masks, VLSM and IP Address Planning](https://tezzconnect.online/blog/what-is-subnetting-cidr-vlsm-subnet-mask-ip-planning/): Learn how IP subnetting divides networks, how CIDR prefixes and subnet masks work, how to calculate IPv4 ranges, and how VLSM supports efficient address planning.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
