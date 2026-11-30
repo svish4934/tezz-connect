@@ -11,6 +11,7 @@ type TestResult = { download: number; upload: number; ping: number; jitter: numb
 type LatencyRecord = { average: number; min: number; max: number; jitter: number; failures: number; date: string }
 type StabilityRecord = { average: number; highest: number; p95?: number; jitter: number; spikes: number; failures: number; samples: number; date: string }
 type ServiceResult = { name: string; status: 'Checking' | 'Responding' | 'Could not verify'; ms?: number }
+type LoadedLatencyAssessment = { downloadP95: number; uploadP95: number; downloadIncrease: number; uploadIncrease: number; worstIncrease: number; grade: 'A+' | 'A' | 'B' | 'C' | 'D' | 'F' } | null
 const services = [{ name: 'Facebook', url: 'https://www.facebook.com/', icon: 'https://cdn.simpleicons.org/facebook/1877F2' }, { name: 'Instagram', url: 'https://www.instagram.com/', icon: 'https://cdn.simpleicons.org/instagram/E4405F' }, { name: 'YouTube', url: 'https://www.youtube.com/', icon: 'https://cdn.simpleicons.org/youtube/FF0033' }, { name: 'WhatsApp', url: 'https://www.whatsapp.com/', icon: 'https://cdn.simpleicons.org/whatsapp/25D366' }, { name: 'Netflix', url: 'https://www.netflix.com/', icon: 'https://cdn.simpleicons.org/netflix/E50914' }, { name: 'Google', url: 'https://www.google.com/', icon: 'https://cdn.simpleicons.org/google/4285F4' }, { name: 'X', url: 'https://x.com/', icon: 'https://cdn.simpleicons.org/x/000000' }, { name: 'TikTok', url: 'https://www.tiktok.com/', icon: 'https://cdn.simpleicons.org/tiktok/000000' }]
 
 const BASELINE_BYTES = 1_000_000
@@ -43,6 +44,19 @@ function calculateHealthScore(record: StabilityRecord): HealthScore | null {
   const spikes = 20 * clamp(1 - spikeRate / 0.2)
   const total = Math.round(latency + consistency + reliability + spikes)
   return { total, latency: Math.round(latency), consistency: Math.round(consistency), reliability: Math.round(reliability), spikes: Math.round(spikes), label: total >= 90 ? 'Excellent' : total >= 75 ? 'Good' : total >= 55 ? 'Fair' : 'Needs attention' }
+}
+
+function assessLoadedLatency(result: TestResult | null): LoadedLatencyAssessment {
+  const loaded = result?.loadLatency
+  if (!result || !loaded || loaded.downloadP95 === null || loaded.uploadP95 === null ||
+      loaded.downloadSamples < 3 || loaded.uploadSamples < 3 ||
+      !Number.isFinite(loaded.downloadP95) || !Number.isFinite(loaded.uploadP95)) return null
+  // This is an indicative browser HTTP latency increase, not a packet-level bufferbloat test.
+  const downloadIncrease = Math.max(0, loaded.downloadP95 - result.ping)
+  const uploadIncrease = Math.max(0, loaded.uploadP95 - result.ping)
+  const worstIncrease = Math.max(downloadIncrease, uploadIncrease)
+  const grade = worstIncrease <= 5 ? 'A+' : worstIncrease <= 10 ? 'A' : worstIncrease <= 20 ? 'B' : worstIncrease <= 50 ? 'C' : worstIncrease <= 100 ? 'D' : 'F'
+  return { downloadP95: loaded.downloadP95, uploadP95: loaded.uploadP95, downloadIncrease, uploadIncrease, worstIncrease, grade }
 }
 
 function choosePayloadBytes(calibrationMbps: number): number {
@@ -750,6 +764,7 @@ function App() {
 
   const latestStability = stabilityHistory[0] ?? null
   const connectionHealthScore = latestStability ? calculateHealthScore(latestStability) : null
+  const loadedLatencyAssessment = useMemo(() => assessLoadedLatency(result), [result])
 
   const personalPerformanceBaseline = useMemo(() => {
     const recent = history.slice(0, 5)
@@ -923,6 +938,102 @@ function App() {
       setReportMessage('Performance report copied')
     } catch {
       setReportMessage('Clipboard unavailable. Try your browser share or copy feature.')
+    }
+  }
+
+  async function shareResultImage() {
+    if (!result) return
+    try {
+      const canvas = document.createElement('canvas')
+      canvas.width = 1200
+      canvas.height = 630
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Image export is not supported by this browser.')
+      const panel = document.querySelector('.report-panel') as HTMLElement | null
+      const summaryCard = document.querySelector('.report-summary > div') as HTMLElement | null
+      const heading = document.querySelector('.report-heading h2') as HTMLElement | null
+      const metric = document.querySelector('.report-summary strong') as HTMLElement | null
+      const panelStyle = panel ? getComputedStyle(panel) : getComputedStyle(document.documentElement)
+      const cardStyle = summaryCard ? getComputedStyle(summaryCard) : panelStyle
+      const titleStyle = heading ? getComputedStyle(heading) : panelStyle
+      const metricStyle = metric ? getComputedStyle(metric) : titleStyle
+      const rootStyle = getComputedStyle(document.documentElement)
+      const background = rootStyle.getPropertyValue('--tezz-navy').trim() || '#090F1F'
+      const accent = metricStyle.color || rootStyle.getPropertyValue('--tezz-mint').trim() || '#34D399'
+      const textColor = titleStyle.color || '#edf3ff'
+      const muted = summaryCard ? getComputedStyle(summaryCard.querySelector('span') as Element).color : '#91a0b5'
+      const cardBackground = cardStyle.backgroundColor || '#0b1928'
+      const borderColor = cardStyle.borderColor || '#294056'
+      context.fillStyle = background
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      context.fillStyle = cardBackground
+      context.strokeStyle = borderColor
+      context.lineWidth = 2
+      context.beginPath()
+      context.roundRect(42, 38, 1116, 554, 24)
+      context.fill()
+      context.stroke()
+      context.fillStyle = accent
+      context.font = '700 24px system-ui, sans-serif'
+      context.fillText('TEZZ CONNECT', 82, 100)
+      context.fillStyle = textColor
+      context.font = '700 42px system-ui, sans-serif'
+      context.fillText('Internet speed test results', 82, 166)
+      context.fillStyle = muted
+      context.font = '20px system-ui, sans-serif'
+      context.fillText(`Tested ${new Date(result.date).toLocaleString()}`, 82, 205)
+      const metrics = [
+        { label: 'DOWNLOAD', value: `${result.download.toFixed(1)} Mbps` },
+        { label: 'UPLOAD', value: `${result.upload.toFixed(1)} Mbps` },
+        { label: 'HTTP LATENCY', value: `${result.ping} ms` },
+        { label: 'HTTP VARIATION', value: `${result.jitter.toFixed(1)} ms` },
+      ]
+      const cardWidth = 490
+      const cardHeight = 112
+      metrics.forEach((item, index) => {
+        const x = 82 + (index % 2) * 520
+        const y = 250 + Math.floor(index / 2) * 130
+        context.fillStyle = background
+        context.strokeStyle = borderColor
+        context.beginPath()
+        context.roundRect(x, y, cardWidth, cardHeight, 14)
+        context.fill()
+        context.stroke()
+        context.fillStyle = muted
+        context.font = '700 15px system-ui, sans-serif'
+        context.fillText(item.label, x + 24, y + 34)
+        context.fillStyle = accent
+        context.font = '700 34px system-ui, sans-serif'
+        context.fillText(item.value, x + 24, y + 79)
+      })
+      const loadedText = loadedLatencyAssessment
+        ? `Loaded HTTP latency increase: download +${loadedLatencyAssessment.downloadIncrease.toFixed(1)} ms · upload +${loadedLatencyAssessment.uploadIncrease.toFixed(1)} ms · indicative grade ${loadedLatencyAssessment.grade}`
+        : 'Loaded HTTP latency: insufficient samples for an assessment'
+      context.fillStyle = muted
+      context.font = '16px system-ui, sans-serif'
+      context.fillText(loadedText, 82, 542, 1020)
+      context.fillStyle = muted
+      context.font = '15px system-ui, sans-serif'
+      context.fillText('tezzconnect.online · Browser measurements to TEZZ CONNECT network edge', 82, 570)
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not generate the result image.')), 'image/png'))
+      const file = new File([blob], 'tezz-connect-speed-test.png', { type: 'image/png' })
+      if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'My TEZZ CONNECT speed test', text: 'My internet speed test results', files: [file] })
+        setReportMessage('Result image ready to share')
+      } else {
+        const objectUrl = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = objectUrl
+        link.download = file.name
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        URL.revokeObjectURL(objectUrl)
+        setReportMessage('Result image downloaded')
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      setReportMessage(error instanceof Error ? error.message : 'Could not create the result image.')
     }
   }
 
@@ -1660,9 +1771,9 @@ function App() {
           </section>
 
           {state === 'complete' && result && <section className="report-panel">
-            <div className="report-heading"><div><div className="section-kicker">YOUR CONNECTION REPORT</div><h2>Internet health summary</h2><p>Completed {new Date(result.date).toLocaleString()}</p></div><button className="report-copy" onClick={copyReport}><ClipboardCopy size={15}/> Copy report</button></div>
-            <div className="report-summary"><div><span>Overall assessment</span><strong>{quality}</strong></div><div><span>Public endpoints responding</span><strong>{serviceResults.filter(item => item.status === 'Responding').length} / {services.length}</strong></div><div><span>Test data transferred</span><strong>Download up to 25 MB · upload up to 10 MB per run</strong></div></div>
-            <p className="report-note">This report combines streamed download throughput (up to 25 MB or 6 seconds) and client-timed, server-confirmed upload throughput (up to 10 MB per transfer), median browser HTTP response-time samples, mean absolute difference between consecutive HTTP response-time samples and public website endpoint checks. Results describe this test session and may vary by device, Wi-Fi, ISP routing and server location. App checks do not verify sign-in or in-app features.</p>
+            <div className="report-heading"><div><div className="section-kicker">YOUR CONNECTION REPORT</div><h2>Internet health summary</h2><p>Completed {new Date(result.date).toLocaleString()}</p></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="report-copy" onClick={shareResultImage}>Share result image</button><button className="report-copy" onClick={copyReport}><ClipboardCopy size={15}/> Copy report</button></div></div>
+            <div className="report-summary"><div><span>Overall assessment</span><strong>{quality}</strong></div><div><span>Public endpoints responding</span><strong>{serviceResults.filter(item => item.status === 'Responding').length} / {services.length}</strong></div><div><span>Test data transferred</span><strong>Download up to 25 MB · upload up to 10 MB per run</strong></div><div><span>Loaded HTTP latency increase</span><strong>{loadedLatencyAssessment ? `${loadedLatencyAssessment.worstIncrease.toFixed(1)} ms · ${loadedLatencyAssessment.grade}` : 'Insufficient samples'}</strong></div></div>
+            <p className="report-note">This report combines streamed download throughput (up to 25 MB or 6 seconds) and client-timed, server-confirmed upload throughput (up to 10 MB per transfer), median browser HTTP response-time samples, mean absolute difference between consecutive HTTP response-time samples and public website endpoint checks. {loadedLatencyAssessment ? `Loaded HTTP latency rose by ${loadedLatencyAssessment.downloadIncrease.toFixed(1)} ms during download and ${loadedLatencyAssessment.uploadIncrease.toFixed(1)} ms during upload; the displayed grade is an indicative browser-edge comparison, not a packet-level bufferbloat certification.` : 'Loaded HTTP latency could not be graded because at least three successful samples were not available for both transfer phases.'} Results describe this test session and may vary by device, Wi-Fi, ISP routing and server location. App checks do not verify sign-in or in-app features.</p>
             {reportMessage && <span className="report-feedback" role="status">{reportMessage}</span>}
           </section>}
 
