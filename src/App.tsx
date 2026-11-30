@@ -447,6 +447,7 @@ function App() {
   }, [language, localeBundle])
   const [state, setState] = useState<TestState>('idle')
   const speedTestLockRef = useRef(false)
+  const autoStartRef = useRef(false)
   const [progress, setProgress] = useState(0)
   const [liveSpeed, setLiveSpeed] = useState(0)
   const [downloadBytes, setDownloadBytes] = useState(0)
@@ -511,7 +512,8 @@ function App() {
     '/terms-of-use': 'Terms',
     '/terms-of-use/': 'Terms',
   }
-  const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([path, tab]) => [tab, path]))
+  routeToTab['/fast'] = 'Overview'
+  const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).filter(([path]) => path !== '/fast').map(([path, tab]) => [tab, path]))
   const [activeTab, setActiveTab] = useState(() => routeToTab[stripLocalePrefix(window.location.pathname)] ?? 'Overview')
 
   const [showChristmasGreeting, setShowChristmasGreeting] = useState(false)
@@ -1333,7 +1335,12 @@ function App() {
     }
   }
 
-
+  useEffect(() => {
+    const requestedAutoStart = stripLocalePrefix(window.location.pathname).replace(/\\/+$/, '') === '/fast'
+    if (!requestedAutoStart || autoStartRef.current || state !== 'idle') return
+    autoStartRef.current = true
+    void runTest()
+  }, [state])
 
   return (
     <div className="app-shell">
@@ -1772,7 +1779,7 @@ function App() {
 
           {state === 'complete' && result && <section className="report-panel">
             <div className="report-heading"><div><div className="section-kicker">YOUR CONNECTION REPORT</div><h2>Internet health summary</h2><p>Completed {new Date(result.date).toLocaleString()}</p></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="report-copy" onClick={shareResultImage}>Share result image</button><button className="report-copy" onClick={copyReport}><ClipboardCopy size={15}/> Copy report</button></div></div>
-            <div className="report-summary"><div><span>Overall assessment</span><strong>{quality}</strong></div><div><span>Public endpoints responding</span><strong>{serviceResults.filter(item => item.status === 'Responding').length} / {services.length}</strong></div><div><span>Test data transferred</span><strong>Download up to 25 MB · upload up to 10 MB per run</strong></div><div><span>Loaded HTTP latency increase</span><strong>{loadedLatencyAssessment ? `${loadedLatencyAssessment.worstIncrease.toFixed(1)} ms · ${loadedLatencyAssessment.grade}` : 'Insufficient samples'}</strong></div></div>
+            <div className="report-summary"><div><span>Overall assessment</span><strong>{quality}</strong></div><div><span>Public endpoints responding</span><strong>{serviceResults.filter(item => item.status === 'Responding').length} / {services.length}</strong></div><div><span>Test data transferred</span><strong>Download up to 25 MB · upload up to 10 MB per run</strong></div><div><span>Loaded HTTP latency increase</span><strong>{loadedLatencyAssessment ? `${loadedLatencyAssessment.worstIncrease.toFixed(1)} ms · ${loadedLatencyAssessment.grade}` : 'Insufficient samples'}</strong></div><div><span>Detected network organization</span><strong>{edgeInfo?.organization || 'Not identified'}{edgeInfo?.asn ? ` · ASN ${edgeInfo.asn}` : ''}</strong></div><div><span>TEZZ serving edge</span><strong>{edgeInfo?.colo || 'Not identified'}</strong></div></div>
             <p className="report-note">This report combines streamed download throughput (up to 25 MB or 6 seconds) and client-timed, server-confirmed upload throughput (up to 10 MB per transfer), median browser HTTP response-time samples, mean absolute difference between consecutive HTTP response-time samples and public website endpoint checks. {loadedLatencyAssessment ? `Loaded HTTP latency rose by ${loadedLatencyAssessment.downloadIncrease.toFixed(1)} ms during download and ${loadedLatencyAssessment.uploadIncrease.toFixed(1)} ms during upload; the displayed grade is an indicative browser-edge comparison, not a packet-level bufferbloat certification.` : 'Loaded HTTP latency could not be graded because at least three successful samples were not available for both transfer phases.'} Results describe this test session and may vary by device, Wi-Fi, ISP routing and server location. App checks do not verify sign-in or in-app features.</p>
             {reportMessage && <span className="report-feedback" role="status">{reportMessage}</span>}
           </section>}
