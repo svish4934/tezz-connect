@@ -538,8 +538,8 @@ const app: ExportedHandler<Env> = {
     const privateUtilityPaths = new Set(["/history", "/history/", "/report", "/report/"])
     if (response.status === 200 &&
         (response.headers.get("Content-Type") ?? "").includes("text/html") &&
-        (privateUtilityPaths.has(url.pathname) || url.pathname.endsWith("/fast"))) {
-      const utilityDescription = url.pathname.endsWith("/fast")
+        (privateUtilityPaths.has(url.pathname) || normalizedPath.endsWith("/fast"))) {
+      const utilityDescription = normalizedPath.endsWith("/fast")
         ? "Start a browser-based TEZZ CONNECT internet speed test automatically."
         : url.pathname.startsWith("/history")
           ? "Review speed-test results saved locally in this browser. Your history is private to this device and is not uploaded or synced."
