@@ -1478,7 +1478,7 @@ function App() {
             <div className="tezz-stat green"><div className="tezz-stat-icon"><ArrowLeftRight size={18}/></div><span>{speedText(language, 'HTTP latency')}</span><strong>{result?result.ping:'—'} <small>ms</small></strong></div>
             <div className="tezz-stat red"><div className="tezz-stat-icon"><Activity size={18}/></div><span>{speedText(language, 'HTTP variation')}</span><strong>{result?result.jitter.toFixed(1):'—'} <small>ms</small></strong></div>
           </section>
-              {state === 'complete' && result && <button type="button" className="doctor-run-test" onClick={() => document.querySelector('.report-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>View detailed test report <span aria-hidden="true">↓</span></button>}
+              {state === 'complete' && result && <button type="button" className="doctor-run-test" onClick={() => navigateTo('Report')}>View detailed test report <span aria-hidden="true">↓</span></button>}
             </div>
           </section>
           <section className="homepage-network-diagnostics" aria-labelledby="homepage-network-diagnostics-title">
