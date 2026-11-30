@@ -163,6 +163,37 @@ jobs:
             rm -f "$headers_file" "$body_file"
           done
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
+      - name: Verify AI discovery endpoints and cross-site links
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          set -euo pipefail
+          base="${PREVIEW_URL%/}"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+
+          for asset in robots.txt llms-full.txt site-discovery.js; do
+            curl --fail --silent --show-error --location --retry 4 --retry-delay 2 --retry-all-errors "$base/$asset" -o "$tmp/$asset"
+            cmp "public/$asset" "$tmp/$asset" || { echo "::error::Preview asset /$asset differs from repository source"; exit 1; }
+            echo "PASS preview asset /$asset matches repository source"
+          done
+
+          grep -Fq 'User-agent: OAI-SearchBot' "$tmp/robots.txt"
+          grep -Fq 'User-agent: Claude-SearchBot' "$tmp/robots.txt"
+          grep -Fq 'User-agent: PerplexityBot' "$tmp/robots.txt"
+          grep -Fq 'User-agent: Google-Extended' "$tmp/robots.txt"
+          grep -Fq '## Knowledge Hub guides' "$tmp/llms-full.txt"
+          grep -Fq '## Blog articles' "$tmp/llms-full.txt"
+          grep -Fq 'https://tezzconnect.online/blog/future-internet-2030-beyond/' "$tmp/llms-full.txt"
+
+          curl --fail --silent --show-error --location "$base/guides/" -o "$tmp/guides.html"
+          grep -Fq '<script defer src="/site-discovery.js"></script>' "$tmp/guides.html"
+          curl --fail --silent --show-error --location "$base/blog/" -o "$tmp/blog.html"
+          grep -Fq '/blog/blog.js' "$tmp/blog.html"
+          curl --fail --silent --show-error --location "$base/blog/blog.js" -o "$tmp/blog.js"
+          grep -Fq 'site-discovery.js' "$tmp/blog.js"
+          echo "PASS Worker preview serves AI discovery files and content pages load cross-site links"
+
       - name: Comment Preview URL on pull request
         uses: actions/github-script@v7
         env:
