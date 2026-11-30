@@ -79,6 +79,7 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [How to Share Your Wi-Fi Password Using a QR Code on Android and iPhone](https://tezzconnect.online/blog/share-wifi-password-qr-code-android-iphone/): Share Wi-Fi access with guests using built-in QR-code and password-sharing options on supported Android and Apple devices.
 - [Is Unlimited Mobile Data Really Unlimited? Speed Caps, Fair Use and Hotspot Limits](https://tezzconnect.online/blog/is-unlimited-mobile-data-really-unlimited/): Understand what unlimited mobile data can mean in practice, including high-speed allowances, network management, hotspot rules and roaming exclusions.
 - [OSPF Explained: How Routers Discover Neighbors, Share Routes and Choose Paths](https://tezzconnect.online/blog/ospf-routing-protocol-areas-lsa-neighbor-adjacency-guide/): Learn how OSPF link-state routing works, including Hello packets, neighbor states, LSAs, areas, the SPF algorithm, DR and BDR elections, OSPFv2 versus OSPFv3, and troubleshooting.
+- [What Is NAT and PAT? Network Address Translation, Port Mapping and How It Works](https://tezzconnect.online/blog/nat-pat-network-address-translation-port-mapping-guide/): Learn how NAT and PAT translate private and public IPv4 addresses, how routers track connections, how port forwarding works, and why NAT affects gaming, VPNs, servers and IPv6.
 
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
