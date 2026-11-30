@@ -103,6 +103,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [What Is RFID? Passive and Active Tags, UHF, HF, Readers and Real-World Uses](https://tezzconnect.online/blog/what-is-rfid-passive-active-uhf-hf-lf-tags-readers/): Learn how radio-frequency identification works, how passive and active RFID differ, what LF, HF and UHF mean, and how readers, antennas, standards and software support tracking.
 
+- [What Is SD-WAN? Architecture, Overlay Networks, Traffic Steering and Security](https://tezzconnect.online/blog/what-is-sd-wan-architecture-overlay-underlay-app-aware-routing/): Learn how software-defined WAN connects branches, cloud and remote sites using overlays, multiple internet and private links, application-aware routing, central policy and security.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
