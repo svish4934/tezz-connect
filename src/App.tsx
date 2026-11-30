@@ -1280,7 +1280,7 @@ function App() {
             loadLatency.downloadSamples = loaded.samples
             loadLatency.downloadFailures = loaded.failures
           } else {
-            downloadRuns.push(await transfer)
+            downloadRuns.push(await transfer())
           }
         }
         download = median(downloadRuns)
@@ -1317,7 +1317,7 @@ function App() {
             loadLatency.uploadSamples = loaded.samples
             loadLatency.uploadFailures = loaded.failures
           } else {
-            runs.push(await transfer)
+            runs.push(await transfer())
           }
         }
         upload = median(runs)
