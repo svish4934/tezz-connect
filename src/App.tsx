@@ -91,29 +91,45 @@ async function measurePing(): Promise<{ ping: number; jitter: number; probeFailu
 
 type LoadedLatencySample = { p95: number | null; samples: number; failures: number }
 
-async function measureConcurrentHttpLatency(durationMs: number): Promise<LoadedLatencySample> {
+async function measureConcurrentHttpLatency(signal: AbortSignal): Promise<LoadedLatencySample> {
   const samples: number[] = []
   let failures = 0
-  const startedAt = performance.now()
   let probe = 0
-  while (performance.now() - startedAt < durationMs && probe < 12) {
+  // Probe only while the paired transfer is active. The caller aborts this
+  // controller as soon as the download or upload promise settles.
+  while (!signal.aborted && probe < 12) {
     const requestStarted = performance.now()
     try {
       const response = await fetch(`/api/v1/speed/ping?load=${probe + 1}&t=${Date.now()}`, {
         cache: 'no-store',
-        signal: AbortSignal.timeout(5000),
+        signal,
       })
       if (!response.ok) throw new Error('Loaded latency probe failed')
       samples.push(performance.now() - requestStarted)
     } catch {
+      if (signal.aborted) break
       failures += 1
     }
     probe += 1
-    if (performance.now() - startedAt < durationMs) {
+    if (!signal.aborted) {
       await new Promise(resolve => window.setTimeout(resolve, 200))
     }
   }
   return { p95: samples.length >= 3 ? percentile(samples, 0.95) : null, samples: samples.length, failures }
+}
+
+async function measureTransferWithLoadedLatency<T>(transfer: Promise<T>): Promise<{ value: T; loaded: LoadedLatencySample }> {
+  const controller = new AbortController()
+  const loadedPromise = measureConcurrentHttpLatency(controller.signal)
+  try {
+    const value = await transfer
+    controller.abort()
+    return { value, loaded: await loadedPromise }
+  } catch (error) {
+    controller.abort()
+    await loadedPromise
+    throw error
+  }
 }
 
 async function measureDownload(durationMs: number, maxBytes: number, onSample: (mbps: number, receivedBytes: number) => void): Promise<number> {
@@ -1251,7 +1267,7 @@ function App() {
           })
           if (run === 0) {
             setTestPhase('Measuring download speed and latency under load')
-            const [speed, loaded] = await Promise.all([transfer, measureConcurrentHttpLatency(3500)])
+            const { value: speed, loaded } = await measureTransferWithLoadedLatency(transfer)
             downloadRuns.push(speed)
             loadLatency.downloadP95 = loaded.p95
             loadLatency.downloadSamples = loaded.samples
@@ -1288,7 +1304,7 @@ function App() {
           })
           if (run === 0) {
             setTestPhase('Measuring upload speed and latency under load')
-            const [speed, loaded] = await Promise.all([transfer, measureConcurrentHttpLatency(3500)])
+            const { value: speed, loaded } = await measureTransferWithLoadedLatency(transfer)
             runs.push(speed)
             loadLatency.uploadP95 = loaded.p95
             loadLatency.uploadSamples = loaded.samples
