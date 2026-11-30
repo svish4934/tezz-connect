@@ -115,6 +115,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [How QR Codes Work: Encoding, Error Correction, Scanning and Security](https://tezzconnect.online/blog/how-qr-codes-work-encoding-error-correction-scanning-security/): Discover how QR codes store data in two dimensions, how phone cameras decode them, why error correction works, and how to create, print and scan QR codes safely.
 
+- [How Optical Fibre Carries Internet Data: Light, FTTH and Fibre Broadband](https://tezzconnect.online/blog/how-optical-fibre-carries-internet-data-ftth-pon/): Learn how optical fibre carries internet data using light, how FTTH and passive optical networks work, and what GPON, XGS-PON, ONTs, splitters and fibre faults mean.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
