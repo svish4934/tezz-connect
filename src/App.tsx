@@ -1030,7 +1030,8 @@ function App() {
         document.body.appendChild(link)
         link.click()
         link.remove()
-        URL.revokeObjectURL(objectUrl)
+        // Allow the browser time to begin the download before releasing the Blob URL.
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
         setReportMessage('Result image downloaded')
       }
     } catch (error) {
