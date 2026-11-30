@@ -518,7 +518,7 @@ function App() {
 
   const [showChristmasGreeting, setShowChristmasGreeting] = useState(false)
   useEffect(() => {
-    if (activeTab !== 'Overview') {
+    if (activeTab !== 'Overview' || stripLocalePrefix(window.location.pathname).replace(/\/+$/, '') === '/fast') {
       setShowChristmasGreeting(false)
       return
     }
