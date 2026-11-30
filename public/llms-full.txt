@@ -123,6 +123,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [What Is Li-Fi? How Visible Light Communication Works](https://tezzconnect.online/blog/what-is-lifi-visible-light-communication/): Learn how Li-Fi sends data through modulated light, how it differs from Wi-Fi and VLC, its standards, benefits, limitations, indoor uses and future.
 
+- [What Is UWB? Ultra-Wideband Positioning, Ranging and Digital Keys](https://tezzconnect.online/blog/what-is-ultra-wideband-uwb-precise-ranging/): Understand Ultra-Wideband (UWB), time-of-flight ranging, precise device finding, digital car keys, indoor positioning, security, compatibility and limitations.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
