@@ -118,21 +118,24 @@ async function measureConcurrentHttpLatency(signal: AbortSignal): Promise<Loaded
   return { p95: samples.length >= 3 ? percentile(samples, 0.95) : null, samples: samples.length, failures }
 }
 
-async function measureTransferWithLoadedLatency<T>(transfer: Promise<T>): Promise<{ value: T; loaded: LoadedLatencySample }> {
+async function measureTransferWithLoadedLatency<T>(transfer: (onTransferComplete: () => void) => Promise<T>): Promise<{ value: T; loaded: LoadedLatencySample }> {
   const controller = new AbortController()
+  const stopProbes = () => {
+    if (!controller.signal.aborted) controller.abort()
+  }
   const loadedPromise = measureConcurrentHttpLatency(controller.signal)
   try {
-    const value = await transfer
-    controller.abort()
+    const value = await transfer(stopProbes)
+    stopProbes()
     return { value, loaded: await loadedPromise }
   } catch (error) {
-    controller.abort()
+    stopProbes()
     await loadedPromise
     throw error
   }
 }
 
-async function measureDownload(durationMs: number, maxBytes: number, onSample: (mbps: number, receivedBytes: number) => void): Promise<number> {
+async function measureDownload(durationMs: number, maxBytes: number, onSample: (mbps: number, receivedBytes: number) => void, onTransferComplete?: () => void): Promise<number> {
   const url = `/api/v1/speed/download?durationMs=${durationMs}&maxBytes=${maxBytes}`
   const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(Math.max(durationMs + 45000, 60000)) })
   const contentType = response.headers.get('content-type') ?? 'missing'
@@ -154,11 +157,12 @@ async function measureDownload(durationMs: number, maxBytes: number, onSample: (
     onSample(mbps, receivedBytes)
   }
   if (receivedBytes < 1) throw new Error('Download test returned no data')
+  onTransferComplete?.()
   const elapsedMs = performance.now() - started
   return (receivedBytes * 8) / Math.max(elapsedMs / 1000, 0.001) / 1_000_000
 }
 
-async function measureUpload(bytes: number, onProgress: (sentBytes: number, mbps: number) => void): Promise<number> {
+async function measureUpload(bytes: number, onProgress: (sentBytes: number, mbps: number) => void, onTransferComplete?: () => void): Promise<number> {
   const payload = new Uint8Array(bytes)
   for (let offset = 0; offset < payload.length; offset += 65_536) {
     crypto.getRandomValues(payload.subarray(offset, Math.min(offset + 65_536, payload.length)))
@@ -173,6 +177,9 @@ async function measureUpload(bytes: number, onProgress: (sentBytes: number, mbps
     request.setRequestHeader('Content-Type', 'application/octet-stream')
     request.upload.onload = () => {
       uploadCompletedAt = performance.now()
+      // Stop loaded-latency probes when the browser has sent the full payload,
+      // not later when the Worker response has returned.
+      onTransferComplete?.()
     }
     request.upload.onprogress = event => {
       const sentBytes = Math.min(event.loaded, bytes)
@@ -1260,11 +1267,11 @@ function App() {
         const downloadRuns: number[] = []
         const sampleMaxBytes = 8_333_333
         for (let run = 0; run < 3; run++) {
-          const transfer = measureDownload(2500, sampleMaxBytes, (mbps, received) => {
+          const transfer = (onTransferComplete?: () => void) => measureDownload(2500, sampleMaxBytes, (mbps, received) => {
             setLiveSpeed(Number(mbps.toFixed(1)))
             appendSpeedSample(mbps)
             setDownloadBytes(received)
-          })
+          }, onTransferComplete)
           if (run === 0) {
             setTestPhase('Measuring download speed and latency under load')
             const { value: speed, loaded } = await measureTransferWithLoadedLatency(transfer)
@@ -1297,11 +1304,11 @@ function App() {
         // payloads to avoid excessive data use on fast connections.
         const uploadSampleCount = payloadBytes <= 2_000_000 ? 3 : 2
         for (let run = 0; run < uploadSampleCount; run++) {
-          const transfer = measureUpload(payloadBytes, (sentBytes, mbps) => {
+          const transfer = (onTransferComplete?: () => void) => measureUpload(payloadBytes, (sentBytes, mbps) => {
             setUploadBytes(sentBytes)
             setUploadLiveSpeed(Number(mbps.toFixed(1)))
             appendSpeedSample(mbps)
-          })
+          }, onTransferComplete)
           if (run === 0) {
             setTestPhase('Measuring upload speed and latency under load')
             const { value: speed, loaded } = await measureTransferWithLoadedLatency(transfer)
