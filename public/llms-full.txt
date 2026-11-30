@@ -113,6 +113,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [Power over Ethernet (PoE) Explained: Standards, Power Budgets, Switches and Safety](https://tezzconnect.online/blog/power-over-ethernet-poe-standards-power-budget-switches-safety/): Learn how Power over Ethernet carries network data and electrical power on one cable, compare IEEE 802.3af, 802.3at and 802.3bt, and plan PoE switches, injectors, budgets and installations.
 
+- [How QR Codes Work: Encoding, Error Correction, Scanning and Security](https://tezzconnect.online/blog/how-qr-codes-work-encoding-error-correction-scanning-security/): Discover how QR codes store data in two dimensions, how phone cameras decode them, why error correction works, and how to create, print and scan QR codes safely.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
