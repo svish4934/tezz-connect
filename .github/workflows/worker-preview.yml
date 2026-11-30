@@ -133,7 +133,7 @@ jobs:
           /blog/category/internet-in-everyday-life/|Internet in Everyday Life|6|video-calls-lag-good-internet-speed
           /blog/category/internet-problems-fixes/|Internet Problems & Fixes|6|strong-wifi-signal-slow-internet
           /blog/category/internet-speed-performance/|Internet Speed & Performance|1|different-speed-test-results
-          /blog/category/internet-technology-updates/|Internet Technology & Updates|26|icmp-ping-traceroute-network-diagnostics-guide
+          /blog/category/internet-technology-updates/|Internet Technology & Updates|27|dhcp-snooping-dynamic-arp-inspection-layer2-security-guide
           ROUTES
 
           # Record what the deployed preview actually serves for the Blog's
