@@ -125,6 +125,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [What Is UWB? Ultra-Wideband Positioning, Ranging and Digital Keys](https://tezzconnect.online/blog/what-is-ultra-wideband-uwb-precise-ranging/): Understand Ultra-Wideband (UWB), time-of-flight ranging, precise device finding, digital car keys, indoor positioning, security, compatibility and limitations.
 
+- [What Is NFC? How Contactless Communication Works](https://tezzconnect.online/blog/what-is-nfc-how-contactless-communication-works/): Understand NFC technology, 13.56 MHz communication, tags, NDEF, reader mode, card emulation, mobile payments, security, range and troubleshooting.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
