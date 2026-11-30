@@ -36,7 +36,7 @@ jobs:
             ['internet-in-everyday-life', 6, 'video-calls-lag-good-internet-speed'],
             ['internet-problems-fixes', 6, 'strong-wifi-signal-slow-internet'],
             ['internet-speed-performance', 1, 'different-speed-test-results'],
-            ['internet-technology-updates', 38, 'what-is-mpls-label-switching-vpn-traffic-engineering']
+            ['internet-technology-updates', 39, 'how-ethernet-switches-work-mac-addresses-vlans-trunking']
           ];
           const data = fs.readFileSync('public/blog/blog-data.js', 'utf8');
           const script = fs.readFileSync('public/blog/blog.js', 'utf8');
@@ -133,7 +133,7 @@ jobs:
           /blog/category/internet-in-everyday-life/|Internet in Everyday Life|6|video-calls-lag-good-internet-speed
           /blog/category/internet-problems-fixes/|Internet Problems & Fixes|6|strong-wifi-signal-slow-internet
           /blog/category/internet-speed-performance/|Internet Speed & Performance|1|different-speed-test-results
-          /blog/category/internet-technology-updates/|Internet Technology & Updates|38|what-is-mpls-label-switching-vpn-traffic-engineering
+          /blog/category/internet-technology-updates/|Internet Technology & Updates|39|how-ethernet-switches-work-mac-addresses-vlans-trunking
           ROUTES
 
           # Record what the deployed preview actually serves for the Blog's

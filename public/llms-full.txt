@@ -109,6 +109,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [What Is MPLS? Label Switching, L3VPNs and Traffic Engineering](https://tezzconnect.online/blog/what-is-mpls-label-switching-vpn-traffic-engineering/): Learn how Multiprotocol Label Switching forwards packets with labels, how L3VPNs connect business sites, and how providers engineer paths across network backbones.
 
+- [How Ethernet Switches Work: MAC Addresses, Frames, VLANs and Trunking](https://tezzconnect.online/blog/how-ethernet-switches-work-mac-addresses-vlans-trunking/): Understand how Ethernet switches learn MAC addresses, forward frames, separate networks with VLANs, use 802.1Q trunks and prevent switching loops.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
