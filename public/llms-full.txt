@@ -99,6 +99,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [What Is a Network Packet? Headers, Encapsulation, MTU and Fragmentation](https://tezzconnect.online/blog/what-is-a-network-packet-headers-encapsulation-mtu-fragmentation/): Understand how network packets carry data, what Ethernet, IP, TCP and UDP headers do, how encapsulation works, and why MTU, fragmentation and packet captures matter.
 - [What Is Subnetting? CIDR, Subnet Masks, VLSM and IP Address Planning](https://tezzconnect.online/blog/what-is-subnetting-cidr-vlsm-subnet-mask-ip-planning/): Learn how IP subnetting divides networks, how CIDR prefixes and subnet masks work, how to calculate IPv4 ranges, and how VLSM supports efficient address planning.
 
+- [What Is QoS? DSCP, Traffic Queues, Shaping, Policing and AQM](https://tezzconnect.online/blog/what-is-qos-dscp-queuing-shaping-policing-aqm/): Understand network Quality of Service (QoS), DSCP markings, traffic classification, queuing, shaping, policing and congestion management for voice, video and data.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
