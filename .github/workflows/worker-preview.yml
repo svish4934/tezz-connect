@@ -36,7 +36,7 @@ jobs:
             ['internet-in-everyday-life', 6, 'video-calls-lag-good-internet-speed'],
             ['internet-problems-fixes', 6, 'strong-wifi-signal-slow-internet'],
             ['internet-speed-performance', 1, 'different-speed-test-results'],
-            ['internet-technology-updates', 42, 'how-optical-fibre-carries-internet-data-ftth-pon']
+            ['internet-technology-updates', 43, 'how-usb-c-works-power-delivery-data-video']
           ];
           const data = fs.readFileSync('public/blog/blog-data.js', 'utf8');
           const script = fs.readFileSync('public/blog/blog.js', 'utf8');
@@ -133,7 +133,7 @@ jobs:
           /blog/category/internet-in-everyday-life/|Internet in Everyday Life|6|video-calls-lag-good-internet-speed
           /blog/category/internet-problems-fixes/|Internet Problems & Fixes|6|strong-wifi-signal-slow-internet
           /blog/category/internet-speed-performance/|Internet Speed & Performance|1|different-speed-test-results
-          /blog/category/internet-technology-updates/|Internet Technology & Updates|42|how-optical-fibre-carries-internet-data-ftth-pon
+          /blog/category/internet-technology-updates/|Internet Technology & Updates|43|how-usb-c-works-power-delivery-data-video
           ROUTES
 
           # Record what the deployed preview actually serves for the Blog's
