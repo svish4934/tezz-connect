@@ -36,7 +36,7 @@ jobs:
             ['internet-in-everyday-life', 6, 'video-calls-lag-good-internet-speed'],
             ['internet-problems-fixes', 6, 'strong-wifi-signal-slow-internet'],
             ['internet-speed-performance', 1, 'different-speed-test-results'],
-            ['internet-technology-updates', 26, 'icmp-ping-traceroute-network-diagnostics-guide']
+            ['internet-technology-updates', 27, 'dhcp-snooping-dynamic-arp-inspection-layer2-security-guide']
           ];
           const data = fs.readFileSync('public/blog/blog-data.js', 'utf8');
           const script = fs.readFileSync('public/blog/blog.js', 'utf8');
