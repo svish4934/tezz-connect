@@ -111,6 +111,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [How Ethernet Switches Work: MAC Addresses, Frames, VLANs and Trunking](https://tezzconnect.online/blog/how-ethernet-switches-work-mac-addresses-vlans-trunking/): Understand how Ethernet switches learn MAC addresses, forward frames, separate networks with VLANs, use 802.1Q trunks and prevent switching loops.
 
+- [Power over Ethernet (PoE) Explained: Standards, Power Budgets, Switches and Safety](https://tezzconnect.online/blog/power-over-ethernet-poe-standards-power-budget-switches-safety/): Learn how Power over Ethernet carries network data and electrical power on one cable, compare IEEE 802.3af, 802.3at and 802.3bt, and plan PoE switches, injectors, budgets and installations.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
