@@ -86,6 +86,7 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 
 - [What Is a Network Socket? IP Addresses, Ports, TCP and UDP Explained](https://tezzconnect.online/blog/network-sockets-ip-addresses-ports-bind-listen-connect-guide/): Learn how network sockets connect applications across the internet, how IP addresses and ports identify endpoints, how TCP and UDP sockets work, and how bind, listen, accept and connect fit together.
+- [Network Time Synchronization Explained: NTP, PTP, Clock Drift and Accuracy](https://tezzconnect.online/blog/network-time-synchronization-ntp-ptp-clock-drift-guide/): Understand NTP and IEEE 1588 PTP, clock drift, stratum, grandmasters, hardware timestamping, holdover, accuracy, security and how to choose a reliable network time architecture.
 
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
