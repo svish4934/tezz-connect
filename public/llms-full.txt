@@ -80,6 +80,7 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [Is Unlimited Mobile Data Really Unlimited? Speed Caps, Fair Use and Hotspot Limits](https://tezzconnect.online/blog/is-unlimited-mobile-data-really-unlimited/): Understand what unlimited mobile data can mean in practice, including high-speed allowances, network management, hotspot rules and roaming exclusions.
 - [OSPF Explained: How Routers Discover Neighbors, Share Routes and Choose Paths](https://tezzconnect.online/blog/ospf-routing-protocol-areas-lsa-neighbor-adjacency-guide/): Learn how OSPF link-state routing works, including Hello packets, neighbor states, LSAs, areas, the SPF algorithm, DR and BDR elections, OSPFv2 versus OSPFv3, and troubleshooting.
 - [What Is NAT and PAT? Network Address Translation, Port Mapping and How It Works](https://tezzconnect.online/blog/nat-pat-network-address-translation-port-mapping-guide/): Learn how NAT and PAT translate private and public IPv4 addresses, how routers track connections, how port forwarding works, and why NAT affects gaming, VPNs, servers and IPv6.
+- [ICMP, Ping and Traceroute Explained: How Network Diagnostics Work](https://tezzconnect.online/blog/icmp-ping-traceroute-network-diagnostics-guide/): Understand ICMP messages, ping response times, traceroute hops, TTL and IPv6 Hop Limit, plus practical ways to interpret network diagnostics without misreading filtered or rate-limited results.
 
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
