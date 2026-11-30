@@ -40,10 +40,10 @@ for (const article of articles) {
   assert.ok(full.includes("https://tezzconnect.online/blog/" + article.slug + "/"), "Full AI index is missing article " + article.slug);
 }
 const guideDir = "public/guides";
-const guidePages = fs.readdirSync(guideDir, { withFileTypes: true })
+const guidePages = [guideDir + "/index.html", ...fs.readdirSync(guideDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => guideDir + "/" + entry.name + "/index.html")
-  .filter((path) => fs.existsSync(path));
+  .filter((path) => fs.existsSync(path))];
 assert.equal(guidePages.length, 17, "Expected all 17 Knowledge Hub pages");
 for (const path of guidePages) {
   assert.match(read(path), /<script defer src="\/site-discovery\.js"><\/script>/, path + " must load cross-site links");
