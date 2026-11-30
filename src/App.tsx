@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 
 type TestState = 'idle' | 'running' | 'complete' | 'error'
-type TestResult = { download: number; upload: number; ping: number; jitter: number; date: string; trace?: number[]; probeFailures?: number; probeCount?: number; loadLatency?: { downloadP95: number | null; uploadP95: number | null; downloadSamples: number; uploadSamples: number; downloadFailures: number; uploadFailures: number } }
+type TestResult = { download: number; upload: number; ping: number; jitter: number; date: string; downloadSamplesMbps?: number[]; uploadSamplesMbps?: number[]; trace?: number[]; probeFailures?: number; probeCount?: number; loadLatency?: { downloadP95: number | null; uploadP95: number | null; downloadSamples: number; uploadSamples: number; downloadFailures: number; uploadFailures: number } }
 type LatencyRecord = { average: number; min: number; max: number; jitter: number; failures: number; date: string }
 type StabilityRecord = { average: number; highest: number; p95?: number; jitter: number; spikes: number; failures: number; samples: number; date: string }
 type ServiceResult = { name: string; status: 'Checking' | 'Responding' | 'Could not verify'; ms?: number }
@@ -28,6 +28,15 @@ function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b)
   const middle = Math.floor(sorted.length / 2)
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+function formatSampleSpread(values?: number[]): string {
+  if (!values || values.length < 2 || values.some(value => !Number.isFinite(value) || value < 0)) return 'Not available'
+  const low = Math.min(...values)
+  const high = Math.max(...values)
+  const centre = median(values)
+  const spread = centre > 0 ? ((high - low) / centre) * 100 : null
+  return `${low.toFixed(1)}–${high.toFixed(1)} Mbps range${spread === null ? '' : ` · ${spread.toFixed(1)}% sample spread`}`
 }
 
 
@@ -1073,6 +1082,8 @@ function App() {
       `Upload: ${result.upload} Mbps`,
       `HTTP latency: ${result.ping} ms`,
       `HTTP response variation: ${result.jitter} ms`,
+      `Download sample spread: ${formatSampleSpread(result.downloadSamplesMbps)}`,
+      `Upload sample spread: ${formatSampleSpread(result.uploadSamplesMbps)}`,
       `Public service endpoints responding: ${reachable}/${services.length}`,
       'Note: HTTP timing is measured to the TEZZ CONNECT edge. Service checks confirm public endpoint reachability only; they do not test login or in-app functionality.'
     ].join('\n')
@@ -1257,6 +1268,8 @@ function App() {
       const transferErrors: string[] = []
       let download: number | null = null
       let upload: number | null = null
+      const downloadRuns: number[] = []
+      const uploadRuns: number[] = []
 
       setProgress(24)
       setTestPhase('Calibrating download and selecting test size')
@@ -1264,7 +1277,6 @@ function App() {
         // Three short sustained samples; use the median to reduce one-off
         // scheduling or radio fluctuations while keeping total transfer <=25 MB.
         setTestPhase('Measuring 3 sustained download samples (up to 7.5 seconds / 25 MB total)')
-        const downloadRuns: number[] = []
         const sampleMaxBytes = 8_333_333
         for (let run = 0; run < 3; run++) {
           const transfer = (onTransferComplete?: () => void) => measureDownload(2500, sampleMaxBytes, (mbps, received) => {
@@ -1298,7 +1310,7 @@ function App() {
         })
         const payloadBytes = choosePayloadBytes(calibration)
         setTestPhase(`Measuring upload throughput (${payloadBytes / 1_000_000} MB, client-timed, server-confirmed)`)
-        const runs: number[] = []
+        const runs = uploadRuns
         // Use a third independent sample for small mobile transfers, where the
         // extra payload stays modest. Keep two samples for larger calibrated
         // payloads to avoid excessive data use on fast connections.
@@ -1340,7 +1352,7 @@ function App() {
       setServiceResults(checks)
       setServicePhase('complete')
       setProgress(92)
-      const next = { ping: Math.round(latency.ping), download: Number(download.toFixed(1)), upload: Number(upload.toFixed(1)), jitter: Number(latency.jitter.toFixed(1)), probeFailures: latency.probeFailures, probeCount: latency.probeCount, loadLatency, date: new Date().toISOString(), trace: speedTraceRef.current.slice(-36) }
+      const next = { ping: Math.round(latency.ping), download: Number(download.toFixed(1)), upload: Number(upload.toFixed(1)), jitter: Number(latency.jitter.toFixed(1)), downloadSamplesMbps: downloadRuns.map(value => Number(value.toFixed(1))), uploadSamplesMbps: uploadRuns.map(value => Number(value.toFixed(1))), probeFailures: latency.probeFailures, probeCount: latency.probeCount, loadLatency, date: new Date().toISOString(), trace: speedTraceRef.current.slice(-36) }
       setResult(next)
       setHistory(current => [next, ...current].slice(0, 50))
       if (benchmarkConsent) void submitBenchmarkContribution(next)
@@ -1804,8 +1816,8 @@ function App() {
 
           {state === 'complete' && result && <section className="report-panel" id="test-report" aria-labelledby="test-report-title">
             <div className="report-heading"><div><div className="section-kicker">YOUR CONNECTION REPORT</div><h2 id="test-report-title">Internet health summary</h2><p>Completed {new Date(result.date).toLocaleString()}</p></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="report-copy" onClick={shareResultImage}>Share result image</button><button className="report-copy" onClick={copyReport}><ClipboardCopy size={15}/> Copy report</button></div></div>
-            <div className="report-summary"><div><span>Overall assessment</span><strong>{quality}</strong></div><div><span>Public endpoints responding</span><strong>{serviceResults.filter(item => item.status === 'Responding').length} / {services.length}</strong></div><div><span>Test data transferred</span><strong>Download up to 25 MB · upload up to 10 MB per run</strong></div><div><span>Loaded HTTP latency increase</span><strong>{loadedLatencyAssessment ? `${loadedLatencyAssessment.worstIncrease.toFixed(1)} ms · ${loadedLatencyAssessment.grade}` : 'Insufficient samples'}</strong></div><div><span>Loaded-latency probe counts</span><strong>{result.loadLatency ? `Download ${result.loadLatency.downloadSamples} successful / ${result.loadLatency.downloadFailures} failed · Upload ${result.loadLatency.uploadSamples} successful / ${result.loadLatency.uploadFailures} failed` : 'Not recorded'}</strong></div><div><span>Detected network organization</span><strong>{edgeInfo?.organization || 'Not identified'}{edgeInfo?.asn ? ` · ASN ${edgeInfo.asn}` : ''}</strong></div><div><span>TEZZ serving edge</span><strong>{edgeInfo?.colo || 'Not identified'}</strong></div></div>
-            <p className="report-note">This report combines streamed download throughput (up to 25 MB or 6 seconds) and client-timed, server-confirmed upload throughput (up to 10 MB per transfer), median browser HTTP response-time samples, mean absolute difference between consecutive HTTP response-time samples and public website endpoint checks. {loadedLatencyAssessment ? `Loaded HTTP latency: download P95 ${loadedLatencyAssessment.downloadP95.toFixed(1)} ms (increase ${loadedLatencyAssessment.downloadIncrease.toFixed(1)} ms); upload P95 ${loadedLatencyAssessment.uploadP95.toFixed(1)} ms (increase ${loadedLatencyAssessment.uploadIncrease.toFixed(1)} ms). The displayed grade is an indicative browser-edge comparison, not a packet-level bufferbloat certification.` : `Loaded HTTP latency could not be graded. At least six successful samples are required for each phase. Recorded: download ${result.loadLatency?.downloadSamples ?? 0} successful / ${result.loadLatency?.downloadFailures ?? 0} failed; upload ${result.loadLatency?.uploadSamples ?? 0} successful / ${result.loadLatency?.uploadFailures ?? 0} failed.`} Results describe this test session and may vary by device, Wi-Fi, ISP routing and server location. App checks do not verify sign-in or in-app features.</p>
+            <div className="report-summary"><div><span>Overall assessment</span><strong>{quality}</strong></div><div><span>Public endpoints responding</span><strong>{serviceResults.filter(item => item.status === 'Responding').length} / {services.length}</strong></div><div><span>Test data transferred</span><strong>Download up to 25 MB · upload up to 10 MB per run</strong></div><div><span>Loaded HTTP latency increase</span><strong>{loadedLatencyAssessment ? `${loadedLatencyAssessment.worstIncrease.toFixed(1)} ms · ${loadedLatencyAssessment.grade}` : 'Insufficient samples'}</strong></div><div><span>Loaded-latency probe counts</span><strong>{result.loadLatency ? `Download ${result.loadLatency.downloadSamples} successful / ${result.loadLatency.downloadFailures} failed · Upload ${result.loadLatency.uploadSamples} successful / ${result.loadLatency.uploadFailures} failed` : 'Not recorded'}</strong></div><div><span>Throughput sample spread</span><strong>Download: {formatSampleSpread(result.downloadSamplesMbps)} · Upload: {formatSampleSpread(result.uploadSamplesMbps)}</strong></div><div><span>Detected network organization</span><strong>{edgeInfo?.organization || 'Not identified'}{edgeInfo?.asn ? ` · ASN ${edgeInfo.asn}` : ''}</strong></div><div><span>TEZZ serving edge</span><strong>{edgeInfo?.colo || 'Not identified'}</strong></div></div>
+            <p className="report-note">This report combines streamed download throughput (up to 25 MB or 6 seconds) and client-timed, server-confirmed upload throughput (up to 10 MB per transfer), median browser HTTP response-time samples, mean absolute difference between consecutive HTTP response-time samples and public website endpoint checks. {loadedLatencyAssessment ? `Loaded HTTP latency: download P95 ${loadedLatencyAssessment.downloadP95.toFixed(1)} ms (increase ${loadedLatencyAssessment.downloadIncrease.toFixed(1)} ms); upload P95 ${loadedLatencyAssessment.uploadP95.toFixed(1)} ms (increase ${loadedLatencyAssessment.uploadIncrease.toFixed(1)} ms). The displayed grade is an indicative browser-edge comparison, not a packet-level bufferbloat certification.` : `Loaded HTTP latency could not be graded. At least six successful samples are required for each phase. Recorded: download ${result.loadLatency?.downloadSamples ?? 0} successful / ${result.loadLatency?.downloadFailures ?? 0} failed; upload ${result.loadLatency?.uploadSamples ?? 0} successful / ${result.loadLatency?.uploadFailures ?? 0} failed.`} The sample-spread figures show the range across this test's repeated transfers, expressed relative to their median; they are descriptive, not a quality grade or long-term stability measure. Results describe this test session and may vary by device, Wi-Fi, ISP routing and server location. App checks do not verify sign-in or in-app features.</p>
             {reportMessage && <span className="report-feedback" role="status">{reportMessage}</span>}
           </section>}
 
