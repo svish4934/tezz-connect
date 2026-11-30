@@ -82,6 +82,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [What Is NAT and PAT? Network Address Translation, Port Mapping and How It Works](https://tezzconnect.online/blog/nat-pat-network-address-translation-port-mapping-guide/): Learn how NAT and PAT translate private and public IPv4 addresses, how routers track connections, how port forwarding works, and why NAT affects gaming, VPNs, servers and IPv6.
 - [ICMP, Ping and Traceroute Explained: How Network Diagnostics Work](https://tezzconnect.online/blog/icmp-ping-traceroute-network-diagnostics-guide/): Understand ICMP messages, ping response times, traceroute hops, TTL and IPv6 Hop Limit, plus practical ways to interpret network diagnostics without misreading filtered or rate-limited results.
 
+- [How GPS Works: GNSS, A-GPS, NavIC and Phone Location Explained](https://tezzconnect.online/blog/how-gps-gnss-location-works-navic-agps/): How does your phone know where you are? Learn GPS and GNSS satellites, trilateration, A-GPS, NavIC, accuracy errors, indoor limits and privacy.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
