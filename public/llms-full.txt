@@ -95,6 +95,7 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [Ethernet Flow Control Explained: PAUSE Frames, PFC and Congestion](https://tezzconnect.online/blog/ethernet-flow-control-pause-frames-pfc-congestion-guide/): Understand Ethernet flow control, IEEE 802.3x PAUSE frames, priority-based flow control, buffer headroom, congestion spreading and practical troubleshooting.
 
 - [How DNS Caching Works: TTL, Negative Caching and Resolver Behaviour](https://tezzconnect.online/blog/dns-caching-ttl-negative-caching-serve-stale-resolver-guide/): Learn how DNS caches speed up lookups, how TTL expiry works, why NXDOMAIN can persist, and how resolver caches, serve-stale and troubleshooting fit together.
+- [Encrypted DNS Explained: DoH vs DoT vs DoQ, Privacy and Setup](https://tezzconnect.online/blog/encrypted-dns-doh-dot-doq-privacy-setup-guide/): Learn how DNS over HTTPS, DNS over TLS and DNS over QUIC encrypt DNS queries, how they differ from DNSSEC and VPNs, and how to choose and configure encrypted DNS.
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
