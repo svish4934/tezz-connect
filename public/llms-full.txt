@@ -90,6 +90,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [DHCP Snooping and Dynamic ARP Inspection: Protecting a Layer 2 Network](https://tezzconnect.online/blog/dhcp-snooping-dynamic-arp-inspection-layer2-security-guide/): Learn how DHCP snooping blocks rogue DHCP servers and how Dynamic ARP Inspection validates ARP traffic using trusted bindings. Includes deployment, trust boundaries, Option 82, troubleshooting and security limitations.
 
+- [Anycast Networking Explained: How One IP Address Can Reach Multiple Servers](https://tezzconnect.online/blog/anycast-networking-bgp-dns-routing-resilience-guide/): Learn how anycast lets multiple servers share one IP address. Explore BGP routing, DNS, health-based failover, traffic engineering, limitations and troubleshooting.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
