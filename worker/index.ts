@@ -489,6 +489,7 @@ const app: ExportedHandler<Env> = {
       "/global-network",
       "/history",
       "/report",
+      "/fast",
     ])
     const legacyLocaleRoute = url.pathname.match(/^\/(hi|mr|bn|zh-CN|pt-BR|es|fr|ar)(\/.*)?$/)
     if (legacyLocaleRoute && (request.method === "GET" || request.method === "HEAD")) {
@@ -537,10 +538,12 @@ const app: ExportedHandler<Env> = {
     const privateUtilityPaths = new Set(["/history", "/history/", "/report", "/report/"])
     if (response.status === 200 &&
         (response.headers.get("Content-Type") ?? "").includes("text/html") &&
-        privateUtilityPaths.has(url.pathname)) {
-      const utilityDescription = url.pathname.startsWith("/history")
-        ? "Review speed-test results saved locally in this browser. Your history is private to this device and is not uploaded or synced."
-        : "View and export a private summary of speed, latency and connection-stability measurements saved in this browser."
+        (privateUtilityPaths.has(url.pathname) || url.pathname.endsWith("/fast"))) {
+      const utilityDescription = url.pathname.endsWith("/fast")
+        ? "Start a browser-based TEZZ CONNECT internet speed test automatically."
+        : url.pathname.startsWith("/history")
+          ? "Review speed-test results saved locally in this browser. Your history is private to this device and is not uploaded or synced."
+          : "View and export a private summary of speed, latency and connection-stability measurements saved in this browser."
       const noIndexResponse = new HTMLRewriter()
         .on("head", { element(element) {
           element.append('<meta name="robots" content="noindex,follow">', { html: true })
