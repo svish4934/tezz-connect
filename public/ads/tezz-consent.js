@@ -34,7 +34,7 @@ window.dataLayer = window.dataLayer || [];
       function registerTcfListener() {
         if (tcfListenerRegistered || !(isRegulatedRegion || forceCmpPreview) || typeof window.__tcfapi !== 'function') return;
         tcfListenerRegistered = true;
-        window.__tcfapi('addEventListener', 2, function(tcData, success) {
+        window.__tcfapi('addEventListener', 2.2, function(tcData, success) {
           if (!success || !tcData) {
             window.adsbygoogle.pauseAdRequests = 1;
             return;
@@ -142,8 +142,6 @@ window.dataLayer = window.dataLayer || [];
             regionResolved = true;
             isRegulatedRegion = REGULATED_COUNTRIES.has(country);
             regionReadyResolve();
-            // The TCF API can be available even if Google's API-ready queue callback has not fired.
-            registerTcfListener();
             if (isRegulatedRegion || forceCmpPreview) {
               // Load AdSense to bootstrap Google's configured CMP for regulated visitors or an explicit GDPR preview URL.
               // Preview mode never resumes ad requests; normal regulated traffic still waits for a completed TCF decision.
