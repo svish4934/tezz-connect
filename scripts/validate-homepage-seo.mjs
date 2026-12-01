@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
-const [html, app, worker] = await Promise.all([
+const [html, app, worker, methodology, sitemap] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../src/App.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../worker/index.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../public/measurement-methodology/index.html', import.meta.url), 'utf8'),
+  readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8'),
 ])
 
 const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? ''
@@ -30,5 +32,12 @@ assert.match(app, /language === 'en'/, 'English-only editorial copy must not ove
 assert.match(worker, /HTTP request-and-response timing to the TEZZ CONNECT edge/, 'Crawler copy must explain the actual latency method')
 assert.match(worker, /Explore the Internet Knowledge Hub/, 'Crawler copy should link to the separate Knowledge Hub')
 assert.match(worker, /Visit the Blog/, 'Crawler copy should retain the separate Blog link')
+assert.match(worker, /Mediapartners-Google\\|AdsBot-Google\\|Google-Display-Ads-Bot/, 'Crawler fallback must include Google advertising review crawlers')
+assert.match(methodology, /How the TEZZ CONNECT internet speed test works/, 'A standalone methodology page must explain the test')
+assert.match(methodology, /HTTP response time/, 'Methodology must distinguish browser HTTP response time')
+assert.match(methodology, /does not measure/, 'Methodology must clearly state measurement limitations')
+assert.ok(app.includes('/measurement-methodology/'), 'Homepage must link to the methodology page')
+assert.ok(sitemap.includes('https://tezzconnect.online/measurement-methodology/'), 'Methodology page must be discoverable in the sitemap')
+
 
 console.log('English homepage SEO, FAQ parity and measurement-accuracy checks passed.')
