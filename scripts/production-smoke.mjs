@@ -91,6 +91,17 @@ for (const [name, path, expected, title, canonical, description] of [
 }
 
 
+await check('AdSense publisher crawler homepage fallback', '/', (r, body) =>
+  r.status === 200 && body.includes('id="seo-fallback"') &&
+  body.includes('Free Internet Speed Test') &&
+  body.includes('href="https://tezzconnect.online/"'),
+  { headers: { 'user-agent': 'Mediapartners-Google' } })
+await check('Google AdsBot homepage fallback', '/', (r, body) =>
+  r.status === 200 && body.includes('id="seo-fallback"') &&
+  body.includes('Free Internet Speed Test') &&
+  body.includes('href="https://tezzconnect.online/"'),
+  { headers: { 'user-agent': 'AdsBot-Google' } })
+
 for (const [name, path] of [
   ['Home browser fallback hidden', '/'],
   ['About browser fallback hidden', '/about'],
