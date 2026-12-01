@@ -905,6 +905,11 @@ export default {
       const headers = new Headers(response.headers)
       headers.set("X-Request-ID", requestId)
       headers.set("Server-Timing", `app;dur=${durationMs}`)
+      // Google AdSense Privacy & Messaging requires a cross-origin referrer
+      // for CMP delivery. Explicitly retain the browser-safe default policy.
+      if ((headers.get("Content-Type") || "").toLowerCase().includes("text/html")) {
+        headers.set("Referrer-Policy", "strict-origin-when-cross-origin")
+      }
       if (apiPath) {
         console.log(JSON.stringify({
           event: "api_request",
