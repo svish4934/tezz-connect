@@ -37,6 +37,9 @@ for (const [name, path] of appRoutes) {
     body.includes('/assets/'))
 }
 
+await check('Homepage referrer policy supports Google CMP', '/', r =>
+  r.status === 200 && r.headers.get('referrer-policy') === 'strict-origin-when-cross-origin')
+
 
 for (const [name, path, destination] of [
   ['Hindi legacy homepage redirect', '/hi/', '/'],
