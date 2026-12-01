@@ -33,7 +33,7 @@ window.dataLayer = window.dataLayer || [];
       window.googlefc.callbackQueue.push({
         'CONSENT_API_READY': function() {
           regionReady.then(function() {
-            if (!isRegulatedRegion || typeof window.__tcfapi !== 'function') return;
+            if (!(isRegulatedRegion || forceCmpPreview) || typeof window.__tcfapi !== 'function') return;
             window.__tcfapi('addEventListener', 2.2, function(tcData, success) {
               if (!success || !tcData) {
                 window.adsbygoogle.pauseAdRequests = 1;
