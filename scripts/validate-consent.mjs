@@ -19,7 +19,7 @@ const dynamicAdsLoader = html.indexOf("function ensureAdSenseTag()");
 const adsLoadOnOptIn = html.indexOf("if (prefs.ads) {");
 const adsTagCreation = html.indexOf("ads.id = 'tezz-ads'");
 const adsScriptAppend = html.indexOf("document.head.appendChild(ads)");
-const regulatedAdsBootstrap = html.indexOf("ensureAdSenseTag();", html.indexOf("if (isRegulatedRegion) {"));
+const regulatedAdsBootstrap = html.indexOf("ensureAdSenseTag();", html.indexOf("if (isRegulatedRegion || forceCmpPreview) {"));
 const cmpCallback = html.indexOf("'CONSENT_API_READY': function() {");
 const loadScripts = html.indexOf('function loadScripts(prefs)');
 const analyticsGate = html.indexOf("if (prefs.analytics && !document.getElementById('tezz-ga'))");
