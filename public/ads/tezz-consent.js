@@ -153,15 +153,9 @@ window.dataLayer = window.dataLayer || [];
               manage.setAttribute('aria-label', 'Open Google privacy and consent settings');
               manage.onclick = function() {
                 window.googlefc = window.googlefc || {};
-                // The entry point is shown only after Google's consent API is ready.
-                // Invoke the documented revocation method directly from the user's click,
-                // avoiding a second readiness-queue round trip that can leave the control inert.
-                if (typeof window.googlefc.showRevocationMessage === 'function') {
-                  window.googlefc.showRevocationMessage();
-                  return;
-                }
-                // If the API is temporarily unavailable, wait for Google's readiness signal.
                 window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+                // Google documents callbackQueue as the supported invocation path,
+                // including when the consent API is already available.
                 window.googlefc.callbackQueue.push({
                   'CONSENT_API_READY': function() {
                     if (typeof window.googlefc.showRevocationMessage === 'function') {
