@@ -1845,6 +1845,7 @@ function App() {
                 <a href="/internet-doctor"><strong>Internet Doctor</strong><span>Work through common causes of slow or unstable connectivity.</span><i>Open the tool →</i></a>
                 <a href="/tools"><strong>Network tools</strong><span>Explore additional browser-based network checks and utilities.</span><i>Explore tools →</i></a>
                 <a href="/guides/"><strong>Internet Knowledge Hub</strong><span>Browse the full collection of networking explainers and learning resources.</span><i>Visit the Hub →</i></a>
+                <a href="/measurement-methodology/"><strong>How the speed test works</strong><span>Read the measurement method, test conditions, data use and limitations behind every result.</span><i>Read the methodology →</i></a>
               </div>
             </nav>
           </section>
