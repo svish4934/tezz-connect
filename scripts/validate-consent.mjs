@@ -73,6 +73,12 @@ function collectHtmlFiles(directory) {
 }
 
 const publicHtmlFiles = collectHtmlFiles(path.resolve('public'));
+const googleBusinessPrivacyUrl = 'https://business.safety.google/privacy/';
+for (const policyPath of ['public/cookie-policy/index.html', 'public/privacy-policy/index.html']) {
+  const policy = fs.readFileSync(path.resolve(policyPath), 'utf8');
+  assert.ok(policy.includes(googleBusinessPrivacyUrl), policyPath + ' must directly link to Google Business Data Responsibility information');
+}
+assert.ok(sharedConsent.includes('href="/cookie-policy/"'), 'The visible consent banner must link to the Cookie Policy containing Google advertising disclosures');
 const analyticsPattern = /https:\/\/www\.googletagmanager\.com\/gtag\/js|G-SL6RDF7GHX/;
 const analyticsBypassFiles = publicHtmlFiles
   .filter(filePath => analyticsPattern.test(fs.readFileSync(filePath, 'utf8')))
