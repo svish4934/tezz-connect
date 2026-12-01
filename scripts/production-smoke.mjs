@@ -121,6 +121,26 @@ await check('Upload rejects size mismatch', '/api/v1/speed/upload?bytes=65536', 
 await check('Sitemap XML', '/sitemap.xml', (r, body) =>
   r.status === 200 && r.headers.get('content-type')?.includes('application/xml') && body.includes('<urlset') && body.includes('https://tezzconnect.online/') && ['/internet-doctor','/tools','/global-network'].every(path => body.includes(`https://tezzconnect.online${path}`)))
 
+await check('AdSense ads.txt publisher declaration', '/ads.txt', (r, body) =>
+  r.status === 200 && r.headers.get('content-type')?.includes('text/plain') &&
+  body.split(/\\r?\\n/).some(line => line.trim() === 'google.com, pub-3893813894265886, DIRECT, f08c47fec0942fa0'))
+await check('Speed-test measurement methodology page', '/measurement-methodology/', (r, body) =>
+  r.status === 200 && r.headers.get('content-type')?.includes('text/html') &&
+  body.includes('<h1>How the TEZZ CONNECT internet speed test works</h1>') &&
+  body.includes('HTTP response time') && body.includes('What this test cannot measure') &&
+  body.includes('href="https://tezzconnect.online/measurement-methodology/"'))
+for (const [name, path, heading] of [
+  ['Privacy Policy', '/privacy-policy/', '<h1>Privacy Policy</h1>'],
+  ['Terms of Use', '/terms-of-use/', '<h1>Terms of Use</h1>'],
+  ['Cookie Policy', '/cookie-policy/', '<h1>Cookie Policy</h1>'],
+  ['Affiliate Disclosure', '/affiliate-disclosure/', '<h1>Affiliate Disclosure</h1>'],
+]) {
+  await check(name, path, (r, body) =>
+    r.status === 200 && r.headers.get('content-type')?.includes('text/html') &&
+    body.includes(heading) && body.includes('tezzconnect.contact@gmail.com'))
+}
+
+
 await check('Internet Knowledge Hub index', '/guides/', (r, body) =>
   r.status === 200 && body.includes('<title>Internet Knowledge Hub: Wi-Fi & Speed | TEZZ CONNECT</title>') &&
   body.includes('id="learning-paths"') && body.includes('id="hub-guide-list"') &&
