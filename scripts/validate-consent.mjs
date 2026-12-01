@@ -20,7 +20,7 @@ const adsLoadOnOptIn = html.indexOf("if (prefs.ads) {");
 const adsTagCreation = html.indexOf("ads.id = 'tezz-ads'");
 const adsScriptAppend = html.indexOf("document.head.appendChild(ads)");
 const regulatedAdsBootstrap = html.indexOf("ensureAdSenseTag();", html.indexOf("if (isRegulatedRegion || forceCmpPreview) {"));
-const cmpCallback = html.indexOf("'CONSENT_DATA_READY': function() {");
+const cmpCallback = html.indexOf('regionReady.then(registerTcfListener)');
 const loadScripts = html.indexOf('function loadScripts(prefs)');
 const analyticsGate = html.indexOf("if (prefs.analytics && !document.getElementById('tezz-ga'))");
 const save = html.indexOf('function save(prefs)');
@@ -43,7 +43,7 @@ assert.ok(html.includes('isRegulatedRegion || forceCmpPreview'), 'The GDPR previ
 assert.ok(defaults < regionFetch, 'Consent defaults must precede the country lookup');
 assert.ok(dynamicAdsLoader < adsLoadOnOptIn, 'The dynamic loader must be defined before the opt-in branch uses it');
 assert.ok(regionFetch < regulatedAdsBootstrap, 'The regulated CMP bootstrap must wait until country detection completes');
-assert.ok(cmpCallback < regulatedAdsBootstrap, 'The TCF listener must be registered before the regulated CMP bootstrap');
+assert.ok(cmpCallback < regulatedAdsBootstrap, 'The TCF listener registration must be queued for consent-data readiness before the CMP bootstrap');
 assert.ok(html.includes("window.__tcfapi('addEventListener', 2.2"), 'Regulated regions must subscribe to the Google CMP TCF API');
 assert.ok(html.includes("tcData.eventStatus === 'tcloaded'"), 'Stored TCF decisions must be recognized before resuming AdSense');
 assert.ok(html.includes("tcData.eventStatus === 'useractioncomplete'"), 'New TCF decisions must be recognized before resuming AdSense');
