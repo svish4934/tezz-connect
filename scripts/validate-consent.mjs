@@ -44,7 +44,7 @@ assert.ok(defaults < regionFetch, 'Consent defaults must precede the country loo
 assert.ok(dynamicAdsLoader < adsLoadOnOptIn, 'The dynamic loader must be defined before the opt-in branch uses it');
 assert.ok(regionFetch < regulatedAdsBootstrap, 'The regulated CMP bootstrap must wait until country detection completes');
 assert.ok(cmpCallback < regulatedAdsBootstrap, 'The TCF listener registration must be queued for consent-data readiness before the CMP bootstrap');
-assert.ok(html.includes("window.__tcfapi('addEventListener', 0"), 'Regulated regions must subscribe to the Google CMP TCF API');
+assert.ok(html.includes("window.__tcfapi('addEventListener', 2"), 'Regulated regions must subscribe to the Google CMP TCF API');
 assert.ok(html.includes("tcData.eventStatus === 'tcloaded'"), 'Stored TCF decisions must be recognized before resuming AdSense');
 assert.ok(html.includes("tcData.eventStatus === 'useractioncomplete'"), 'New TCF decisions must be recognized before resuming AdSense');
 assert.ok(html.includes("tcData.purpose.consents[1] === true"), 'European AdSense requests must require explicit TCF Purpose 1 consent');
