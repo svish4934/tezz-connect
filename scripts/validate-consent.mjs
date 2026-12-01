@@ -44,7 +44,7 @@ assert.ok(defaults < regionFetch, 'Consent defaults must precede the country loo
 assert.ok(dynamicAdsLoader < adsLoadOnOptIn, 'The dynamic loader must be defined before the opt-in branch uses it');
 assert.ok(regionFetch < regulatedAdsBootstrap, 'The regulated CMP bootstrap must wait until country detection completes');
 assert.ok(cmpCallback < regulatedAdsBootstrap, 'The TCF listener registration must be queued for consent-data readiness before the CMP bootstrap');
-assert.ok(html.includes("window.__tcfapi('addEventListener', 2.2"), 'Regulated regions must subscribe to the Google CMP TCF API');
+assert.ok(html.includes("window.__tcfapi('addEventListener', 0"), 'Regulated regions must subscribe to the Google CMP TCF API');
 assert.ok(html.includes("tcData.eventStatus === 'tcloaded'"), 'Stored TCF decisions must be recognized before resuming AdSense');
 assert.ok(html.includes("tcData.eventStatus === 'useractioncomplete'"), 'New TCF decisions must be recognized before resuming AdSense');
 assert.ok(html.includes("tcData.purpose.consents[1] === true"), 'European AdSense requests must require explicit TCF Purpose 1 consent');
@@ -53,7 +53,7 @@ assert.notEqual(pauseBeforeTag, -1, 'Ad requests must be paused by default befor
 assert.ok(pauseBeforeTag < regulatedAdsBootstrap, 'Ad requests must be paused before the regulated CMP bootstrap');
 assert.equal(html.split(adsUrl).length - 1, 1, 'AdSense loader URL must appear exactly once in the dynamic loader');
 assert.notEqual(regulatedGuard, -1, 'Local preferences must not update Google signals in regulated regions');
-assert.ok(html.includes("'CONSENT_DATA_READY': function() {"), 'European privacy settings must wait for Google CMP consent API readiness');
+assert.ok(html.includes("'CONSENT_API_READY': function() {"), 'European privacy settings must wait for Google CMP consent API readiness');
 assert.ok(html.includes('window.googlefc.showRevocationMessage();'), 'European privacy settings must call the documented Google CMP revocation method');
 assert.ok(loadScripts < regulatedGuard && regulatedGuard < analyticsGate, 'Regional guard must run before local Google consent updates and analytics loading');
 assert.notEqual(save, -1, 'Consent save function must exist');
