@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Our Internet Speed Test Works | TEZZ CONNECT</title>
+<meta name="description" content="Read how TEZZ CONNECT measures download, upload and browser HTTP response time, how to prepare for a fair test, and what the results cannot tell you.">
+<link rel="canonical" href="https://tezzconnect.online/measurement-methodology/"><meta name="robots" content="index,follow">
+<meta property="og:type" content="article"><meta property="og:title" content="How Our Internet Speed Test Works | TEZZ CONNECT"><meta property="og:description" content="A plain-language explanation of the TEZZ CONNECT browser speed-test method, test conditions and measurement limits."><meta property="og:url" content="https://tezzconnect.online/measurement-methodology/">
+<script src="/ads/tezz-consent.js"></script>
+<style>
+:root{color-scheme:light;--ink:#18181b;--muted:#52525b;--line:#e4e4e7;--paper:#fafafa;--peach:#fff7ed}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:34px 22px 70px}nav{font-size:14px;margin-bottom:28px}a{color:#b91c1c;text-underline-offset:3px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:#b91c1c}h1{font-size:clamp(32px,6vw,48px);line-height:1.12;letter-spacing:-.035em;margin:8px 0 16px}
+h2{font-size:25px;line-height:1.25;margin:38px 0 12px}h3{font-size:18px;margin:24px 0 6px}p,li{color:#3f3f46}strong{color:var(--ink)}
+.intro,.note{background:var(--peach);border:1px solid #fed7aa;border-radius:16px;padding:20px 22px}.method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.method-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}.method-card h3{margin-top:0}.method-card p{margin-bottom:0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#fff7ed}
+.steps li{padding-left:5px;margin:8px 0}.related{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px;margin-top:38px}
+footer{font-size:13px;color:var(--muted);margin-top:35px;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:640px){main{padding:24px 16px 52px}.method-grid{grid-template-columns:1fr}table{font-size:14px}th,td{padding:9px}}
+</style>
+</head>
+<body><main>
+<nav aria-label="Breadcrumb"><a href="/">TEZZ CONNECT</a> / <a href="/guides/">Internet Knowledge Hub</a> / Measurement methodology</nav>
+<header><div class="eyebrow">TRANSPARENCY · TEST METHOD · LIMITATIONS</div><h1>How the TEZZ CONNECT internet speed test works</h1>
+<p class="intro">A speed-test result is a measurement of one connection, from one device, to one test endpoint, at one moment. This page explains what our browser test measures, how to get a more comparable result, and where the numbers stop being useful.</p></header>
+<h2>What the test measures</h2>
+<div class="method-grid">
+<article class="method-card"><h3>Download throughput</h3><p>Your browser receives test data from TEZZ CONNECT network endpoints. The result estimates the rate at which data reached your browser during the measured transfer, expressed in megabits per second (Mbps).</p></article>
+<article class="method-card"><h3>Upload throughput</h3><p>Your browser sends a bounded test payload to a TEZZ CONNECT endpoint. The result estimates the rate at which the endpoint received that data. It does not upload your photos, documents or other personal files.</p></article>
+<article class="method-card"><h3>HTTP response time</h3><p>The browser records the time between sending an HTTP request to our test endpoint and receiving its response. The displayed value is a browser-to-TEZZ CONNECT edge measurement.</p></article>
+<article class="method-card"><h3>Response variation</h3><p>We compare successive HTTP response-time samples to show how much the measured response time varied during the test. This is an indicative consistency signal, not a full packet-level jitter measurement.</p></article>
+</div>
+<h2>How to read each result</h2>
+<table><thead><tr><th>Result</th><th>What it can help explain</th><th>What it does not prove</th></tr></thead><tbody>
+<tr><td><strong>Download</strong></td><td>How quickly this device received data from our test endpoint during this run.</td><td>The exact speed available from every website, streaming platform or game server.</td></tr>
+<tr><td><strong>Upload</strong></td><td>How quickly this device sent the test payload to our endpoint.</td><td>The upload performance of every app or destination on the internet.</td></tr>
+<tr><td><strong>HTTP response time</strong></td><td>How quickly our endpoint responded to browser requests from this connection.</td><td>ICMP ping, one-way delay, or latency to your ISP gateway or a chosen game server.</td></tr>
+<tr><td><strong>Response variation</strong></td><td>Whether the sampled HTTP response times were relatively steady or changed during this run.</td><td>Packet loss, radio interference levels, or a standards-based packet jitter result.</td></tr>
+</tbody></table>
+<h2>Prepare for a useful comparison</h2>
+<ol class="steps">
+<li><strong>Pause other heavy activity.</strong> Stop large downloads, cloud backups, software updates and high-resolution streams while testing.</li>
+<li><strong>Keep the device consistent.</strong> Compare results from the same device and browser where possible. Older hardware and background applications can affect browser measurements.</li>
+<li><strong>Check Wi-Fi separately from the broadband line.</strong> Run one test near the router. If possible, compare it with a wired Ethernet test. A difference can point to the local wireless link rather than the provider connection.</li>
+<li><strong>Repeat at different times.</strong> A single run is a snapshot. Repeat under similar conditions and compare the pattern rather than selecting only the highest result.</li>
+<li><strong>Record the context.</strong> Note whether you used Wi-Fi or Ethernet, the approximate time, the device and whether other people were using the connection.</li>
+</ol>
+<aside class="note"><strong>Mobile data reminder:</strong> A speed test transfers real data. The test report indicates the approximate amount used by the run. Check your data allowance before repeating tests, especially on a metered mobile plan.</aside>
+<h2>Why your result can change</h2>
+<p>Internet performance is affected by more than the package speed shown on an ISP bill. The Wi-Fi band, router placement, walls, nearby wireless networks, device capability, browser workload, other household users, network congestion, routing and the distance to a test endpoint can all influence a result. Even two tests made a few minutes apart can follow different network conditions.</p>
+<p>For that reason, TEZZ CONNECT does not describe a single result as a permanent rating of your broadband provider. Use repeated measurements and compare wired and wireless conditions before deciding where a problem may be occurring.</p>
+<h2>What this test cannot measure</h2>
+<ul>
+<li><strong>Traditional ICMP ping:</strong> browsers do not expose ordinary ICMP ping to a webpage. Our response-time result uses HTTP requests and includes browser, TLS, server and network overhead.</li>
+<li><strong>Every internet route:</strong> the test measures the path to our endpoint, not the route to every website, application, ISP gateway or game server.</li>
+<li><strong>Wi-Fi radio signal strength:</strong> standard browser pages cannot read the router's radio signal level or map every source of wireless interference.</li>
+<li><strong>Packet loss as a network-layer metric:</strong> failed browser requests can have several causes and should not be presented as a direct packet-loss measurement.</li>
+<li><strong>Guaranteed ISP performance:</strong> this is an independent browser measurement, not a regulatory certification or a substitute for your provider's service-level process.</li>
+</ul>
+<h2>How we handle test data</h2>
+<p>The browser sends test requests to TEZZ CONNECT endpoints, and those endpoints necessarily receive normal connection information such as the visitor's IP address as part of serving the request. Test history is stored locally in the browser on the device. Optional community benchmark sharing is separate and is off by default; only visitors who enable it contribute eligible summary measurements. Regional summaries are shown only after the published minimum sample threshold is met.</p>
+<p>Optional analytics and advertising technologies are controlled by the site's consent interface and applicable regional requirements. Read the <a href="/privacy-policy/">Privacy Policy</a> and <a href="/cookie-policy/">Cookie Policy</a> for further details, including third-party processing.</p>
+<h2>What to do when a result looks low</h2>
+<ol class="steps"><li>Repeat the test after pausing other network activity.</li><li>Move closer to the router and compare the result.</li><li>Use Ethernet if available to separate Wi-Fi limitations from the wider connection.</li><li>Check whether the issue occurs on more than one device.</li><li>If wired results remain consistently below the service you pay for, share several dated results with your internet provider and ask them to investigate.</li></ol>
+<p>For practical next steps, use the <a href="/internet-doctor">Internet Doctor</a>, explore the <a href="/guides/improve-wifi-speed/">Wi-Fi improvement guide</a>, or browse the <a href="/guides/">Internet Knowledge Hub</a>.</p>
+<h2>Frequently asked questions</h2>
+<h3>Is the TEZZ CONNECT result the same as an ISP speed guarantee?</h3><p>No. It is a browser measurement to our endpoint under current conditions. Your provider may use a different test method, server location or measurement process for service investigations.</p>
+<h3>Why can another speed-test website show a different number?</h3><p>Different services use different endpoints, transfer sizes, connection strategies, measurement windows and server routes. Their results can all be valid measurements of different paths and conditions.</p>
+<h3>Does the test need access to my files or GPS location?</h3><p>No. The speed test sends generated test data to its endpoint. It does not need access to personal files or your device's GPS location to measure throughput and HTTP response timing.</p>
+<h3>Should I keep testing until I get a high score?</h3><p>No. Repeated tests can consume data and create extra network load. Run a small number under comparable conditions and use the typical pattern, not only the highest result.</p>
+<div class="related"><a href="/">Run the free speed test</a><a href="/about">About TEZZ CONNECT</a><a href="/terms-of-use/">Terms &amp; Disclaimer</a><a href="/contact">Contact support</a></div>
+<footer>TEZZ CONNECT · Made in India · <a href="/privacy-policy/">Privacy</a> · <a href="/terms-of-use/">Terms</a> · <a href="/cookie-policy/">Cookies</a></footer>
+</main></body></html>
