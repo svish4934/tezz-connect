@@ -140,7 +140,7 @@
           if (tcfListenerRegistered) return;
           tcfListenerRegistered = true;
           try {
-            window.__tcfapi('addEventListener', 2, function (tcData, success) {
+            window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
               update('tcfCallbackCount', state.tcfCallbackCount + 1);
               update('tcfCallback', success ? 'success' : 'failed');
               update('tcfDataKeys', tcData && typeof tcData === 'object' ? Object.keys(tcData).join(', ') : typeof tcData);
@@ -186,15 +186,17 @@
         window.googlefc = window.googlefc || {};
         window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
         window.googlefc.callbackQueue.push({
-          'CONSENT_DATA_READY': function (data) {
-            update('consentDataReady', true);
-            update('consentDataSnapshot', 'callback fired (Google callback supplies no payload)');
-          },
           'CONSENT_API_READY': function () {
             update('consentApiReady', true);
             update('showRevocationMessage',
               typeof window.googlefc.showRevocationMessage === 'function' ? 'function' : typeof window.googlefc.showRevocationMessage);
             startTcfCheck();
+          }
+        });
+        window.googlefc.callbackQueue.push({
+          'CONSENT_DATA_READY': function () {
+            update('consentDataReady', true);
+            update('consentDataSnapshot', 'callback fired; separate TCF listener captures the data');
           }
         });
         fetch('/locale-country', { cache: 'no-store', credentials: 'same-origin' })
@@ -205,7 +207,7 @@
           setupPanel();
           function inspectAdsTag() {
             var ads = document.getElementById('tezz-ads');
-            if (ads && state.adsScript === 'not checked') {
+            if (ads && (state.adsScript === 'not checked' || state.adsScript === 'waiting for country lookup')) {
               update('adsScript', 'tag present; loading');
               ads.addEventListener('load', function () { update('adsScript', 'loaded'); inspectResources(); });
               ads.addEventListener('error', function () { update('adsScript', 'load error'); inspectResources(); });
@@ -216,7 +218,6 @@
           var attempts = 0;
           var poll = window.setInterval(function () {
             attempts += 1;
-            if (typeof window.__tcfapi === 'function') startTcfCheck();
             inspectAdsTag();
             update('googlefc', typeof window.googlefc);
             update('showRevocationMessage',
