@@ -1423,7 +1423,7 @@ function App() {
         </nav>}
         {activeTab === 'Overview' && showChristmasGreeting && <aside className="tezz-christmas-card" aria-label="TEZZ CONNECT Christmas greeting">
           <div className="tezz-christmas-card-top"><span>TEZZ CONNECT</span><button type="button" onClick={closeChristmasGreeting} aria-label="Close greeting">×</button></div>
-          <h2>Merry Christmas in Advance!</h2>
+          <h2>Happy Christmas! Wishing you a cozy, joyful December</h2>
         </aside>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
           {activeTab === 'Overview' && <>
