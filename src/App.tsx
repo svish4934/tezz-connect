@@ -566,19 +566,6 @@ function App() {
     try { sessionStorage.setItem('tezz-christmas-greeting-dismissed', 'true') } catch { /* Dismissal is session-local when storage is available. */ }
   }
 
-  async function shareChristmasGreeting() {
-    const message = 'Merry Christmas in Advance from TEZZ CONNECT! May your festive season be full of happiness, peace and wonderful connections. https://tezzconnect.online'
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Christmas wishes from TEZZ CONNECT', text: message }) } catch { /* Sharing can be cancelled by the visitor. */ }
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(message)
-      window.alert('Christmas greeting copied. You can share it anywhere.')
-    } catch {
-      window.prompt('Copy this Christmas greeting:', message)
-    }
-  }
   useEffect(() => {
     if (activeTab === 'Global Network' && !benchmarkLoaded && !benchmarkLoading) void refreshBenchmarkRegions()
   }, [activeTab, benchmarkLoaded, benchmarkLoading])
