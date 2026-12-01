@@ -109,6 +109,9 @@
           consentApiReady: false,
           consentDataReady: false,
           consentDataSnapshot: 'not received',
+          tcfDataKeys: 'not received',
+          tcfDataSnapshot: 'not received',
+          tcfCallbackCount: 0,
           showRevocationMessage: 'not available',
           tcfApi: 'not available',
           tcfCallback: 'not called',
@@ -138,7 +141,10 @@
           tcfListenerRegistered = true;
           try {
             window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+              update('tcfCallbackCount', state.tcfCallbackCount + 1);
               update('tcfCallback', success ? 'success' : 'failed');
+              update('tcfDataKeys', tcData && typeof tcData === 'object' ? Object.keys(tcData).join(', ') : typeof tcData);
+              update('tcfDataSnapshot', tcData && typeof tcData === 'object' ? JSON.stringify(tcData).slice(0, 2400) : String(tcData));
               if (!success || !tcData) return;
               update('cmpStatus', tcData.cmpStatus || 'unknown');
               update('eventStatus', tcData.eventStatus || 'unknown');
@@ -182,7 +188,7 @@
         window.googlefc.callbackQueue.push({
           'CONSENT_DATA_READY': function (data) {
             update('consentDataReady', true);
-            update('consentDataSnapshot', data ? JSON.stringify(data).slice(0, 1200) : 'callback without data');
+            update('consentDataSnapshot', 'callback fired (Google callback supplies no payload)');
           },
           'CONSENT_API_READY': function () {
             update('consentApiReady', true);
