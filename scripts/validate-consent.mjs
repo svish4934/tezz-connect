@@ -55,7 +55,7 @@ assert.equal(html.split(adsUrl).length - 1, 1, 'AdSense loader URL must appear e
 assert.notEqual(regulatedGuard, -1, 'Local preferences must not update Google signals in regulated regions');
 assert.ok(html.includes("'CONSENT_API_READY': function() {"), 'European privacy settings must wait for Google CMP consent API readiness');
 assert.ok(html.includes('window.googlefc.showRevocationMessage();'), 'European privacy settings must call the documented Google CMP revocation method');
-assert.ok(html.includes("if (typeof window.googlefc.showRevocationMessage === 'function') {\n                  window.googlefc.showRevocationMessage();"), 'Visible European privacy settings control must invoke the ready Google CMP revocation API directly on click');
+assert.ok(html.includes("window.googlefc.callbackQueue.push({\n                  'CONSENT_API_READY': function() {\n                    if (typeof window.googlefc.showRevocationMessage === 'function') {\n                      window.googlefc.showRevocationMessage();"), 'Visible European privacy settings control must invoke Google CMP revocation through the documented callback queue');
 assert.ok(loadScripts < regulatedGuard && regulatedGuard < analyticsGate, 'Regional guard must run before local Google consent updates and analytics loading');
 assert.notEqual(save, -1, 'Consent save function must exist');
 assert.ok(save < withdrawal, 'Advertising withdrawal handling must be inside save');
