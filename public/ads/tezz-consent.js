@@ -12,6 +12,8 @@ window.dataLayer = window.dataLayer || [];
       var regionReadyResolve;
       var regionReady = new Promise(function(resolve) { regionReadyResolve = resolve; });
       var isRegulatedRegion = false;
+      var consentTestParams = new URLSearchParams(window.location.search);
+      var forceCmpPreview = consentTestParams.get('fc') === 'alwaysshow' && consentTestParams.get('fctype') === 'gdpr';
       function onDomReady(callback) {
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', callback, { once: true });
@@ -138,9 +140,9 @@ window.dataLayer = window.dataLayer || [];
             regionResolved = true;
             isRegulatedRegion = REGULATED_COUNTRIES.has(country);
             regionReadyResolve();
-            if (isRegulatedRegion) {
-              // Load AdSense only to bootstrap Google's configured certified CMP.
-              // Ad requests remain paused until the CMP supplies a completed TCF decision.
+            if (isRegulatedRegion || forceCmpPreview) {
+              // Load AdSense to bootstrap Google's configured CMP for regulated visitors or an explicit GDPR preview URL.
+              // Preview mode never resumes ad requests; normal regulated traffic still waits for a completed TCF decision.
               ensureAdSenseTag();
               // Google's CMP owns European consent; the pre-registered TCF listener
               // becomes active once both the CMP API and country lookup are ready.
