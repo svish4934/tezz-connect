@@ -38,6 +38,8 @@ assert.notEqual(adsLoadOnOptIn, -1, 'Non-regulated AdSense loading must be insid
 assert.notEqual(adsTagCreation, -1, 'The dynamic AdSense script must use the shared tezz-ads identifier');
 assert.notEqual(adsScriptAppend, -1, 'The dynamic AdSense script must be appended only by the consent manager');
 assert.notEqual(regulatedAdsBootstrap, -1, 'Regulated regions must load the Google CMP bootstrap after country detection');
+assert.ok(html.includes("consentTestParams.get('fc') === 'alwaysshow'"), 'The documented GDPR preview flag must be detected explicitly');
+assert.ok(html.includes('isRegulatedRegion || forceCmpPreview'), 'The GDPR preview URL must bootstrap the CMP outside regulated regions without changing normal regional detection');
 assert.ok(defaults < regionFetch, 'Consent defaults must precede the country lookup');
 assert.ok(dynamicAdsLoader < adsLoadOnOptIn, 'The dynamic loader must be defined before the opt-in branch uses it');
 assert.ok(regionFetch < regulatedAdsBootstrap, 'The regulated CMP bootstrap must wait until country detection completes');
