@@ -107,6 +107,8 @@
           country: 'checking',
           googlefc: typeof window.googlefc,
           consentApiReady: false,
+          consentDataReady: false,
+          consentDataSnapshot: 'not received',
           showRevocationMessage: 'not available',
           tcfApi: 'not available',
           tcfCallback: 'not called',
@@ -178,6 +180,10 @@
         window.googlefc = window.googlefc || {};
         window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
         window.googlefc.callbackQueue.push({
+          'CONSENT_DATA_READY': function (data) {
+            update('consentDataReady', true);
+            update('consentDataSnapshot', data ? JSON.stringify(data).slice(0, 1200) : 'callback without data');
+          },
           'CONSENT_API_READY': function () {
             update('consentApiReady', true);
             update('showRevocationMessage',
@@ -191,17 +197,21 @@
           .catch(function () { update('country', 'lookup failed'); });
         document.addEventListener('DOMContentLoaded', function () {
           setupPanel();
-          var ads = document.getElementById('tezz-ads');
-          if (ads) {
-            update('adsScript', 'tag present; loading');
-            ads.addEventListener('load', function () { update('adsScript', 'loaded'); inspectResources(); });
-            ads.addEventListener('error', function () { update('adsScript', 'load error'); inspectResources(); });
-          } else update('adsScript', 'tag missing');
+          function inspectAdsTag() {
+            var ads = document.getElementById('tezz-ads');
+            if (ads && state.adsScript === 'not checked') {
+              update('adsScript', 'tag present; loading');
+              ads.addEventListener('load', function () { update('adsScript', 'loaded'); inspectResources(); });
+              ads.addEventListener('error', function () { update('adsScript', 'load error'); inspectResources(); });
+            } else if (!ads && state.adsScript === 'not checked') update('adsScript', 'waiting for country lookup');
+          }
+          inspectAdsTag();
           inspectResources();
           var attempts = 0;
           var poll = window.setInterval(function () {
             attempts += 1;
             if (typeof window.__tcfapi === 'function') startTcfCheck();
+            inspectAdsTag();
             update('googlefc', typeof window.googlefc);
             update('showRevocationMessage',
               typeof window.googlefc.showRevocationMessage === 'function' ? 'function' : typeof window.googlefc.showRevocationMessage);
