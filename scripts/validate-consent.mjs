@@ -20,7 +20,7 @@ const adsLoadOnOptIn = html.indexOf("if (prefs.ads) {");
 const adsTagCreation = html.indexOf("ads.id = 'tezz-ads'");
 const adsScriptAppend = html.indexOf("document.head.appendChild(ads)");
 const regulatedAdsBootstrap = html.indexOf("ensureAdSenseTag();", html.indexOf("if (isRegulatedRegion || forceCmpPreview) {"));
-const cmpCallback = html.indexOf("'CONSENT_API_READY': function() {");
+const cmpCallback = html.indexOf("'CONSENT_DATA_READY': function() {");
 const loadScripts = html.indexOf('function loadScripts(prefs)');
 const analyticsGate = html.indexOf("if (prefs.analytics && !document.getElementById('tezz-ga'))");
 const save = html.indexOf('function save(prefs)');
@@ -53,7 +53,7 @@ assert.notEqual(pauseBeforeTag, -1, 'Ad requests must be paused by default befor
 assert.ok(pauseBeforeTag < regulatedAdsBootstrap, 'Ad requests must be paused before the regulated CMP bootstrap');
 assert.equal(html.split(adsUrl).length - 1, 1, 'AdSense loader URL must appear exactly once in the dynamic loader');
 assert.notEqual(regulatedGuard, -1, 'Local preferences must not update Google signals in regulated regions');
-assert.ok(html.includes("'CONSENT_API_READY': function() {"), 'European privacy settings must wait for Google CMP consent API readiness');
+assert.ok(html.includes("'CONSENT_DATA_READY': function() {"), 'European privacy settings must wait for Google CMP consent API readiness');
 assert.ok(html.includes('window.googlefc.showRevocationMessage();'), 'European privacy settings must call the documented Google CMP revocation method');
 assert.ok(loadScripts < regulatedGuard && regulatedGuard < analyticsGate, 'Regional guard must run before local Google consent updates and analytics loading');
 assert.notEqual(save, -1, 'Consent save function must exist');
