@@ -190,13 +190,13 @@
             update('consentApiReady', true);
             update('showRevocationMessage',
               typeof window.googlefc.showRevocationMessage === 'function' ? 'function' : typeof window.googlefc.showRevocationMessage);
-            startTcfCheck();
           }
         });
         window.googlefc.callbackQueue.push({
           'CONSENT_DATA_READY': function () {
             update('consentDataReady', true);
-            update('consentDataSnapshot', 'callback fired; separate TCF listener captures the data');
+            update('consentDataSnapshot', 'consent data is ready; registering TCF listener');
+            startTcfCheck();
           }
         });
         fetch('/locale-country', { cache: 'no-store', credentials: 'same-origin' })
