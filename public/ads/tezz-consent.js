@@ -34,7 +34,7 @@ window.dataLayer = window.dataLayer || [];
       function registerTcfListener() {
         if (tcfListenerRegistered || !(isRegulatedRegion || forceCmpPreview) || typeof window.__tcfapi !== 'function') return;
         tcfListenerRegistered = true;
-        window.__tcfapi('addEventListener', 2.2, function(tcData, success) {
+        window.__tcfapi('addEventListener', 2, function(tcData, success) {
           if (!success || !tcData) {
             window.adsbygoogle.pauseAdRequests = 1;
             return;
