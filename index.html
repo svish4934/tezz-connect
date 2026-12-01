@@ -112,6 +112,7 @@
           tcfDataKeys: 'not received',
           tcfDataSnapshot: 'not received',
           tcfCallbackCount: 0,
+          tcfPing: 'not checked',
           showRevocationMessage: 'not available',
           tcfApi: 'not available',
           tcfCallback: 'not called',
@@ -131,6 +132,19 @@
           if (pre) pre.textContent = JSON.stringify(state, null, 2);
         }
         function update(key, value) { state[key] = value; render(); }
+        function checkTcfPing() {
+          if (typeof window.__tcfapi !== 'function') {
+            update('tcfPing', 'API unavailable');
+            return;
+          }
+          try {
+            window.__tcfapi('ping', 2, function (pingData) {
+              update('tcfPing', pingData && typeof pingData === 'object' ? JSON.stringify(pingData).slice(0, 1200) : String(pingData));
+            });
+          } catch (error) {
+            update('tcfPing', 'exception: ' + String(error));
+          }
+        }
         function startTcfCheck() {
           if (typeof window.__tcfapi !== 'function') {
             update('tcfApi', typeof window.__tcfapi);
@@ -188,6 +202,7 @@
         window.googlefc.callbackQueue.push({
           'CONSENT_API_READY': function () {
             update('consentApiReady', true);
+            checkTcfPing();
             update('showRevocationMessage',
               typeof window.googlefc.showRevocationMessage === 'function' ? 'function' : typeof window.googlefc.showRevocationMessage);
           }
