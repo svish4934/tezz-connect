@@ -30,22 +30,24 @@ window.dataLayer = window.dataLayer || [];
         ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3893813894265886';
         document.head.appendChild(ads);
       }
+      var tcfListenerRegistered = false;
+      function registerTcfListener() {
+        if (tcfListenerRegistered || !(isRegulatedRegion || forceCmpPreview) || typeof window.__tcfapi !== 'function') return;
+        tcfListenerRegistered = true;
+        window.__tcfapi('addEventListener', 2.2, function(tcData, success) {
+          if (!success || !tcData) {
+            window.adsbygoogle.pauseAdRequests = 1;
+            return;
+          }
+          var decisionReady = tcData.eventStatus === 'tcloaded' || tcData.eventStatus === 'useractioncomplete';
+          var purposeOneAllowed = !!(tcData.purpose && tcData.purpose.consents && tcData.purpose.consents[1] === true);
+          // Never send ad requests during the forced GDPR preview test.
+          window.adsbygoogle.pauseAdRequests = !forceCmpPreview && decisionReady && purposeOneAllowed ? 0 : 1;
+        });
+      }
       window.googlefc.callbackQueue.push({
         'CONSENT_API_READY': function() {
-          regionReady.then(function() {
-            if (!(isRegulatedRegion || forceCmpPreview) || typeof window.__tcfapi !== 'function') return;
-            window.__tcfapi('addEventListener', 2.2, function(tcData, success) {
-              if (!success || !tcData) {
-                window.adsbygoogle.pauseAdRequests = 1;
-                return;
-              }
-              var decisionReady = tcData.eventStatus === 'tcloaded' ||
-                tcData.eventStatus === 'useractioncomplete';
-              var purposeOneAllowed = !!(tcData.purpose && tcData.purpose.consents &&
-                tcData.purpose.consents[1] === true);
-              window.adsbygoogle.pauseAdRequests = decisionReady && purposeOneAllowed ? 0 : 1;
-            });
-          });
+          regionReady.then(registerTcfListener);
         }
       });
       (function () {
@@ -140,6 +142,8 @@ window.dataLayer = window.dataLayer || [];
             regionResolved = true;
             isRegulatedRegion = REGULATED_COUNTRIES.has(country);
             regionReadyResolve();
+            // The TCF API can be available even if Google's API-ready queue callback has not fired.
+            registerTcfListener();
             if (isRegulatedRegion || forceCmpPreview) {
               // Load AdSense to bootstrap Google's configured CMP for regulated visitors or an explicit GDPR preview URL.
               // Preview mode never resumes ad requests; normal regulated traffic still waits for a completed TCF decision.
