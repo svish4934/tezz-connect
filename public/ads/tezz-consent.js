@@ -46,7 +46,7 @@ window.dataLayer = window.dataLayer || [];
         });
       }
       window.googlefc.callbackQueue.push({
-        'CONSENT_API_READY': function() {
+        'CONSENT_DATA_READY': function() {
           regionReady.then(registerTcfListener);
         }
       });
