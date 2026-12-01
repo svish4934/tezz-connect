@@ -129,9 +129,15 @@ await check('Speed-test measurement methodology page', '/measurement-methodology
   body.includes('<h1>How the TEZZ CONNECT internet speed test works</h1>') &&
   body.includes('HTTP response time') && body.includes('What this test cannot measure') &&
   body.includes('href="https://tezzconnect.online/measurement-methodology/"'))
+for (const [name, path] of [
+  ['Privacy Policy app route', '/privacy-policy/'],
+  ['Terms of Use app route', '/terms-of-use/'],
+]) {
+  await check(name, path, (r, body) =>
+    r.status === 200 && r.headers.get('content-type')?.includes('text/html') &&
+    body.includes('<div id="root"') && body.includes('/assets/'))
+}
 for (const [name, path, heading] of [
-  ['Privacy Policy', '/privacy-policy/', '<h1>Privacy Policy</h1>'],
-  ['Terms of Use', '/terms-of-use/', '<h1>Terms of Use</h1>'],
   ['Cookie Policy', '/cookie-policy/', '<h1>Cookie Policy</h1>'],
   ['Affiliate Disclosure', '/affiliate-disclosure/', '<h1>Affiliate Disclosure</h1>'],
 ]) {
