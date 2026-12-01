@@ -140,7 +140,7 @@
           if (tcfListenerRegistered) return;
           tcfListenerRegistered = true;
           try {
-            window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+            window.__tcfapi('addEventListener', 2, function (tcData, success) {
               update('tcfCallbackCount', state.tcfCallbackCount + 1);
               update('tcfCallback', success ? 'success' : 'failed');
               update('tcfDataKeys', tcData && typeof tcData === 'object' ? Object.keys(tcData).join(', ') : typeof tcData);
