@@ -1435,11 +1435,8 @@ function App() {
           <div className="tezz-mobile-controls"><button type="button" className="tezz-header-search" aria-label="Search TEZZ CONNECT" onClick={() => { setSearchOpen(true); setSearchQuery(''); setMobileMenuOpen(false) }}><Search size={17}/> Search</button></div>
         </nav>}
         {activeTab === 'Overview' && showChristmasGreeting && <aside className="tezz-christmas-card" aria-label="TEZZ CONNECT Christmas greeting">
-          <div className="tezz-christmas-card-top"><span>TEZZ CONNECT · SEASON'S GREETINGS</span><button type="button" onClick={closeChristmasGreeting} aria-label="Close greeting">×</button></div>
-          <div className="tezz-christmas-card-icon" aria-hidden="true">✨ 🎄 ✨</div>
+          <div className="tezz-christmas-card-top"><span>TEZZ CONNECT</span><button type="button" onClick={closeChristmasGreeting} aria-label="Close greeting">×</button></div>
           <h2>Merry Christmas in Advance!</h2>
-          <p>May this festive season bring happiness, good health and wonderful moments to you and your loved ones. Stay connected and stay joyful!</p>
-          <div className="tezz-christmas-card-footer"><button type="button" onClick={() => void shareChristmasGreeting()}>Share wishes</button><span>WITH WARM WISHES</span></div>
         </aside>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
           {activeTab === 'Overview' && <>
