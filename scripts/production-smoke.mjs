@@ -37,6 +37,40 @@ for (const [name, path] of appRoutes) {
     body.includes('/assets/'))
 }
 
+
+await check('Blog homepage HTML and data scripts', '/blog/', (r, body) =>
+  r.status === 200 && r.headers.get('content-type')?.includes('text/html') &&
+  body.includes('/blog/blog-data.js') && body.includes('/blog/blog.js'))
+
+await check('Blog article data is served', '/blog/blog-data.js', (r, body) => {
+  const match = body.match(/window\\.TC_BLOG_ARTICLES=(\\[.*?\\]);/s)
+  if (!match) return 'article data array is missing'
+  const articles = JSON.parse(match[1])
+  return r.status === 200 && articles.length >= 1 &&
+    articles.every(article => typeof article.slug === 'string' && typeof article.image === 'string')
+})
+
+// Read the same source manifest used by the build and verify every bundled local
+// thumbnail against the deployed Worker asset route.
+const { readFile } = await import('node:fs/promises')
+const blogDataSource = await readFile(new URL('../public/blog/blog-data.js', import.meta.url), 'utf8')
+const blogDataMatch = blogDataSource.match(/window\\.TC_BLOG_ARTICLES=(\\[.*?\\]);/s)
+if (!blogDataMatch) {
+  failures++
+  process.stderr.write('FAIL  Local Blog thumbnail manifest: article array is missing\\n')
+} else {
+  const localBlogArticles = JSON.parse(blogDataMatch[1]).filter(article =>
+    typeof article.image === 'string' && article.image.startsWith('/blog/'))
+  for (const article of localBlogArticles) {
+    await check(`Blog thumbnail: ${article.slug}`, article.image, (r, body) =>
+      r.status === 200 &&
+      (r.headers.get('content-type') ?? '').toLowerCase().includes('image/webp') &&
+      body instanceof ArrayBuffer && body.byteLength > 1000 &&
+      new Uint8Array(body, 0, 4).every((byte, index) => byte === [0x52, 0x49, 0x46, 0x46][index]) &&
+      new Uint8Array(body, 8, 4).every((byte, index) => byte === [0x57, 0x45, 0x42, 0x50][index]))
+  }
+}
+
 await check('Homepage referrer policy supports Google CMP', '/', r =>
   r.status === 200 && r.headers.get('referrer-policy') === 'strict-origin-when-cross-origin')
 
