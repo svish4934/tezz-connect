@@ -1,11 +1,18 @@
 # TEZZ CONNECT
 
-A privacy-conscious internet speed and network diagnostics dashboard.
+**TEZZ CONNECT** is an internet speed testing and network diagnostics platform with practical tools and an Internet Knowledge Hub. It helps people understand their connection through download speed, upload speed, ping, and network troubleshooting guidance.
 
-## Stack
+**Official website:** https://tezzconnect.online
+
+Explore the platform:
+- [Open TEZZ CONNECT](https://tezzconnect.online)
+- [Internet Knowledge Hub](https://tezzconnect.online/hub/)
+- [Blog](https://tezzconnect.online/blog/)
+
+## Technology
 - React + TypeScript + Vite
 - Lucide icons
-- Edge worker for first-party speed-test endpoints and static assets
+- Cloudflare Workers for first-party speed-test endpoints and static assets
 
 ## Local development
 ```bash
