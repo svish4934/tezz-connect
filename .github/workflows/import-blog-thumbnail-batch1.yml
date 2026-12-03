@@ -92,8 +92,9 @@ jobs:
           const data = fs.readFileSync(dataPath, 'utf8');
           const prefix = 'window.TC_BLOG_ARTICLES=';
           if (!data.startsWith(prefix)) throw new Error('Unexpected Blog data format');
-          const end = data.indexOf(';', prefix.length);
-          if (end < 0) throw new Error('Could not locate Blog data array terminator');
+          const terminator = data.indexOf('];\\n', prefix.length);
+          const end = terminator < 0 ? data.indexOf('];', prefix.length) + 1 : terminator + 1;
+          if (end <= 0) throw new Error('Could not locate Blog data array terminator');
           const articles = JSON.parse(data.slice(prefix.length, end));
           const bySlug = new Map(articles.map(a => [a.slug, a]));
           let copied = 0;
