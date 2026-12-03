@@ -6,7 +6,7 @@
 
 Explore the platform:
 - [Open TEZZ CONNECT](https://tezzconnect.online)
-- [Internet Knowledge Hub](https://tezzconnect.online/hub/)
+- [Internet Knowledge Hub](https://tezzconnect.online/guides/)
 - [Blog](https://tezzconnect.online/blog/)
 
 ## Technology
