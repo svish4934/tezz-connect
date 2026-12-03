@@ -89,14 +89,16 @@ jobs:
           const sourceRoot = 'extracted/public/blog';
           const destinationRoot = 'public/blog';
           const dataPath = 'public/blog/blog-data.js';
+          const vm = require('node:vm');
           const data = fs.readFileSync(dataPath, 'utf8');
           const prefix = 'window.TC_BLOG_ARTICLES=';
           if (!data.startsWith(prefix)) throw new Error('Unexpected Blog data format');
-          const terminator = data.indexOf('];\n', prefix.length);
-          const end = terminator < 0 ? data.indexOf('];', prefix.length) + 1 : terminator + 1;
-          if (end <= 0) throw new Error('Could not locate Blog data array terminator');
-          const arraySource = data.slice(prefix.length, end).replace(/,\s*$/, '');
-          const articles = JSON.parse(arraySource);
+          const suffixAt = data.indexOf('window.TC_BLOG_CATEGORIES=');
+          if (suffixAt < 0) throw new Error('Could not locate Blog category data');
+          const sandbox = { window: {} };
+          vm.runInNewContext(data, sandbox, { filename: 'blog-data.js' });
+          const articles = sandbox.window.TC_BLOG_ARTICLES;
+          if (!Array.isArray(articles)) throw new Error('Blog article data did not evaluate to an array');
           const bySlug = new Map(articles.map(a => [a.slug, a]));
           let copied = 0;
           for (const slug of allowed) {
@@ -117,7 +119,7 @@ jobs:
             copied++;
           }
           if (copied < 30) throw new Error('Safety check failed: expected at least 30 approved thumbnails, copied ' + copied);
-          fs.writeFileSync(dataPath, prefix + JSON.stringify(articles) + data.slice(end));
+          fs.writeFileSync(dataPath, prefix + JSON.stringify(articles) + ';\n' + data.slice(suffixAt));
           console.log('Copied and mapped ' + copied + ' approved thumbnails');
           console.log('Excluded questionable visual matches: ' + [...excluded].join(', '));
           NODE
