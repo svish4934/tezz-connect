@@ -95,7 +95,8 @@ jobs:
           const terminator = data.indexOf('];\\n', prefix.length);
           const end = terminator < 0 ? data.indexOf('];', prefix.length) + 1 : terminator + 1;
           if (end <= 0) throw new Error('Could not locate Blog data array terminator');
-          const articles = JSON.parse(data.slice(prefix.length, end));
+          const arraySource = data.slice(prefix.length, end).replace(/,\\s*$/, '');
+          const articles = JSON.parse(arraySource);
           const bySlug = new Map(articles.map(a => [a.slug, a]));
           let copied = 0;
           for (const slug of allowed) {
