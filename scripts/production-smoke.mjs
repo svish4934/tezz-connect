@@ -9,7 +9,7 @@ async function check(name, path, validate, init) {
       signal: AbortSignal.timeout(timeoutMs),
       redirect: 'manual',
     })
-    const body = init?.method === 'HEAD' ? '' : path.includes('/speed/download') && response.ok ? await response.arrayBuffer() : await response.text()
+    const body = init?.method === 'HEAD' ? '' : (path.includes('/speed/download') || path.endsWith('/thumbnail.webp')) && response.ok ? await response.arrayBuffer() : await response.text()
     const result = validate(response, body)
     if (result !== true) throw new Error(typeof result === 'string' ? result : `unexpected HTTP ${response.status}`)
     process.stdout.write(`PASS  ${name}\n`)
