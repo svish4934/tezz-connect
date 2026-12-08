@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const pageHtml = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sharedConsent = fs.readFileSync(new URL('../public/ads/tezz-consent.js', import.meta.url), 'utf8');
+const appSource = fs.readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 // The shared consent manager executes synchronously from the head before the
 // page's static AdSense tag, so validate the effective execution order.
 const html = sharedConsent + '\\n' + pageHtml;
@@ -53,6 +54,16 @@ assert.notEqual(pauseBeforeTag, -1, 'Ad requests must be paused by default befor
 assert.ok(pauseBeforeTag < regulatedAdsBootstrap, 'Ad requests must be paused before the regulated CMP bootstrap');
 assert.equal(html.split(adsUrl).length - 1, 1, 'AdSense loader URL must appear exactly once in the dynamic loader');
 assert.notEqual(regulatedGuard, -1, 'Local preferences must not update Google signals in regulated regions');
+
+const productionHostGuard = html.indexOf("if (window.location.hostname !== 'tezzconnect.online') return;");
+assert.notEqual(productionHostGuard, -1, 'Analytics and ads must be restricted to the canonical production hostname');
+assert.ok(regulatedGuard < productionHostGuard && productionHostGuard < adsLoadOnOptIn, 'Production-host guard must run before any analytics or advertising scripts can load');
+assert.ok(appSource.includes("if (window.location.hostname !== 'tezzconnect.online') return"), 'Speed-test event tracking must independently reject preview and staging hosts');
+assert.ok(appSource.includes("gtag('event', eventName"), 'Speed-test lifecycle events must use the consent-gated Google tag');
+for (const eventName of ['speed_test_start', 'speed_test_complete', 'speed_test_error']) {
+  assert.ok(appSource.includes("trackSpeedTestEvent('" + eventName + "')"), eventName + ' must be emitted by the speed-test lifecycle');
+}
+
 assert.ok(html.includes("'CONSENT_API_READY': function() {"), 'European privacy settings must wait for Google CMP consent API readiness');
 assert.ok(html.includes('window.googlefc.showRevocationMessage();'), 'European privacy settings must call the documented Google CMP revocation method');
 assert.ok(html.includes("window.googlefc.callbackQueue.push({\n                  'CONSENT_API_READY': function() {\n                    if (typeof window.googlefc.showRevocationMessage === 'function') {\n                      window.googlefc.showRevocationMessage();"), 'Visible European privacy settings control must invoke Google CMP revocation through the documented callback queue');
