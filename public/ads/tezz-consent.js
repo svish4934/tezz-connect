@@ -63,6 +63,9 @@ window.dataLayer = window.dataLayer || [];
         function loadScripts(prefs) {
           // European choices come only from Google's CMP; never translate the site's generic checkbox into Google signals.
           if (!regionResolved || isRegulatedRegion) return;
+          // Never load analytics or advertising on Cloudflare Worker previews or other non-production hosts.
+          // This keeps preview traffic out of the production GA4 property and prevents preview ads.
+          if (window.location.hostname !== 'tezzconnect.online') return;
           // Do not load the advertising library until this visitor opts in.
           window.adsbygoogle = window.adsbygoogle || [];
           window.adsbygoogle.pauseAdRequests = 1;
