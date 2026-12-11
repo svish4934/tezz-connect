@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 
 type TestState = 'idle' | 'running' | 'complete' | 'error'
-type TestResult = { download: number; upload: number; ping: number; jitter: number; date: string; downloadSamplesMbps?: number[]; uploadSamplesMbps?: number[]; downloadPatternSamplesMbps?: number[]; uploadPatternSamplesMbps?: number[]; trace?: number[]; probeFailures?: number; probeCount?: number; loadLatency?: { downloadP95: number | null; uploadP95: number | null; downloadSamples: number; uploadSamples: number; downloadFailures: number; uploadFailures: number } }
+import { normalizeTestHistory, type TestResult } from './testHistory'
 type LatencyRecord = { average: number; min: number; max: number; jitter: number; failures: number; date: string }
 type StabilityRecord = { average: number; highest: number; p95?: number; jitter: number; spikes: number; failures: number; samples: number; date: string }
 type ServiceResult = { name: string; status: 'Checking' | 'Responding' | 'Could not verify'; ms?: number }
@@ -276,26 +276,7 @@ function loadHistory(): TestResult[] {
   try {
     const saved = localStorage.getItem(HISTORY_KEY)
     if (!saved) return []
-    const parsed: unknown = JSON.parse(saved)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is TestResult =>
-      item && typeof item.download === 'number' && Number.isFinite(item.download) &&
-      typeof item.upload === 'number' && Number.isFinite(item.upload) &&
-      typeof item.ping === 'number' && Number.isFinite(item.ping) &&
-      typeof item.jitter === 'number' && Number.isFinite(item.jitter) &&
-      typeof item.date === 'string'
-    ).map(item => ({
-      ...item,
-      // Older saved results have no interval arrays; keep them valid history
-      // entries and show diagnostics as unavailable rather than fabricating data.
-      downloadPatternSamplesMbps: Array.isArray(item.downloadPatternSamplesMbps)
-        ? item.downloadPatternSamplesMbps.filter((value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0).slice(-180)
-        : undefined,
-      uploadPatternSamplesMbps: Array.isArray(item.uploadPatternSamplesMbps)
-        ? item.uploadPatternSamplesMbps.filter((value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0).slice(-180)
-        : undefined,
-      trace: Array.isArray(item.trace) ? item.trace.filter((value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)).slice(-36) : [],
-    })).slice(0, 50)
+    return normalizeTestHistory(JSON.parse(saved))
   } catch {
     return []
   }
