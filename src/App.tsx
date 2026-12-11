@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import NetworkEdgeMap from './NetworkEdgeMap'
+import { analyzeThroughputPattern } from './throughputDiagnostics'
 import {
   Activity, ArrowDown, ArrowUp, CheckCircle2, ClipboardCopy, MonitorPlay, Video, Gamepad2, Globe2,
   History, Monitor, Stethoscope, ArrowLeftRight, Search,
@@ -7,7 +8,7 @@ import {
 } from 'lucide-react'
 
 type TestState = 'idle' | 'running' | 'complete' | 'error'
-type TestResult = { download: number; upload: number; ping: number; jitter: number; date: string; downloadSamplesMbps?: number[]; uploadSamplesMbps?: number[]; trace?: number[]; probeFailures?: number; probeCount?: number; loadLatency?: { downloadP95: number | null; uploadP95: number | null; downloadSamples: number; uploadSamples: number; downloadFailures: number; uploadFailures: number } }
+type TestResult = { download: number; upload: number; ping: number; jitter: number; date: string; downloadSamplesMbps?: number[]; uploadSamplesMbps?: number[]; downloadPatternSamplesMbps?: number[]; uploadPatternSamplesMbps?: number[]; trace?: number[]; probeFailures?: number; probeCount?: number; loadLatency?: { downloadP95: number | null; uploadP95: number | null; downloadSamples: number; uploadSamples: number; downloadFailures: number; uploadFailures: number } }
 type LatencyRecord = { average: number; min: number; max: number; jitter: number; failures: number; date: string }
 type StabilityRecord = { average: number; highest: number; p95?: number; jitter: number; spikes: number; failures: number; samples: number; date: string }
 type ServiceResult = { name: string; status: 'Checking' | 'Responding' | 'Could not verify'; ms?: number }
@@ -66,6 +67,24 @@ function assessLoadedLatency(result: TestResult | null): LoadedLatencyAssessment
   const worstIncrease = Math.max(downloadIncrease, uploadIncrease)
   const grade = worstIncrease <= 5 ? 'A+' : worstIncrease <= 10 ? 'A' : worstIncrease <= 20 ? 'B' : worstIncrease <= 50 ? 'C' : worstIncrease <= 100 ? 'D' : 'F'
   return { downloadP95: loaded.downloadP95, uploadP95: loaded.uploadP95, downloadIncrease, uploadIncrease, worstIncrease, grade }
+}
+
+function createIntervalThroughputRecorder(target: number[]) {
+  let previousBytes = 0
+  let previousAt = 0
+  return (totalBytes: number) => {
+    const now = performance.now()
+    if (previousAt > 0 && totalBytes > previousBytes) {
+      const elapsedSeconds = Math.max((now - previousAt) / 1000, 0.001)
+      const intervalMbps = ((totalBytes - previousBytes) * 8) / elapsedSeconds / 1_000_000
+      if (Number.isFinite(intervalMbps) && intervalMbps >= 0) {
+        target.push(Number(intervalMbps.toFixed(2)))
+        if (target.length > 180) target.shift()
+      }
+    }
+    previousBytes = totalBytes
+    previousAt = now
+  }
 }
 
 function choosePayloadBytes(calibrationMbps: number): number {
@@ -786,6 +805,10 @@ function App() {
   const latestStability = stabilityHistory[0] ?? null
   const connectionHealthScore = latestStability ? calculateHealthScore(latestStability) : null
   const loadedLatencyAssessment = useMemo(() => assessLoadedLatency(result), [result])
+  const throughputPatternAssessment = useMemo(() => ({
+    download: result?.downloadPatternSamplesMbps ? analyzeThroughputPattern(result.downloadPatternSamplesMbps) : null,
+    upload: result?.uploadPatternSamplesMbps ? analyzeThroughputPattern(result.uploadPatternSamplesMbps) : null,
+  }), [result])
 
   const personalPerformanceBaseline = useMemo(() => {
     const recent = history.slice(0, 5)
@@ -1257,6 +1280,8 @@ function App() {
       let upload: number | null = null
       const downloadRuns: number[] = []
       const uploadRuns: number[] = []
+      const downloadPatternSamples: number[] = []
+      const uploadPatternSamples: number[] = []
 
       setProgress(24)
       setTestPhase('Calibrating download and selecting test size')
@@ -1266,11 +1291,15 @@ function App() {
         setTestPhase('Measuring 3 sustained download samples (up to 7.5 seconds / 25 MB total)')
         const sampleMaxBytes = 8_333_333
         for (let run = 0; run < 3; run++) {
-          const transfer = (onTransferComplete?: () => void) => measureDownload(2500, sampleMaxBytes, (mbps, received) => {
-            setLiveSpeed(Number(mbps.toFixed(1)))
-            appendSpeedSample(mbps)
-            setDownloadBytes(received)
-          }, onTransferComplete)
+          const transfer = (onTransferComplete?: () => void) => {
+            const recordInterval = createIntervalThroughputRecorder(downloadPatternSamples)
+            return measureDownload(2500, sampleMaxBytes, (mbps, received) => {
+              recordInterval(received)
+              setLiveSpeed(Number(mbps.toFixed(1)))
+              appendSpeedSample(mbps)
+              setDownloadBytes(received)
+            }, onTransferComplete)
+          }
           if (run === 0) {
             setTestPhase('Measuring download speed and latency under load')
             const { value: speed, loaded } = await measureTransferWithLoadedLatency(transfer)
@@ -1303,11 +1332,15 @@ function App() {
         // payloads to avoid excessive data use on fast connections.
         const uploadSampleCount = payloadBytes <= 2_000_000 ? 3 : 2
         for (let run = 0; run < uploadSampleCount; run++) {
-          const transfer = (onTransferComplete?: () => void) => measureUpload(payloadBytes, (sentBytes, mbps) => {
-            setUploadBytes(sentBytes)
-            setUploadLiveSpeed(Number(mbps.toFixed(1)))
-            appendSpeedSample(mbps)
-          }, onTransferComplete)
+          const transfer = (onTransferComplete?: () => void) => {
+            const recordInterval = createIntervalThroughputRecorder(uploadPatternSamples)
+            return measureUpload(payloadBytes, (sentBytes, mbps) => {
+              recordInterval(sentBytes)
+              setUploadBytes(sentBytes)
+              setUploadLiveSpeed(Number(mbps.toFixed(1)))
+              appendSpeedSample(mbps)
+            }, onTransferComplete)
+          }
           if (run === 0) {
             setTestPhase('Measuring upload speed and latency under load')
             const { value: speed, loaded } = await measureTransferWithLoadedLatency(transfer)
@@ -1339,7 +1372,7 @@ function App() {
       setServiceResults(checks)
       setServicePhase('complete')
       setProgress(92)
-      const next = { ping: Math.round(latency.ping), download: Number(download.toFixed(1)), upload: Number(upload.toFixed(1)), jitter: Number(latency.jitter.toFixed(1)), downloadSamplesMbps: downloadRuns.map(value => Number(value.toFixed(1))), uploadSamplesMbps: uploadRuns.map(value => Number(value.toFixed(1))), probeFailures: latency.probeFailures, probeCount: latency.probeCount, loadLatency, date: new Date().toISOString(), trace: speedTraceRef.current.slice(-36) }
+      const next = { ping: Math.round(latency.ping), download: Number(download.toFixed(1)), upload: Number(upload.toFixed(1)), jitter: Number(latency.jitter.toFixed(1)), downloadSamplesMbps: downloadRuns.map(value => Number(value.toFixed(1))), uploadSamplesMbps: uploadRuns.map(value => Number(value.toFixed(1))), downloadPatternSamplesMbps: downloadPatternSamples, uploadPatternSamplesMbps: uploadPatternSamples, probeFailures: latency.probeFailures, probeCount: latency.probeCount, loadLatency, date: new Date().toISOString(), trace: speedTraceRef.current.slice(-36) }
       setResult(next)
       setHistory(current => [next, ...current].slice(0, 50))
       if (benchmarkConsent) void submitBenchmarkContribution(next)
@@ -1723,6 +1756,23 @@ function App() {
               <div className="doctor-next-heading"><div><span className="section-kicker">{speedText(language, 'PERSONALISED TROUBLESHOOTING')}</span><h3>{speedText(language, 'Recommended next steps')}</h3></div>{network.online && <button className="doctor-run-test" onClick={() => { void runTest() }} disabled={state === 'running'}>{state === 'running' ? speedText(language, 'Test running…') : result ? speedText(language, 'Run new test') : speedText(language, 'Run speed test')} <span aria-hidden="true">→</span></button>}</div>
               <div className="doctor-next-grid">{doctorRecommendations.map(item => <div className="doctor-next-item" key={item.title}><span className={`doctor-priority ${item.priority}`}>{item.priority === 'high' ? speedText(language, 'Priority') : item.priority === 'medium' ? speedText(language, 'Suggested') : speedText(language, 'Next step')}</span><strong>{item.title}</strong><p>{item.detail}</p></div>)}</div>
             </div>
+            <section className="throughput-diagnostics-panel" aria-labelledby="throughput-diagnostics-title">
+              <div className="throughput-diagnostics-heading"><div><span className="section-kicker">INTERVAL THROUGHPUT ANALYSIS</span><h3 id="throughput-diagnostics-title">Wi-Fi variation vs. possible rate limiting</h3><p>Uses per-interval transfer rates captured during this speed test, with the initial warm-up samples excluded.</p></div><span className="doctor-symbol"><Activity size={21}/></span></div>
+              <div className="throughput-pattern-grid">
+                {(['download', 'upload'] as const).map(direction => {
+                  const assessment = throughputPatternAssessment[direction]
+                  const sampleCount = direction === 'download' ? result?.downloadPatternSamplesMbps?.length ?? 0 : result?.uploadPatternSamplesMbps?.length ?? 0
+                  return <article className="throughput-pattern-card" key={direction}>
+                    <span className="section-kicker">{direction.toUpperCase()} DIRECTION</span>
+                    <strong>{assessment?.label ?? 'Awaiting throughput samples'}</strong>
+                    <p>{assessment?.message ?? 'Run a fresh speed test to collect interval-throughput samples for this direction.'}</p>
+                    <div className="throughput-pattern-meta"><span>{sampleCount} interval samples</span><span>{assessment?.confidence !== undefined ? `Heuristic confidence ${(assessment.confidence * 100).toFixed(0)}%` : 'No classification yet'}</span></div>
+                    {assessment?.metrics && <div className="throughput-pattern-metrics"><span>Variation <b>{(assessment.metrics.coefficientOfVariation * 100).toFixed(1)}%</b></span><span>Sharp dips <b>{assessment.metrics.sharpDips}</b></span><span>Recovery spikes <b>{assessment.metrics.recoverySpikes}</b></span><span>Burst ratio <b>{assessment.metrics.burstRatio.toFixed(2)}×</b></span></div>}
+                  </article>
+                })}
+              </div>
+              <p className="throughput-pattern-disclaimer">This is a pattern-based clue, not proof of ISP throttling or radio interference. Browser tests cannot directly inspect Wi-Fi retries, router queues or ISP policers. Compare Ethernet and Wi-Fi, repeat at different times, and test another endpoint before contacting your provider.</p>
+            </section>
             <div className="doctor-disclaimer"><ShieldCheck size={15}/> {speedText(language, 'Latency and response variation here are browser HTTP measurements, not ICMP ping. These are first-pass indicators, not a definitive line fault diagnosis. Results can vary with Wi-Fi signal, device load, server distance and ISP routing.')}</div>
           </section>}
           {activeTab === 'History' && <section className="history-page-panel">
