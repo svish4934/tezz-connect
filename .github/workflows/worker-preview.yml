@@ -111,7 +111,7 @@ jobs:
           echo "PASS deployed bundle contains anonymous opt-in and personal-result refresh controls"
 
           echo "Checking Smart Network Diagnostics in the deployed application bundle"
-          for expected in 'INTERVAL THROUGHPUT ANALYSIS' 'Wi-Fi variation vs. possible rate limiting' 'Possible rate-limit / token-bucket pattern' 'Unstable throughput pattern' 'Heuristic confidence'; do
+          for expected in 'INTERVAL THROUGHPUT ANALYSIS' 'Wi-Fi variation vs. possible rate limiting' 'Possible rate-limit / token-bucket pattern' 'Unstable throughput pattern' 'Pattern signal strength (heuristic)'; do
             grep -Fq "$expected" "$app_bundle" || { echo "::error::Deployed application bundle is missing Smart Network Diagnostics content: $expected"; exit 1; }
           done
           echo "PASS deployed bundle contains interval-throughput analysis and cautious diagnostic classifications"
