@@ -152,3 +152,30 @@ export function analyzeThroughputPattern(
     metrics,
   }
 }
+
+
+/**
+ * Records transfer-rate deltas between progress events. The injected clock
+ * keeps this helper deterministic in tests; production uses performance.now().
+ */
+export function createIntervalThroughputRecorder(
+  target: number[],
+  now: () => number = () => performance.now(),
+): (totalBytes: number) => void {
+  let previousBytes = 0
+  let previousAt = 0
+  return (totalBytes: number) => {
+    const currentAt = now()
+    if (!Number.isFinite(totalBytes) || totalBytes < 0) return
+    if (previousAt > 0 && currentAt > previousAt && totalBytes > previousBytes) {
+      const elapsedSeconds = (currentAt - previousAt) / 1000
+      const intervalMbps = ((totalBytes - previousBytes) * 8) / elapsedSeconds / 1_000_000
+      if (Number.isFinite(intervalMbps) && intervalMbps >= 0) {
+        target.push(Number(intervalMbps.toFixed(2)))
+        if (target.length > 180) target.shift()
+      }
+    }
+    previousBytes = totalBytes
+    previousAt = currentAt
+  }
+}
