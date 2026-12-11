@@ -424,7 +424,7 @@ function trackSpeedTestEvent(eventName: 'speed_test_start' | 'speed_test_complet
   gtag('event', eventName, { event_category: 'speed_test', test_method: 'tezz_edge' })
 }
 
-function App()
+function App() {
   const [language, setLanguage] = useState<UiLanguage>('en')
   const [localeBundle, setLocaleBundle] = useState<Record<string, unknown>>({})
 
