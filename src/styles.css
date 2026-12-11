@@ -6825,3 +6825,29 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .tezz-christmas-card h2 { font-size:17px; }
 }
 @media(prefers-reduced-motion:reduce) { .tezz-christmas-card { animation:none; } }
+
+
+/* Smart interval-throughput diagnostics */
+.throughput-diagnostics-panel{margin:18px 0 0;padding:22px 24px;border:1px solid #294457;border-radius:13px;background:linear-gradient(145deg,#101f31,#0b1625)}
+.throughput-diagnostics-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.throughput-diagnostics-heading h3{font-size:17px;letter-spacing:-.3px;margin:7px 0 5px;color:#edf5ff}
+.throughput-diagnostics-heading p{font-size:10px;line-height:1.6;color:#91a0b4;margin:0}
+.throughput-pattern-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:17px}
+.throughput-pattern-card{min-width:0;padding:16px;border:1px solid #263b52;border-radius:10px;background:#0d1929}
+.throughput-pattern-card>strong{display:block;font-size:13px;color:#e8f2ff;margin:9px 0 7px}
+.throughput-pattern-card>p{font-size:10px;line-height:1.65;color:#91a0b4;margin:0;min-height:66px}
+.throughput-pattern-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px solid #22344a;font:9px 'DM Mono',monospace;color:#72d9d2}
+.throughput-pattern-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.throughput-pattern-metrics span{display:flex;justify-content:space-between;gap:6px;font-size:9px;color:#8495aa}
+.throughput-pattern-metrics b{color:#e5effb;font-weight:700}
+.throughput-pattern-disclaimer{margin:14px 0 0;padding-top:12px;border-top:1px solid #22344a;font-size:9px;line-height:1.7;color:#8292a8}
+@media(max-width:720px){.throughput-diagnostics-panel{padding:18px 14px}.throughput-pattern-grid{grid-template-columns:1fr}.throughput-pattern-card>p{min-height:0}.throughput-pattern-meta{flex-direction:column}}
+
+
+/* Improve diagnostics readability on compact mobile screens */
+.throughput-diagnostics-heading p{font-size:12px}
+.throughput-pattern-card>strong{font-size:14px}
+.throughput-pattern-card>p{font-size:12px;line-height:1.65}
+.throughput-pattern-meta{font-size:10px}
+.throughput-pattern-metrics span{font-size:11px}
+.throughput-pattern-disclaimer{font-size:11px;line-height:1.7}
