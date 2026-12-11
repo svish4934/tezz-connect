@@ -13,6 +13,7 @@ const tempDir = await mkdtemp(join(tmpdir(), 'tezz-throughput-test-'))
 const modulePath = join(tempDir, 'throughputDiagnostics.mjs')
 await writeFile(modulePath, compiled)
 let analyzeThroughputPattern
+let normalizeTestHistory
 try {
   ;({ analyzeThroughputPattern } = await import(pathToFileURL(modulePath).href))
 } finally {
@@ -20,6 +21,40 @@ try {
 }
 
 assert.equal(analyzeThroughputPattern([1, 2, 3]).verdict, 'insufficient_data')
+
+const historySource = await readFile(new URL('../src/testHistory.ts', import.meta.url), 'utf8')
+const historyCompiled = ts.transpileModule(historySource, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
+}).outputText
+const historyDir = await mkdtemp(join(tmpdir(), 'tezz-history-test-'))
+const historyPath = join(historyDir, 'testHistory.mjs')
+await writeFile(historyPath, historyCompiled)
+try {
+  ;({ normalizeTestHistory } = await import(pathToFileURL(historyPath).href))
+} finally {
+  await rm(historyDir, { recursive: true, force: true })
+}
+const legacyHistory = [{ download: 50, upload: 10, ping: 20, jitter: 2, date: '2026-12-11' }]
+const legacyNormalized = normalizeTestHistory(legacyHistory)
+assert.equal(legacyNormalized.length, 1)
+assert.equal(legacyNormalized[0].downloadPatternSamplesMbps, undefined)
+assert.deepEqual(legacyNormalized[0].trace, [])
+const dirtyHistory = [{
+  download: 50, upload: 10, ping: 20, jitter: 2, date: '2026-12-11',
+  downloadPatternSamplesMbps: [1, -2, Number.NaN, Infinity, 'bad', ...Array.from({ length: 185 }, (_, i) => i + 2)],
+  uploadPatternSamplesMbps: [3, -1, Number.NaN, 4],
+  trace: [1, Number.NaN, Infinity, 'bad', ...Array.from({ length: 40 }, (_, i) => i + 2)],
+}]
+const normalizedDirty = normalizeTestHistory(dirtyHistory)[0]
+assert.equal(normalizedDirty.downloadPatternSamplesMbps.length, 180)
+assert.equal(normalizedDirty.uploadPatternSamplesMbps.length, 2)
+assert.equal(normalizedDirty.trace.length, 36)
+assert.ok(normalizedDirty.downloadPatternSamplesMbps.every(value => Number.isFinite(value) && value >= 0))
+assert.deepEqual(dirtyHistory[0].uploadPatternSamplesMbps, [3, -1, Number.NaN, 4])
+assert.deepEqual(normalizeTestHistory(null), [])
+assert.deepEqual(normalizeTestHistory([{}, { download: Infinity }]), [])
+assert.equal(normalizeTestHistory(Array.from({ length: 55 }, (_, i) => ({ download: i, upload: 1, ping: 1, jitter: 1, date: String(i) }))).length, 50)
+
 assert.equal(analyzeThroughputPattern([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).verdict, 'stalled')
 assert.equal(analyzeThroughputPattern([8, 12, 9, 12, 8, 12, 9, 12, 8, 12, 9, 12]).verdict, 'stable')
 assert.equal(analyzeThroughputPattern([10, 10, 10, 2, 10, 10, 2, 10, 10, 2, 10, 10]).verdict, 'wifi_interference')
