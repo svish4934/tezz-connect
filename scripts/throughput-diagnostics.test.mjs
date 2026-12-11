@@ -31,10 +31,19 @@ clock = 2000
 recordInterval(1_000_000)
 clock = 2500
 recordInterval(2_500_000)
-assert.deepEqual(intervalSamples, [8, 24])
+assert.deepEqual(intervalSamples, [24])
 clock = 3000
 recordInterval(2_500_000)
-assert.deepEqual(intervalSamples, [8, 24])
+assert.deepEqual(intervalSamples, [24])
+// A new transfer has its own warm-up interval even when appending to the same result.
+let secondTransferClock = 4000
+const recordSecondTransfer = createIntervalThroughputRecorder(intervalSamples, () => secondTransferClock)
+recordSecondTransfer(0)
+secondTransferClock = 5000
+recordSecondTransfer(1_000_000)
+secondTransferClock = 6000
+recordSecondTransfer(2_000_000)
+assert.deepEqual(intervalSamples, [24, 8])
 const boundedSamples = []
 let boundedClock = 1000
 const recordBounded = createIntervalThroughputRecorder(boundedSamples, () => boundedClock)
