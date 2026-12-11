@@ -74,6 +74,18 @@ if (!blogDataMatch) {
 await check('Homepage referrer policy supports Google CMP', '/', r =>
   r.status === 200 && r.headers.get('referrer-policy') === 'strict-origin-when-cross-origin')
 
+await check('Global security response headers', '/', r => {
+  const expected = {
+    'strict-transport-security': 'max-age=31536000',
+    'x-content-type-options': 'nosniff',
+    'x-frame-options': 'DENY',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  }
+  return r.status === 200 && Object.entries(expected).every(([name, value]) =>
+    r.headers.get(name) === value)
+})
+
 
 for (const [name, path, destination] of [
   ['Hindi legacy homepage redirect', '/hi/', '/'],
