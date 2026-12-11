@@ -1745,7 +1745,7 @@ function App() {
                     <span className="section-kicker">{direction.toUpperCase()} DIRECTION</span>
                     <strong>{assessment?.label ?? 'Awaiting throughput samples'}</strong>
                     <p>{assessment?.message ?? 'Run a fresh speed test to collect interval-throughput samples for this direction.'}</p>
-                    <div className="throughput-pattern-meta"><span>{sampleCount} interval samples</span><span>{assessment?.confidence !== undefined ? `Heuristic confidence ${(assessment.confidence * 100).toFixed(0)}%` : 'No classification yet'}</span></div>
+                    <div className="throughput-pattern-meta"><span>{sampleCount} interval samples</span><span>{assessment?.confidence !== undefined ? `Pattern signal strength (heuristic) ${(assessment.confidence * 100).toFixed(0)}%` : 'No classification yet'}</span></div>
                     {assessment?.metrics && <div className="throughput-pattern-metrics"><span>Variation <b>{(assessment.metrics.coefficientOfVariation * 100).toFixed(1)}%</b></span><span>Sharp dips <b>{assessment.metrics.sharpDips}</b></span><span>Recovery spikes <b>{assessment.metrics.recoverySpikes}</b></span><span>Burst ratio <b>{assessment.metrics.burstRatio.toFixed(2)}×</b></span></div>}
                   </article>
                 })}
