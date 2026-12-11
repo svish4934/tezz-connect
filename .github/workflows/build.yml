@@ -19,8 +19,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.12.0
-      - name: Install dependencies from the committed lockfile
-        run: npm ci
+      - name: Install dependencies
+        run: npm install
       - name: Run benchmark handler integration tests
         run: npm run test:benchmarks
       - name: Run benchmark D1 SQL integration tests
