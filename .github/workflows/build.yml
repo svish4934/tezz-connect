@@ -42,6 +42,8 @@ jobs:
         run: npm run test:seo-guides
       - name: Validate AI discovery and cross-site links
         run: npm run test:ai-discovery
+      - name: Validate Blog internal links
+        run: npm run test:blog-links
       - name: Validate English homepage SEO and content parity
         run: npm run test:seo-homepage
       - name: Validate consent implementation
