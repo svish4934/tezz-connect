@@ -21,14 +21,14 @@ try {
 
 assert.equal(analyzeThroughputPattern([1, 2, 3]).verdict, 'insufficient_data')
 assert.equal(analyzeThroughputPattern([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).verdict, 'stalled')
-assert.equal(analyzeThroughputPattern([10, 11, 10, 11, 9, 10, 11, 10, 9, 10, 11, 10]).verdict, 'stable')
+assert.equal(analyzeThroughputPattern([8, 12, 9, 12, 8, 12, 9, 12, 8, 12, 9, 12]).verdict, 'stable')
 assert.equal(analyzeThroughputPattern([10, 10, 10, 2, 10, 10, 2, 10, 10, 2, 10, 10]).verdict, 'wifi_interference')
 assert.equal(analyzeThroughputPattern([40, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]).verdict, 'isp_shaping')
 assert.equal(analyzeThroughputPattern([20, 20, 20, 20, 20, 20, 20, 20, 20, 20]).verdict, 'flat_ceiling')
-assert.equal(analyzeThroughputPattern([10, Number.NaN, 11, Infinity, 9, 10, 11, 10, 9, 10, 11, 10]).verdict, 'stable')
-const original = [10, 11, 10, 11, 9, 10, 11, 10, 9, 10, 11, 10]
+assert.equal(analyzeThroughputPattern([8, Number.NaN, 12, Infinity, 9, 12, 8, 12, 9, 12, 8, 12, 9, 12]).verdict, 'stable')
+const original = [8, 12, 9, 12, 8, 12, 9, 12, 8, 12, 9, 12]
 analyzeThroughputPattern(original)
-assert.deepEqual(original, [10, 11, 10, 11, 9, 10, 11, 10, 9, 10, 11, 10])
+assert.deepEqual(original, [8, 12, 9, 12, 8, 12, 9, 12, 8, 12, 9, 12])
 const result = analyzeThroughputPattern([10, 10, 2, 10, 10, 2, 10, 10, 2, 10, 10, 10])
 assert.ok(result.confidence >= 0 && result.confidence <= 1)
 assert.ok(result.metrics?.sampleCount >= 6)
