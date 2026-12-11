@@ -15,7 +15,8 @@
     "test:seo-guides": "node scripts/validate-guide-seo.mjs",
     "test:seo-homepage": "node scripts/validate-homepage-seo.mjs",
     "test:consent": "node scripts/validate-consent.mjs",
-    "test:ai-discovery": "node scripts/validate-ai-discovery.mjs"
+    "test:ai-discovery": "node scripts/validate-ai-discovery.mjs",
+    "test:blog-links": "node scripts/validate-blog-links.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
