@@ -103,7 +103,7 @@ const app: ExportedHandler<Env> = {
         }
       }
       const safeText = (value: unknown, max = 100): string =>
-        typeof value === "string" ? value.slice(0, max).replace(/[\\r\\n\\t]/g, " ") : "unknown"
+        typeof value === "string" ? value.slice(0, max).replace(/[\r\n\t]/g, " ") : "unknown"
       for (const item of reports) {
         if (!item || typeof item !== "object") continue
         const report = item as Record<string, unknown>
