@@ -63,6 +63,8 @@ jobs:
         run: npm run test:locales
       - name: Validate Google consent and AdSense gating
         run: npm run test:consent
+      - name: Validate CSP Report-Only collection
+        run: npm run test:csp-reporting
       - name: Validate homepage SEO and crawler content
         run: npm run test:seo-homepage
       - name: Build application
