@@ -13,14 +13,40 @@ const tempDir = await mkdtemp(join(tmpdir(), 'tezz-throughput-test-'))
 const modulePath = join(tempDir, 'throughputDiagnostics.mjs')
 await writeFile(modulePath, compiled)
 let analyzeThroughputPattern
+let createIntervalThroughputRecorder
 let normalizeTestHistory
 try {
-  ;({ analyzeThroughputPattern } = await import(pathToFileURL(modulePath).href))
+  ;({ analyzeThroughputPattern, createIntervalThroughputRecorder } = await import(pathToFileURL(modulePath).href))
 } finally {
   await rm(tempDir, { recursive: true, force: true })
 }
 
 assert.equal(analyzeThroughputPattern([1, 2, 3]).verdict, 'insufficient_data')
+
+let clock = 1000
+const intervalSamples = []
+const recordInterval = createIntervalThroughputRecorder(intervalSamples, () => clock)
+recordInterval(0)
+clock = 2000
+recordInterval(1_000_000)
+clock = 2500
+recordInterval(2_500_000)
+assert.deepEqual(intervalSamples, [8, 24])
+clock = 3000
+recordInterval(2_500_000)
+assert.deepEqual(intervalSamples, [8, 24])
+const boundedSamples = []
+let boundedClock = 1000
+const recordBounded = createIntervalThroughputRecorder(boundedSamples, () => boundedClock)
+recordBounded(0)
+for (let i = 1; i <= 185; i++) {
+  boundedClock += 1000
+  recordBounded(i * 1_000_000)
+}
+assert.equal(boundedSamples.length, 180)
+assert.equal(boundedSamples[0], 8)
+assert.equal(boundedSamples.at(-1), 8)
+
 
 const historySource = await readFile(new URL('../src/testHistory.ts', import.meta.url), 'utf8')
 const historyCompiled = ts.transpileModule(historySource, {
