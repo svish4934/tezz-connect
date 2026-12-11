@@ -94,6 +94,16 @@ await check('CSP report endpoint accepts and safely acknowledges a report', '/ap
     }
   }) })
 
+await check('CSP report endpoint rejects unsupported content types', '/api/csp-report', r =>
+  r.status === 415,
+  { method: 'POST', headers: { 'content-type': 'text/plain' }, body: 'not a report' })
+await check('CSP report endpoint rejects malformed JSON', '/api/csp-report', r =>
+  r.status === 400,
+  { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{invalid json' })
+await check('CSP report endpoint enforces the 16 KiB body limit', '/api/csp-report', r =>
+  r.status === 413,
+  { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ report: 'x'.repeat(16_500) }) })
+
 await check('Global security response headers', '/', r => {
   const expected = {
     'strict-transport-security': 'max-age=31536000',
