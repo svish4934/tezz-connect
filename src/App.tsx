@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import NetworkEdgeMap from './NetworkEdgeMap'
-import { analyzeThroughputPattern } from './throughputDiagnostics'
+import { analyzeThroughputPattern, createIntervalThroughputRecorder } from './throughputDiagnostics'
 import {
   Activity, ArrowDown, ArrowUp, CheckCircle2, ClipboardCopy, MonitorPlay, Video, Gamepad2, Globe2,
   History, Monitor, Stethoscope, ArrowLeftRight, Search,
@@ -69,23 +69,7 @@ function assessLoadedLatency(result: TestResult | null): LoadedLatencyAssessment
   return { downloadP95: loaded.downloadP95, uploadP95: loaded.uploadP95, downloadIncrease, uploadIncrease, worstIncrease, grade }
 }
 
-function createIntervalThroughputRecorder(target: number[]) {
-  let previousBytes = 0
-  let previousAt = 0
-  return (totalBytes: number) => {
-    const now = performance.now()
-    if (previousAt > 0 && totalBytes > previousBytes) {
-      const elapsedSeconds = Math.max((now - previousAt) / 1000, 0.001)
-      const intervalMbps = ((totalBytes - previousBytes) * 8) / elapsedSeconds / 1_000_000
-      if (Number.isFinite(intervalMbps) && intervalMbps >= 0) {
-        target.push(Number(intervalMbps.toFixed(2)))
-        if (target.length > 180) target.shift()
-      }
-    }
-    previousBytes = totalBytes
-    previousAt = now
-  }
-}
+
 
 function choosePayloadBytes(calibrationMbps: number): number {
   // Larger samples reduce timing noise on faster connections while keeping
