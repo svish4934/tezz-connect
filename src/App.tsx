@@ -413,7 +413,18 @@ function translatePageText(root: ParentNode, locale: UiLanguage, dictionary: Rec
   }
 }
 
-function App() {
+type TezzAnalyticsWindow = Window & { gtag?: (...args: unknown[]) => void }
+
+function trackSpeedTestEvent(eventName: 'speed_test_start' | 'speed_test_complete' | 'speed_test_error') {
+  // The consent manager inserts tezz-ga only after analytics consent on production.
+  if (window.location.hostname !== 'tezzconnect.online') return
+  if (!document.getElementById('tezz-ga')) return
+  const gtag = (window as TezzAnalyticsWindow).gtag
+  if (typeof gtag !== 'function') return
+  gtag('event', eventName, { event_category: 'speed_test', test_method: 'tezz_edge' })
+}
+
+function App()
   const [language, setLanguage] = useState<UiLanguage>('en')
   const [localeBundle, setLocaleBundle] = useState<Record<string, unknown>>({})
 
@@ -1238,6 +1249,7 @@ function App() {
     if (speedTestLockRef.current || state === 'running') return
     speedTestLockRef.current = true
     setState('running')
+    trackSpeedTestEvent('speed_test_start')
     setProgress(8)
     setLiveSpeed(0)
     setDownloadBytes(0)
@@ -1346,9 +1358,11 @@ function App() {
       setProgress(100)
       setTestPhase('Test complete')
       setState('complete')
+      trackSpeedTestEvent('speed_test_complete')
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'An unexpected network error occurred'
       setTestError(reason)
+      trackSpeedTestEvent('speed_test_error')
       setTestPhase('Test could not complete')
       setState('error')
       setServicePhase('idle')
