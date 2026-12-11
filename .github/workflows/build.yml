@@ -48,6 +48,8 @@ jobs:
         run: npm run test:seo-homepage
       - name: Validate consent implementation
         run: npm run test:consent
+      - name: Validate CSP Report-Only collection
+        run: npm run test:csp-reporting
       - name: Build application
         run: npm run build
       - name: Verify live localized crawler preview

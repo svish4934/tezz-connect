@@ -74,6 +74,26 @@ if (!blogDataMatch) {
 await check('Homepage referrer policy supports Google CMP', '/', r =>
   r.status === 200 && r.headers.get('referrer-policy') === 'strict-origin-when-cross-origin')
 
+await check('CSP Report-Only policy is present without enforcement', '/', r => {
+  const policy = r.headers.get('content-security-policy-report-only') ?? ''
+  return r.status === 200 && policy.includes("report-uri /api/csp-report") &&
+    policy.includes("script-src 'self'") && !policy.includes("'unsafe-inline'") &&
+    !r.headers.has('content-security-policy')
+})
+await check('CSP report endpoint rejects GET', '/api/csp-report', r =>
+  r.status === 405 && r.headers.get('allow') === 'POST')
+await check('CSP report endpoint accepts and safely acknowledges a report', '/api/csp-report', r =>
+  r.status === 204,
+  { method: 'POST', headers: { 'content-type': 'application/csp-report' }, body: JSON.stringify({
+    'csp-report': {
+      'document-uri': 'https://tezzconnect.online/?private=not-logged',
+      'blocked-uri': 'inline',
+      'effective-directive': 'script-src-elem',
+      'violated-directive': 'script-src-elem',
+      disposition: 'report'
+    }
+  }) })
+
 await check('Global security response headers', '/', r => {
   const expected = {
     'strict-transport-security': 'max-age=31536000',

@@ -15,6 +15,7 @@
     "test:seo-guides": "node scripts/validate-guide-seo.mjs",
     "test:seo-homepage": "node scripts/validate-homepage-seo.mjs",
     "test:consent": "node scripts/validate-consent.mjs",
+    "test:csp-reporting": "node scripts/validate-csp-reporting.mjs",
     "test:ai-discovery": "node scripts/validate-ai-discovery.mjs",
     "test:blog-links": "node scripts/validate-blog-links.mjs"
   },
