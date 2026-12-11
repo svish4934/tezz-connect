@@ -279,9 +279,23 @@ function loadHistory(): TestResult[] {
     const parsed: unknown = JSON.parse(saved)
     if (!Array.isArray(parsed)) return []
     return parsed.filter((item): item is TestResult =>
-      item && typeof item.download === 'number' && typeof item.upload === 'number' &&
-      typeof item.ping === 'number' && typeof item.jitter === 'number' && typeof item.date === 'string'
-    ).map(item => ({ ...item, trace: Array.isArray(item.trace) ? item.trace.filter((value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)).slice(-36) : [] })).slice(0, 50)
+      item && typeof item.download === 'number' && Number.isFinite(item.download) &&
+      typeof item.upload === 'number' && Number.isFinite(item.upload) &&
+      typeof item.ping === 'number' && Number.isFinite(item.ping) &&
+      typeof item.jitter === 'number' && Number.isFinite(item.jitter) &&
+      typeof item.date === 'string'
+    ).map(item => ({
+      ...item,
+      // Older saved results have no interval arrays; keep them valid history
+      // entries and show diagnostics as unavailable rather than fabricating data.
+      downloadPatternSamplesMbps: Array.isArray(item.downloadPatternSamplesMbps)
+        ? item.downloadPatternSamplesMbps.filter((value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0).slice(-180)
+        : undefined,
+      uploadPatternSamplesMbps: Array.isArray(item.uploadPatternSamplesMbps)
+        ? item.uploadPatternSamplesMbps.filter((value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0).slice(-180)
+        : undefined,
+      trace: Array.isArray(item.trace) ? item.trace.filter((value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)).slice(-36) : [],
+    })).slice(0, 50)
   } catch {
     return []
   }
