@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9e3d"/>
+      <stop offset=".52" stop-color="#ff4b35"/>
+      <stop offset="1" stop-color="#e92735"/>
+    </linearGradient>
+    <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff9e3d"/>
+      <stop offset="1" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="246" fill="url(#ring)"/>
+  <circle cx="256" cy="256" r="224" fill="#fff"/>
+  <path d="M112 226a146 146 0 0 1 288 0h-34a112 112 0 0 0-220 0z" fill="url(#gauge)"/>
+  <path d="M256 216l90-86-66 104z" fill="#ef3438"/>
+  <circle cx="256" cy="220" r="17" fill="#ef3438"/>
+  <path d="M115 248h282" stroke="#fff" stroke-width="8" opacity=".0"/>
+  <text x="256" y="326" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="900" font-style="italic" letter-spacing="-7" fill="#101d38">TEZZ</text>
+  <text x="256" y="382" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="53" font-weight="900" font-style="italic" letter-spacing="-2" fill="#101d38">CONNECT</text>
+  <path d="M135 405c70-25 171-25 242 0" fill="none" stroke="#ef3438" stroke-width="8" stroke-linecap="round"/>
+</svg>
