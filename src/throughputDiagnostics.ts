@@ -164,13 +164,17 @@ export function createIntervalThroughputRecorder(
 ): (totalBytes: number) => void {
   let previousBytes = 0
   let previousAt = 0
+  let intervalCount = 0
   return (totalBytes: number) => {
     const currentAt = now()
     if (!Number.isFinite(totalBytes) || totalBytes < 0) return
     if (previousAt > 0 && currentAt > previousAt && totalBytes > previousBytes) {
       const elapsedSeconds = (currentAt - previousAt) / 1000
       const intervalMbps = ((totalBytes - previousBytes) * 8) / elapsedSeconds / 1_000_000
-      if (Number.isFinite(intervalMbps) && intervalMbps >= 0) {
+      intervalCount += 1
+      // Ignore the first measured interval of each transfer: request startup,
+      // buffering and initial scheduling can distort this interval.
+      if (intervalCount > 1 && Number.isFinite(intervalMbps) && intervalMbps >= 0) {
         target.push(Number(intervalMbps.toFixed(2)))
         if (target.length > 180) target.shift()
       }
