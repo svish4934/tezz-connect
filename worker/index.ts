@@ -50,6 +50,80 @@ const app: ExportedHandler<Env> = {
     const pathname = legacyApiAliases[url.pathname] ?? url.pathname
     const apiPath = pathname.startsWith("/api/v1/")
 
+    // Receive CSP Report-Only diagnostics without storing raw browser URLs or payloads.
+    if (url.pathname === "/api/csp-report") {
+      if (request.method !== "POST") {
+        return new Response(null, { status: 405, headers: { ...noStore, "Allow": "POST" } })
+      }
+      const clientIp = request.headers.get("CF-Connecting-IP") ?? "unknown"
+      const reportLimit = await env.API_RATE_LIMITER.limit({ key: clientIp })
+      if (!reportLimit.success) {
+        return new Response(null, { status: 429, headers: { ...noStore, "Retry-After": "60" } })
+      }
+      const contentType = (request.headers.get("content-type") ?? "").toLowerCase()
+      if (!contentType.includes("application/csp-report") &&
+          !contentType.includes("application/reports+json") &&
+          !contentType.includes("application/json")) {
+        return new Response(null, { status: 415, headers: noStore })
+      }
+      const reader = request.body?.getReader()
+      if (!reader) return new Response(null, { status: 400, headers: noStore })
+      const chunks: Uint8Array[] = []
+      let totalBytes = 0
+      try {
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          totalBytes += value.byteLength
+          if (totalBytes > 16_384) {
+            await reader.cancel()
+            return new Response(null, { status: 413, headers: noStore })
+          }
+          chunks.push(value)
+        }
+      } catch {
+        return new Response(null, { status: 400, headers: noStore })
+      }
+      const bytes = new Uint8Array(totalBytes)
+      let offset = 0
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength }
+      let parsed: unknown
+      try { parsed = JSON.parse(new TextDecoder().decode(bytes)) } catch {
+        return new Response(null, { status: 400, headers: noStore })
+      }
+      const reports = Array.isArray(parsed)
+        ? parsed.slice(0, 10)
+        : parsed && typeof parsed === "object"
+          ? [(parsed as Record<string, unknown>)["csp-report"] ?? parsed]
+          : []
+      const safeOrigin = (value: unknown): string => {
+        if (typeof value !== "string" || !value) return "unknown"
+        try { return new URL(value).origin } catch {
+          return ["inline", "eval", "wasm-eval", "data", "blob", "self"].includes(value) ? value : "other"
+        }
+      }
+      const safeText = (value: unknown, max = 100): string =>
+        typeof value === "string" ? value.slice(0, max).replace(/[\\r\\n\\t]/g, " ") : "unknown"
+      for (const item of reports) {
+        if (!item || typeof item !== "object") continue
+        const report = item as Record<string, unknown>
+        const body = (report.body && typeof report.body === "object"
+          ? report.body : report["csp-report"] && typeof report["csp-report"] === "object"
+            ? report["csp-report"] : report) as Record<string, unknown>
+        console.log(JSON.stringify({
+          event: "csp_report_only",
+          document_origin: safeOrigin(body.documentURL ?? body["document-uri"]),
+          blocked_origin: safeOrigin(body.blockedURL ?? body["blocked-uri"]),
+          effective_directive: safeText(body.effectiveDirective ?? body["effective-directive"]),
+          violated_directive: safeText(body.violatedDirective ?? body["violated-directive"]),
+          disposition: safeText(body.disposition),
+          source_origin: safeOrigin(body.sourceFile ?? body["source-file"]),
+          line: Number.isInteger(body.lineNumber ?? body["line-number"]) ? body.lineNumber ?? body["line-number"] : null,
+        }))
+      }
+      return new Response(null, { status: 204, headers: noStore })
+    }
+
     // Apply per-client limits at the edge before expensive API work.
     if (apiPath && pathname !== "/api/v1/health") {
       const clientIp = request.headers.get("CF-Connecting-IP") ?? "unknown"
@@ -914,6 +988,12 @@ export default {
       headers.set("X-Frame-Options", "DENY")
       headers.set("Referrer-Policy", "strict-origin-when-cross-origin")
       headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+      // Report-Only first: this policy intentionally omits inline allowances so
+      // browser reports reveal inline scripts/styles and third-party dependencies.
+      if ((headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
+        headers.set("Content-Security-Policy-Report-Only",
+          "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://pagead2.googlesyndication.com https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' https: blob:; report-uri /api/csp-report")
+      }
       if (apiPath) {
         console.log(JSON.stringify({
           event: "api_request",
