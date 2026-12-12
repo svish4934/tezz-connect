@@ -103,7 +103,8 @@ async function handleAffiliateSession(request: Request, env: Env): Promise<Respo
   return new Response(JSON.stringify({ ok: true, authenticated: true }), { status: 200, headers: { ...noStore, "Content-Type": "application/json; charset=utf-8", "Set-Cookie": "tezz_affiliate_session=" + payload + "." + signature + "; Path=/; Max-Age=28800; Secure; HttpOnly; SameSite=Strict" } })
 }
 
-\ntype AffiliateProduct = { id: string; name: string; url: string; image_data: string; position: number; active: number; updated_at: string }
+
+type AffiliateProduct = { id: string; name: string; url: string; image_data: string; position: number; active: number; updated_at: string }
 
 function decodeBase64Url(value: string): Uint8Array {
   const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "="))
@@ -240,7 +241,8 @@ const app: ExportedHandler<Env> = {
         }
       }
       const safeText = (value: unknown, max = 100): string =>
-        typeof value === "string" ? value.slice(0, max).replace(/[\r\n\t]/g, " ") : "unknown"
+        typeof value === "string" ? value.slice(0, max).replace(/[\r
+\t]/g, " ") : "unknown"
       for (const item of reports) {
         if (!item || typeof item !== "object") continue
         const report = item as Record<string, unknown>
@@ -291,7 +293,49 @@ const app: ExportedHandler<Env> = {
     // Agent discovery files are served explicitly so SPA fallback never returns HTML.
     if (url.pathname === "/llms.txt") {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
-      const body = "# TEZZ CONNECT\n\nTEZZ CONNECT is a free, browser-based internet performance toolkit and Internet Knowledge Hub. It helps people measure their browser-to-edge connection, understand network behaviour, and troubleshoot everyday connectivity issues.\n\n## Main tools\n- [Free internet speed test](https://tezzconnect.online/): measure download and upload throughput, plus browser-based HTTP response timing and variation.\n- [Internet Doctor](https://tezzconnect.online/internet-doctor): investigate slow or unstable connections with practical checks and explanations.\n- [Network tools](https://tezzconnect.online/tools): explore browser-accessible network and connection diagnostics.\n- [Global Network](https://tezzconnect.online/global-network): view aggregate regional measurements from participating TEZZ CONNECT tests when sample thresholds are met.\n- [About TEZZ CONNECT](https://tezzconnect.online/about): read about the project, measurement approach, privacy and limitations.\n\n## Knowledge Hub and guides\n- [Internet Knowledge Hub](https://tezzconnect.online/guides/): browse practical internet, Wi-Fi and networking guides.\n- [Internet speed explained: Mbps, download and upload](https://tezzconnect.online/guides/internet-speed-explained/): understand speed units, throughput and household requirements.\n- [Latency, ping and jitter explained](https://tezzconnect.online/guides/latency-and-jitter/): understand response time, variation and packet loss.\n- [Improve Wi-Fi speed](https://tezzconnect.online/guides/improve-wifi-speed/): practical Wi-Fi placement and troubleshooting advice.\n- [Upload speed explained](https://tezzconnect.online/guides/upload-speed-explained/): understand upstream throughput and common uses.\n- [Internet speed for gaming](https://tezzconnect.online/guides/internet-speed-for-gaming/): understand latency, jitter, packet loss and stable gameplay.\n- [What is the internet?](https://tezzconnect.online/guides/what-is-the-internet/): learn how devices and networks connect.\n- [How the internet works](https://tezzconnect.online/guides/how-the-internet-works/): follow a website request across a network.\n- [Internet connection troubleshooter](https://tezzconnect.online/guides/connection-troubleshooter/): work through common connection symptoms.\n- [Home network planner](https://tezzconnect.online/guides/home-network-planner/): explore router, mesh, access point and Ethernet layouts.\n- [Networking buying guides](https://tezzconnect.online/guides/networking-buying-guides/): understand routers, mesh systems, extenders and switches.\n- [Interactive network lab](https://tezzconnect.online/guides/interactive-network-lab/): explore network behaviour through interactive examples.\n- [Internet learning roadmap](https://tezzconnect.online/guides/internet-learning-roadmap/): follow a structured beginner-to-advanced learning path.\n- [Networking glossary](https://tezzconnect.online/guides/networking-glossary/): look up common internet and networking terms.\n- [Home Wi-Fi security checkup](https://tezzconnect.online/guides/wifi-security-checkup/): review common router and wireless security settings.\n- [Wi-Fi signal simulator](https://tezzconnect.online/guides/wifi-signal-simulator/): explore illustrative router placement and signal conditions.\n\n## Measurement methodology and limitations\n- Download and upload measurements run in the visitor's browser against TEZZ CONNECT endpoints. They estimate throughput between that browser/device and the TEZZ CONNECT network edge; they are not a guaranteed measurement of every route or service on the public internet.\n- Latency and jitter figures use browser-based HTTP request-and-response timing to the TEZZ CONNECT network edge. They are not ICMP ping measurements.\n- Results can vary with device performance, browser activity, Wi-Fi signal and interference, local network use, routing, test server conditions and network congestion.\n- A speed test is a time-specific sample. Repeat tests under comparable conditions before drawing conclusions.\n- Regional benchmark summaries use opt-in completed TEZZ CONNECT tests, require explicit consent, aggregate by country and region, cover a recent seven-day window, and display a region only when at least 30 samples are available.\n- Benchmark data describes participating TEZZ CONNECT tests. It is not a census of all users, ISPs or networks and does not guarantee an individual's service quality.\n- TEZZ CONNECT does not expose a public MCP or autonomous-agent execution API.\n\n## Site discovery\n- [XML sitemap](https://tezzconnect.online/sitemap.xml)\n- [Robots policy](https://tezzconnect.online/robots.txt)\n- [About and privacy information](https://tezzconnect.online/about)\n"
+      const body = "# TEZZ CONNECT
+
+TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet Knowledge Hub. It helps people measure their browser-to-edge connection, understand network behaviour, and troubleshoot everyday connectivity issues.
+
+## Main tools
+- [Free internet speed test](https://tezzconnect.online/): measure download and upload throughput, plus browser-based HTTP response timing and variation.
+- [Internet Doctor](https://tezzconnect.online/internet-doctor): investigate slow or unstable connections with practical checks and explanations.
+- [Network tools](https://tezzconnect.online/tools): explore browser-accessible network and connection diagnostics.
+- [Global Network](https://tezzconnect.online/global-network): view aggregate regional measurements from participating TEZZ CONNECT tests when sample thresholds are met.
+- [About TEZZ CONNECT](https://tezzconnect.online/about): read about the project, measurement approach, privacy and limitations.
+
+## Knowledge Hub and guides
+- [Internet Knowledge Hub](https://tezzconnect.online/guides/): browse practical internet, Wi-Fi and networking guides.
+- [Internet speed explained: Mbps, download and upload](https://tezzconnect.online/guides/internet-speed-explained/): understand speed units, throughput and household requirements.
+- [Latency, ping and jitter explained](https://tezzconnect.online/guides/latency-and-jitter/): understand response time, variation and packet loss.
+- [Improve Wi-Fi speed](https://tezzconnect.online/guides/improve-wifi-speed/): practical Wi-Fi placement and troubleshooting advice.
+- [Upload speed explained](https://tezzconnect.online/guides/upload-speed-explained/): understand upstream throughput and common uses.
+- [Internet speed for gaming](https://tezzconnect.online/guides/internet-speed-for-gaming/): understand latency, jitter, packet loss and stable gameplay.
+- [What is the internet?](https://tezzconnect.online/guides/what-is-the-internet/): learn how devices and networks connect.
+- [How the internet works](https://tezzconnect.online/guides/how-the-internet-works/): follow a website request across a network.
+- [Internet connection troubleshooter](https://tezzconnect.online/guides/connection-troubleshooter/): work through common connection symptoms.
+- [Home network planner](https://tezzconnect.online/guides/home-network-planner/): explore router, mesh, access point and Ethernet layouts.
+- [Networking buying guides](https://tezzconnect.online/guides/networking-buying-guides/): understand routers, mesh systems, extenders and switches.
+- [Interactive network lab](https://tezzconnect.online/guides/interactive-network-lab/): explore network behaviour through interactive examples.
+- [Internet learning roadmap](https://tezzconnect.online/guides/internet-learning-roadmap/): follow a structured beginner-to-advanced learning path.
+- [Networking glossary](https://tezzconnect.online/guides/networking-glossary/): look up common internet and networking terms.
+- [Home Wi-Fi security checkup](https://tezzconnect.online/guides/wifi-security-checkup/): review common router and wireless security settings.
+- [Wi-Fi signal simulator](https://tezzconnect.online/guides/wifi-signal-simulator/): explore illustrative router placement and signal conditions.
+
+## Measurement methodology and limitations
+- Download and upload measurements run in the visitor's browser against TEZZ CONNECT endpoints. They estimate throughput between that browser/device and the TEZZ CONNECT network edge; they are not a guaranteed measurement of every route or service on the public internet.
+- Latency and jitter figures use browser-based HTTP request-and-response timing to the TEZZ CONNECT network edge. They are not ICMP ping measurements.
+- Results can vary with device performance, browser activity, Wi-Fi signal and interference, local network use, routing, test server conditions and network congestion.
+- A speed test is a time-specific sample. Repeat tests under comparable conditions before drawing conclusions.
+- Regional benchmark summaries use opt-in completed TEZZ CONNECT tests, require explicit consent, aggregate by country and region, cover a recent seven-day window, and display a region only when at least 30 samples are available.
+- Benchmark data describes participating TEZZ CONNECT tests. It is not a census of all users, ISPs or networks and does not guarantee an individual's service quality.
+- TEZZ CONNECT does not expose a public MCP or autonomous-agent execution API.
+
+## Site discovery
+- [XML sitemap](https://tezzconnect.online/sitemap.xml)
+- [Robots policy](https://tezzconnect.online/robots.txt)
+- [About and privacy information](https://tezzconnect.online/about)
+"
       return new Response(request.method === "HEAD" ? null : body, { status: 200, headers: { ...noStore, "Content-Type": "text/markdown; charset=utf-8" } })
     }
 
@@ -313,7 +357,39 @@ const app: ExportedHandler<Env> = {
 
     if (url.pathname === "/robots.txt") {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
-      const body = "User-agent: *\nAllow: /\n\n# AI answer and search discovery crawlers\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Perplexity-User\nAllow: /\n\n# Google-Extended is a control token; allowing it permits Gemini training and non-Search grounding.\nUser-agent: Google-Extended\nAllow: /\n\n# Bing index also supports Microsoft Copilot discovery.\nUser-agent: Bingbot\nAllow: /\n\nSitemap: https://tezzconnect.online/sitemap.xml\nSitemap: https://tezzconnect.online/blog/sitemap.xml\n"
+      const body = "User-agent: *
+Allow: /
+
+# AI answer and search discovery crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# Google-Extended is a control token; allowing it permits Gemini training and non-Search grounding.
+User-agent: Google-Extended
+Allow: /
+
+# Bing index also supports Microsoft Copilot discovery.
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://tezzconnect.online/sitemap.xml
+Sitemap: https://tezzconnect.online/blog/sitemap.xml
+"
       return new Response(request.method === "HEAD" ? null : body, {
         status: 200,
         headers: { ...noStore, "Content-Type": "text/plain; charset=utf-8" },
@@ -862,15 +938,34 @@ const app: ExportedHandler<Env> = {
       `
       if (isCrawler) {
         // Serve a complete crawlable document instead of mutating the static SPA shell.
-        const html = '<!doctype html>\n<html lang="en">\n<head>\n' +
-          '  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
-          '  <meta name="theme-color" content="#090f1f" />\n  <title>' + title + '</title>\n' +
-          '  <meta name="description" content="' + description + '" />\n  <link rel="canonical" href="' + canonical + '" />\n' +
-          '  <meta property="og:type" content="website" />\n  <meta property="og:title" content="' + title + '" />\n' +
-          '  <meta property="og:description" content="' + description + '" />\n  <meta property="og:url" content="' + canonical + '" />\n' +
-          '  <meta name="twitter:card" content="summary" />\n  <meta name="twitter:title" content="' + title + '" />\n' +
-          '  <meta name="twitter:description" content="' + description + '" />\n  <style>' + fallbackStyles + '</style>\n' +
-          '</head>\n<body>' + fallback + '</body>\n</html>'
+        const html = '<!doctype html>
+<html lang="en">
+<head>
+' +
+          '  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+' +
+          '  <meta name="theme-color" content="#090f1f" />
+  <title>' + title + '</title>
+' +
+          '  <meta name="description" content="' + description + '" />
+  <link rel="canonical" href="' + canonical + '" />
+' +
+          '  <meta property="og:type" content="website" />
+  <meta property="og:title" content="' + title + '" />
+' +
+          '  <meta property="og:description" content="' + description + '" />
+  <meta property="og:url" content="' + canonical + '" />
+' +
+          '  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="' + title + '" />
+' +
+          '  <meta name="twitter:description" content="' + description + '" />
+  <style>' + fallbackStyles + '</style>
+' +
+          '</head>
+<body>' + fallback + '</body>
+</html>'
         return new Response(html, { status: 200, headers: {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-store",
@@ -990,7 +1085,9 @@ const app: ExportedHandler<Env> = {
             ? "https://tezzconnect.online" + path
             : "https://tezzconnect.online/" + language + path
           return '<link rel="alternate" hreflang="' + language + '" href="' + href + '" />'
-        }).join("\n") + '\n<link rel="alternate" hreflang="x-default" href="https://tezzconnect.online' + routePath + '" />'
+        }).join("
+") + '
+<link rel="alternate" hreflang="x-default" href="https://tezzconnect.online' + routePath + '" />'
         // Give every localized route its own language-aware WebPage entity.
         // The existing Organization, WebSite and WebApplication entities remain
         // the site-wide source of truth in the base document.
