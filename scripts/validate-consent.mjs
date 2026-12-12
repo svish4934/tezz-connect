@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const pageHtml = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sharedConsent = fs.readFileSync(new URL('../public/ads/tezz-consent.js', import.meta.url), 'utf8');
+const appSource = fs.readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 // The shared consent manager executes synchronously from the head before the
 // page's static AdSense tag, so validate the effective execution order.
 const html = sharedConsent + '\\n' + pageHtml;
@@ -38,6 +39,7 @@ assert.notEqual(adsLoadOnOptIn, -1, 'Non-regulated AdSense loading must be insid
 assert.notEqual(adsTagCreation, -1, 'The dynamic AdSense script must use the shared tezz-ads identifier');
 assert.notEqual(adsScriptAppend, -1, 'The dynamic AdSense script must be appended only by the consent manager');
 assert.notEqual(regulatedAdsBootstrap, -1, 'Regulated regions must load the Google CMP bootstrap after country detection');
+assert.ok(sharedConsent.includes("if (window.location.hostname === 'tezzconnect.online') ensureAdSenseTag();"), 'Regulated CMP bootstrap must be restricted to the canonical production hostname');
 assert.ok(html.includes("consentTestParams.get('fc') === 'alwaysshow'"), 'The documented GDPR preview flag must be detected explicitly');
 assert.ok(html.includes('isRegulatedRegion || forceCmpPreview'), 'The GDPR preview URL must bootstrap the CMP outside regulated regions without changing normal regional detection');
 assert.ok(defaults < regionFetch, 'Consent defaults must precede the country lookup');
@@ -57,6 +59,14 @@ assert.ok(html.includes("'CONSENT_API_READY': function() {"), 'European privacy 
 assert.ok(html.includes('window.googlefc.showRevocationMessage();'), 'European privacy settings must call the documented Google CMP revocation method');
 assert.ok(html.includes("window.googlefc.callbackQueue.push({\n                  'CONSENT_API_READY': function() {\n                    if (typeof window.googlefc.showRevocationMessage === 'function') {\n                      window.googlefc.showRevocationMessage();"), 'Visible European privacy settings control must invoke Google CMP revocation through the documented callback queue');
 assert.ok(loadScripts < regulatedGuard && regulatedGuard < analyticsGate, 'Regional guard must run before local Google consent updates and analytics loading');
+const productionHostGuard = html.indexOf("if (window.location.hostname !== 'tezzconnect.online') return;");
+assert.notEqual(productionHostGuard, -1, 'Analytics and ads must be restricted to the canonical production hostname');
+assert.ok(regulatedGuard < productionHostGuard && productionHostGuard < adsLoadOnOptIn, 'Production-host guard must run before analytics and advertising can load');
+assert.ok(appSource.includes("if (window.location.hostname !== 'tezzconnect.online') return"), 'Speed-test event tracking must independently reject preview and staging hosts');
+assert.ok(appSource.includes("document.getElementById('tezz-ga')"), 'Speed-test events must require the consent-loaded Analytics script');
+for (const eventName of ['speed_test_start', 'speed_test_complete', 'speed_test_error']) {
+  assert.ok(appSource.includes("trackSpeedTestEvent('" + eventName + "')"), eventName + ' must be emitted by the speed-test lifecycle');
+}
 assert.notEqual(save, -1, 'Consent save function must exist');
 assert.ok(save < withdrawal, 'Advertising withdrawal handling must be inside save');
 assert.notEqual(reject, -1, 'Reject optional action must save both optional categories as false');
