@@ -1945,6 +1945,24 @@ function App() {
                     <a href="https://link.amazon/B0hs2z4xQ" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
                   </div>
                 </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://cuzorlabs.com/cdn/shop/files/12v2a-2.avif?v=1794396826&width=1110" alt="Cuzor Mini UPS 12V 2.5A router backup" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Power backup</span>
+                    <h3>Cuzor Mini UPS 12V 2.5A</h3>
+                    <p>Router backup for compatible 12V devices; claimed up to 5 hours.</p>
+                    <a href="https://link.amazon/B0hs2z4xQ" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/TL-SG1005D%28UN%2980-02_1556099755979h.jpg" alt="TP-Link TL-SG1005D 5-port Gigabit Ethernet switch" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label">Wired networking</span>
+                    <h3>TP-Link 5-Port Gigabit Switch</h3>
+                    <p>Five Gigabit Ethernet ports, fanless design and plug-and-play setup.</p>
+                    <a href="https://link.amazon/B0dHNC7Vm" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
               </div>
               <p className="tezz-bottom-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
             </section>
