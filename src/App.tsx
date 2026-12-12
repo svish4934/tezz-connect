@@ -414,6 +414,43 @@ function translatePageText(root: ParentNode, locale: UiLanguage, dictionary: Rec
 }
 
 function App() {
+  const affiliateTrackRef = useRef<HTMLDivElement>(null)
+  const affiliateDragRef = useRef<{ pointerId: number; startX: number; currentX: number; startTranslate: number; moved: boolean } | null>(null)
+  const handleAffiliatePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const track = affiliateTrackRef.current
+    if (!track || event.pointerType === 'mouse' && event.button !== 0) return
+    const transform = getComputedStyle(track).transform
+    const matrix = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform) : null
+    affiliateDragRef.current = { pointerId: event.pointerId, startX: event.clientX, currentX: event.clientX, startTranslate: matrix?.m41 ?? 0, moved: false }
+    track.style.animationPlayState = 'paused'
+    track.setPointerCapture(event.pointerId)
+  }
+  const handleAffiliatePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = affiliateDragRef.current
+    const track = affiliateTrackRef.current
+    if (!drag || !track || drag.pointerId !== event.pointerId) return
+    const delta = event.clientX - drag.startX
+    if (Math.abs(delta) > 5) drag.moved = true
+    drag.currentX = event.clientX
+    track.style.transform = `translate3d(${drag.startTranslate + delta}px,0,0)`
+  }
+  const handleAffiliatePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = affiliateDragRef.current
+    const track = affiliateTrackRef.current
+    if (!drag || !track || drag.pointerId !== event.pointerId) return
+    const distance = track.scrollWidth / 2
+    const finalTranslate = drag.startTranslate + drag.currentX - drag.startX
+    const progress = distance > 0 ? ((-finalTranslate % distance) + distance) % distance / distance : 0
+    const duration = window.matchMedia('(max-width: 640px)').matches ? 26 : 32
+    track.style.animationDelay = `-${progress * duration}s`
+    track.style.transform = ''
+    track.style.animationPlayState = ''
+    if (drag.moved) {
+      track.dataset.dragged = 'true'
+      window.setTimeout(() => { if (track.dataset.dragged === 'true') delete track.dataset.dragged }, 0)
+    }
+    affiliateDragRef.current = null
+  }
   const [language, setLanguage] = useState<UiLanguage>('en')
   const [localeBundle, setLocaleBundle] = useState<Record<string, unknown>>({})
 
@@ -1784,7 +1821,7 @@ function App() {
               <span className="tezz-affiliate-tag">Recommended Wi-Fi products</span>
             </div>
             <div className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations">
-              <div className="tezz-affiliate-track">
+              <div ref={affiliateTrackRef} className="tezz-affiliate-track" onPointerDown={handleAffiliatePointerDown} onPointerMove={handleAffiliatePointerMove} onPointerUp={handleAffiliatePointerUp} onPointerCancel={handleAffiliatePointerUp}>
               <article className="tezz-affiliate-product">
                 <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
