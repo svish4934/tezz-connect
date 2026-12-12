@@ -6825,3 +6825,43 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .tezz-christmas-card h2 { font-size:17px; }
 }
 @media(prefers-reduced-motion:reduce) { .tezz-christmas-card { animation:none; } }
+
+
+/* Compact, automatically scrolling homepage affiliate recommendations. */
+.tezz-main .tezz-affiliate-showcase{margin:18px 0 22px;padding:14px 14px 11px;border:1px solid rgba(239,68,68,.10);border-radius:18px;background:linear-gradient(135deg,#FFF7ED 0%,#FAFAFA 58%,#FFF1ED 100%);box-shadow:0 8px 22px rgba(24,24,27,.04);overflow:hidden}
+.tezz-affiliate-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tezz-affiliate-heading h2{margin:3px 0;color:#18181B;font-size:clamp(17px,2vw,21px);letter-spacing:-.03em}
+.tezz-affiliate-heading p{margin:0;color:#52525B;font-size:11px}
+.tezz-affiliate-tag{flex:none;padding:6px 9px;border-radius:999px;background:#FACC15;color:#18181B;font-size:9px;font-weight:800}
+.tezz-affiliate-grid{overflow:hidden;width:100%;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.tezz-affiliate-track{display:flex;align-items:stretch;gap:10px;width:max-content;animation:tezz-affiliate-scroll 32s linear infinite;cursor:grab;touch-action:pan-y;user-select:none;will-change:transform}.tezz-affiliate-track:active{cursor:grabbing}.tezz-affiliate-track a{ -webkit-user-drag:none}.tezz-affiliate-track[data-dragged='true'] a{pointer-events:none}
+.tezz-affiliate-showcase:hover .tezz-affiliate-track,.tezz-affiliate-showcase:focus-within .tezz-affiliate-track{animation-play-state:paused}
+.tezz-affiliate-product{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:9px;width:260px;min-width:260px;padding:9px;border:1px solid #F1E5E1;border-radius:13px;background:rgba(255,255,255,.96)}
+.tezz-affiliate-photo{display:flex;align-items:center;justify-content:center;min-width:0;min-height:76px}
+.tezz-affiliate-photo img{display:block;width:100%;max-width:76px;height:72px;object-fit:contain}
+.tezz-affiliate-details{min-width:0}
+.tezz-affiliate-label{display:inline-flex;margin-bottom:4px;padding:3px 6px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:8px;font-weight:800}
+.tezz-affiliate-label.peach{background:#FFE4D6;color:#9A3412}.tezz-affiliate-label.yellow{background:#FEF3C7;color:#854D0E}
+.tezz-affiliate-details h3{margin:0 0 3px;color:#18181B;font-size:12px;line-height:1.25}
+.tezz-affiliate-details p{margin:0 0 6px;color:#52525B;font-size:9px;line-height:1.35}
+.tezz-affiliate-details a{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:5px 8px;border-radius:8px;background:#EF4444;color:#fff;text-decoration:none;font-size:9px;font-weight:800}
+.tezz-affiliate-details a:hover{background:#DC2626}
+.tezz-affiliate-disclosure{margin:8px 0 0;color:#71717A;font-size:9px;line-height:1.4;text-align:left}
+.tezz-affiliate-disclosure a{color:#B91C1C;text-decoration:underline}
+@keyframes tezz-affiliate-scroll{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 5px))}}
+@media(max-width:640px){
+ .tezz-main .tezz-affiliate-showcase{margin:14px 0 18px;padding:11px 10px 9px;border-radius:14px}
+ .tezz-affiliate-heading{display:block;margin-bottom:8px}
+ .tezz-affiliate-heading h2{font-size:16px;line-height:1.2}
+ .tezz-affiliate-heading p{font-size:9px}
+ .tezz-affiliate-tag{display:inline-flex;margin-top:6px;padding:5px 7px;font-size:8px}
+ .tezz-affiliate-track{gap:8px;animation-duration:26s}
+ .tezz-affiliate-product{grid-template-columns:64px minmax(0,1fr);gap:7px;width:224px;min-width:224px;padding:7px;border-radius:11px}
+ .tezz-affiliate-photo{min-height:62px}
+ .tezz-affiliate-photo img{height:60px;max-width:62px}
+ .tezz-affiliate-details h3{font-size:11px}
+ .tezz-affiliate-details p{font-size:8px;margin-bottom:5px}
+ .tezz-affiliate-details a{min-height:24px;padding:4px 7px;font-size:8px}
+ .tezz-affiliate-disclosure{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.tezz-affiliate-track{animation:none;transform:none}}

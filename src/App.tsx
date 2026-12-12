@@ -414,6 +414,43 @@ function translatePageText(root: ParentNode, locale: UiLanguage, dictionary: Rec
 }
 
 function App() {
+  const affiliateTrackRef = useRef<HTMLDivElement>(null)
+  const affiliateDragRef = useRef<{ pointerId: number; startX: number; currentX: number; startTranslate: number; moved: boolean } | null>(null)
+  const handleAffiliatePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const track = affiliateTrackRef.current
+    if (!track || event.pointerType === 'mouse' && event.button !== 0) return
+    const transform = getComputedStyle(track).transform
+    const matrix = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform) : null
+    affiliateDragRef.current = { pointerId: event.pointerId, startX: event.clientX, currentX: event.clientX, startTranslate: matrix?.m41 ?? 0, moved: false }
+    track.style.animationPlayState = 'paused'
+    track.setPointerCapture(event.pointerId)
+  }
+  const handleAffiliatePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = affiliateDragRef.current
+    const track = affiliateTrackRef.current
+    if (!drag || !track || drag.pointerId !== event.pointerId) return
+    const delta = event.clientX - drag.startX
+    if (Math.abs(delta) > 5) drag.moved = true
+    drag.currentX = event.clientX
+    track.style.transform = `translate3d(${drag.startTranslate + delta}px,0,0)`
+  }
+  const handleAffiliatePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = affiliateDragRef.current
+    const track = affiliateTrackRef.current
+    if (!drag || !track || drag.pointerId !== event.pointerId) return
+    const distance = track.scrollWidth / 2
+    const finalTranslate = drag.startTranslate + drag.currentX - drag.startX
+    const progress = distance > 0 ? ((-finalTranslate % distance) + distance) % distance / distance : 0
+    const duration = window.matchMedia('(max-width: 640px)').matches ? 26 : 32
+    track.style.animationDelay = `-${progress * duration}s`
+    track.style.transform = ''
+    track.style.animationPlayState = ''
+    if (drag.moved) {
+      track.dataset.dragged = 'true'
+      window.setTimeout(() => { if (track.dataset.dragged === 'true') delete track.dataset.dragged }, 0)
+    }
+    affiliateDragRef.current = null
+  }
   const [language, setLanguage] = useState<UiLanguage>('en')
   const [localeBundle, setLocaleBundle] = useState<Record<string, unknown>>({})
 
@@ -1778,6 +1815,41 @@ function App() {
           {activeTab === 'Overview' && <>
           
 
+          <section className="tezz-affiliate-showcase" aria-labelledby="tezz-affiliate-title">
+            <div className="tezz-affiliate-heading">
+              <div><span className="section-kicker">TEZZ CONNECT PICKS</span><h2 id="tezz-affiliate-title">Make your Wi-Fi work better</h2><p>Practical equipment picks for stronger home connectivity.</p></div>
+              <span className="tezz-affiliate-tag">Recommended Wi-Fi products</span>
+            </div>
+            <div className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations">
+              <div ref={affiliateTrackRef} className="tezz-affiliate-track" onPointerDown={handleAffiliatePointerDown} onPointerMove={handleAffiliatePointerMove} onPointerUp={handleAffiliatePointerUp} onPointerCancel={handleAffiliatePointerUp}>
+              <article className="tezz-affiliate-product">
+                <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              <article className="tezz-affiliate-product">
+                <div className="tezz-affiliate-photo"><img src="https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/products/pictures/item/free/resize-w%3A400/tp-link/491838056/0/0B2Xdt-D4L-MehrAs2LT-TP-Link-RE200-Range-Extender-491838056-1.png" alt="TP-Link RE200 AC750 Wi-Fi range extender" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Coverage pick</span><h3>TP-Link RE200 AC750</h3><p>Wi-Fi range extender for areas with weak signal.</p><a href="https://link.amazon/B04dENlQT" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              <article className="tezz-affiliate-product">
+                <div className="tezz-affiliate-photo"><img src="https://cdn.cs.1worldsync.com/fb/f1/fbf1f4e3-fb1f-47b6-9bc6-e2d8acec9976.jpg" alt="Tenda AC10 AC1200 router" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Alternative</span><h3>Tenda AC10 AC1200</h3><p>Dual-band gigabit router for compatible home networks.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              <article className="tezz-affiliate-product" aria-hidden="true">
+                <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              <article className="tezz-affiliate-product" aria-hidden="true">
+                <div className="tezz-affiliate-photo"><img src="https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/products/pictures/item/free/resize-w%3A400/tp-link/491838056/0/0B2Xdt-D4L-MehrAs2LT-TP-Link-RE200-Range-Extender-491838056-1.png" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Coverage pick</span><h3>TP-Link RE200 AC750</h3><p>Wi-Fi range extender for areas with weak signal.</p><a href="https://link.amazon/B04dENlQT" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              <article className="tezz-affiliate-product" aria-hidden="true">
+                <div className="tezz-affiliate-photo"><img src="https://cdn.cs.1worldsync.com/fb/f1/fbf1f4e3-fb1f-47b6-9bc6-e2d8acec9976.jpg" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Alternative</span><h3>Tenda AC10 AC1200</h3><p>Dual-band gigabit router for compatible home networks.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              </div>
+            </div>
+            <p className="tezz-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
+          </section>
           <section className="usage-insights-panel">
             <div className="section-kicker">MAKE THE MOST OF YOUR CONNECTION</div>
             <h2>What can your internet handle?</h2>
