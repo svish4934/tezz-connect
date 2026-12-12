@@ -86,7 +86,30 @@ window.dataLayer = window.dataLayer || [];
           }
           // The AdSense library is inserted only after an explicit local ads opt-in.
         }
-        function save(prefs) {
+        // Track Amazon affiliate outbound clicks only after analytics consent.
+      // This listener does not inspect or modify speed-test behaviour.
+      if (!window.__tezzAffiliateClickTrackingInstalled) {
+        window.__tezzAffiliateClickTrackingInstalled = true;
+        document.addEventListener('click', function(event) {
+          var target = event.target;
+          var link = target && target.closest ? target.closest('a[href*="link.amazon/"]') : null;
+          if (!link || link.closest('[aria-hidden="true"]')) return;
+          var preferences = null;
+          try { preferences = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+          if (!preferences || preferences.analytics !== true || typeof window.gtag !== 'function') return;
+          var card = link.closest('.tezz-affiliate-product');
+          var section = link.closest('section');
+          var heading = card && card.querySelector('h3');
+          var placement = section && section.className ? String(section.className) : 'unknown';
+          window.gtag('event', 'affiliate_click', {
+            affiliate_network: 'amazon',
+            product_name: heading ? heading.textContent.trim() : 'unknown',
+            placement: placement,
+            link_url: link.href
+          });
+        }, true);
+      }
+      function save(prefs) {
           prefs = { necessary: true, analytics: !!prefs.analytics, ads: !!prefs.ads, updatedAt: new Date().toISOString() };
           try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (_) {}
           var withdrawingAds = !!(current && current.ads) && !prefs.ads;
