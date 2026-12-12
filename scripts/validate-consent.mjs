@@ -57,6 +57,15 @@ assert.ok(html.includes("'CONSENT_API_READY': function() {"), 'European privacy 
 assert.ok(html.includes('window.googlefc.showRevocationMessage();'), 'European privacy settings must call the documented Google CMP revocation method');
 assert.ok(html.includes("window.googlefc.callbackQueue.push({\n                  'CONSENT_API_READY': function() {\n                    if (typeof window.googlefc.showRevocationMessage === 'function') {\n                      window.googlefc.showRevocationMessage();"), 'Visible European privacy settings control must invoke Google CMP revocation through the documented callback queue');
 assert.ok(loadScripts < regulatedGuard && regulatedGuard < analyticsGate, 'Regional guard must run before local Google consent updates and analytics loading');
+assert.ok(sharedConsent.includes("if (window.location.hostname === 'tezzconnect.online') ensureAdSenseTag();"), 'Regulated CMP bootstrap must be restricted to the canonical production hostname');
+const productionHostGuard = html.indexOf("if (window.location.hostname !== 'tezzconnect.online') return;");
+assert.notEqual(productionHostGuard, -1, 'Analytics and ads must be restricted to the canonical production hostname');
+assert.ok(regulatedGuard < productionHostGuard && productionHostGuard < analyticsGate, 'Production-host guard must run before analytics and advertising can load');
+assert.ok(appSource.includes("if (window.location.hostname !== 'tezzconnect.online') return"), 'Speed-test event tracking must independently reject preview and staging hosts');
+assert.ok(appSource.includes("document.getElementById('tezz-ga')"), 'Speed-test events must require the consent-loaded Analytics script');
+for (const eventName of ['speed_test_start', 'speed_test_complete', 'speed_test_error']) {
+  assert.ok(appSource.includes("trackSpeedTestEvent('" + eventName + "')"), eventName + ' must be emitted by the speed-test lifecycle');
+}
 assert.notEqual(save, -1, 'Consent save function must exist');
 assert.ok(save < withdrawal, 'Advertising withdrawal handling must be inside save');
 assert.notEqual(reject, -1, 'Reject optional action must save both optional categories as false');
