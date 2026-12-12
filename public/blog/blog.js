@@ -3,6 +3,7 @@
 
 /* Keep one identical footer on every Blog page, including legacy article HTML. */
 ;(function(){
+  if(typeof document.querySelector!=="function")return;
   var footer=document.querySelector("body.tc-blog-home footer.tb-footer, body.tc-blog footer.tb-footer, footer.tb-footer");
   if(!footer)return;
   footer.innerHTML=
