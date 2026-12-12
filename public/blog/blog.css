@@ -221,3 +221,15 @@ body.tc-blog-home .tb-footer p, body.tc-blog .tb-footer p {
   font-size:11px !important; line-height:1.35 !important; overflow-wrap:anywhere !important;
  }
 }
+
+/* Compact shared affiliate product strip — intentionally smaller than homepage cards. */
+.tb-affiliate{max-width:1120px;margin:0 auto 28px;padding:14px 18px;border:1px solid #E4E4E7;border-radius:13px;background:#fff;overflow:hidden}
+.tb-affiliate-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;color:#18181B;font-size:13px}
+.tb-affiliate-head a{font-size:10px;color:#52525B;text-decoration:underline}
+.tb-affiliate-track{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;padding:1px 1px 7px;scrollbar-width:thin}
+.tb-affiliate-card{flex:0 0 190px;min-width:0;border:1px solid #E4E4E7;border-radius:10px;background:#fff;scroll-snap-align:start;overflow:hidden}
+.tb-affiliate-card>a{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 9px;align-items:center;padding:8px;color:#18181B;text-decoration:none}
+.tb-affiliate-card img{grid-row:1/3;width:58px;height:58px;object-fit:contain}
+.tb-affiliate-card span{font-size:10px;line-height:1.3;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tb-affiliate-card b{font-size:10px;color:#EF4444}
+@media(max-width:650px){.tb-affiliate{margin:0 15px 22px;padding:11px 10px}.tb-affiliate-head{font-size:12px}.tb-affiliate-card{flex-basis:168px}.tb-affiliate-card>a{grid-template-columns:50px minmax(0,1fr);padding:7px}.tb-affiliate-card img{width:50px;height:50px}}

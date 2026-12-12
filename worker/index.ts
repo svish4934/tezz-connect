@@ -15,6 +15,8 @@ interface Env {
   TRANSFER_RATE_LIMITER: RateLimitBinding
   BENCHMARK_RATE_LIMITER: RateLimitBinding
   BENCHMARKS_DB: D1Database
+  CF_ACCESS_TEAM_DOMAIN?: string
+  CF_ACCESS_AUD?: string
 }
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
@@ -26,9 +28,98 @@ function json(message: string, status = 200) {
   })
 }
 
+type AffiliateProduct = { id: string; name: string; url: string; image_data: string; position: number; active: number; updated_at: string }
+
+function decodeBase64Url(value: string): Uint8Array {
+  const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "="))
+  return Uint8Array.from(binary, char => char.charCodeAt(0))
+}
+
+async function verifyCloudflareAccess(request: Request, env: Env): Promise<boolean> {
+  const domainValue = env.CF_ACCESS_TEAM_DOMAIN ?? ""
+  const cleanDomain = domainValue.replace("https://", "").replace("http://", "")
+  const domain = cleanDomain.endsWith("/") ? cleanDomain.slice(0, -1) : cleanDomain
+  const audience = env.CF_ACCESS_AUD
+  const token = request.headers.get("CF-Access-Jwt-Assertion")
+  if (!domain || !audience || !token) return false
+  try {
+    const parts = token.split(".")
+    if (parts.length !== 3) return false
+    const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0]))) as { alg?: string; kid?: string }
+    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1]))) as { iss?: string; aud?: string[]; exp?: number; nbf?: number }
+    const issuer = "https://" + domain
+    const now = Math.floor(Date.now() / 1000)
+    if (header.alg !== "RS256" || !header.kid || payload.iss !== issuer ||
+        !Array.isArray(payload.aud) || !payload.aud.includes(audience) ||
+        typeof payload.exp !== "number" || payload.exp <= now ||
+        (typeof payload.nbf === "number" && payload.nbf > now)) return false
+    const keysResponse = await fetch(issuer + "/cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } } as RequestInit)
+    if (!keysResponse.ok) return false
+    const keys = await keysResponse.json() as { keys?: JsonWebKey[] }
+    const jwk = keys.keys?.find(key => (key as JsonWebKey & { kid?: string }).kid === header.kid)
+    if (!jwk) return false
+    const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"])
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, decodeBase64Url(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]))
+  } catch {
+    return false
+  }
+}
+
+function affiliateJson(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), { status, headers: { ...noStore, "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "https://tezzconnect.online" } })
+}
+
+async function handleBlogAffiliates(request: Request, env: Env): Promise<Response> {
+  if (!env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD) return affiliateJson({ ok: false, message: "Affiliate manager is not configured yet." }, 503)
+  if (request.method === "GET") {
+    const rows = await env.BENCHMARKS_DB.prepare("SELECT id,name,url,image_data,position FROM blog_affiliate_products WHERE active=1 ORDER BY position ASC, updated_at DESC").all<Omit<AffiliateProduct, "active" | "updated_at">>()
+    return affiliateJson({ ok: true, products: rows.results.map(row => ({ id: row.id, name: row.name, url: row.url, image: row.image_data, position: row.position })) })
+  }
+  if (!await verifyCloudflareAccess(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+  if (request.method === "DELETE") {
+    let body: { id?: string }
+    try { body = await request.json() as { id?: string } } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
+    if (!body.id || body.id.length > 80) return affiliateJson({ ok: false, message: "Invalid product ID." }, 400)
+    await env.BENCHMARKS_DB.prepare("DELETE FROM blog_affiliate_products WHERE id=?").bind(body.id).run()
+    return affiliateJson({ ok: true })
+  }
+  if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+  const length = Number(request.headers.get("Content-Length") || 0)
+  if (length > 260000) return affiliateJson({ ok: false, message: "Request is too large." }, 413)
+  let body: { id?: string; name?: string; url?: string; image?: string }
+  try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
+  if (!body.id || body.id.length > 80 || !body.name || body.name.trim().length > 120 ||
+      !body.url || body.url.length > 2048 || !body.image || body.image.length > 180000 ||
+      !body.image.startsWith("data:image/webp;base64,") || !/^[A-Za-z0-9+/=]+$/.test(body.image.slice(23))) {
+    return affiliateJson({ ok: false, message: "Check the product name, Amazon URL and compressed WebP image (maximum 150 KB)." }, 400)
+  }
+  let productUrl: URL
+  try { productUrl = new URL(body.url) } catch { return affiliateJson({ ok: false, message: "Invalid product URL." }, 400) }
+  if (productUrl.protocol !== "https:" || !(productUrl.hostname === "amazon.in" || productUrl.hostname === "www.amazon.in" || productUrl.hostname.endsWith(".amazon.in") || productUrl.hostname === "amazon.com" || productUrl.hostname === "www.amazon.com" || productUrl.hostname.endsWith(".amazon.com") || productUrl.hostname === "link.amazon" || productUrl.hostname.endsWith(".link.amazon") || productUrl.hostname === "amzn.to")) return affiliateJson({ ok: false, message: "Use a valid HTTPS Amazon.in or Amazon.com product link." }, 400)
+  const existing = await env.BENCHMARKS_DB.prepare("SELECT id FROM blog_affiliate_products WHERE id=?").bind(body.id).all<{id:string}>()
+  const now = new Date().toISOString()
+  if (existing.results.length) {
+    await env.BENCHMARKS_DB.prepare("UPDATE blog_affiliate_products SET name=?,url=?,image_data=?,updated_at=? WHERE id=?").bind(body.name.trim(), productUrl.toString(), body.image, now, body.id).run()
+  } else {
+    const count = await env.BENCHMARKS_DB.prepare("SELECT COUNT(*) AS total FROM blog_affiliate_products").all<{total:number}>()
+    if ((count.results[0]?.total ?? 0)  >= 12) return affiliateJson({ ok: false, message: "Product limit reached (12)." }, 400)
+    const position = count.results[0]?.total ?? 0
+    await env.BENCHMARKS_DB.prepare("INSERT INTO blog_affiliate_products(id,name,url,image_data,position,active,updated_at) VALUES(?,?,?,?,?,1,?)").bind(body.id, body.name.trim(), productUrl.toString(), body.image, position, now).run()
+  }
+  return affiliateJson({ ok: true })
+}
+
 const app: ExportedHandler<Env> = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (url.pathname === "/api/blog-affiliates") {
+      if (request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+      return handleBlogAffiliates(request, env)
+    }
+    if (url.pathname === "/affiliate-admin" || url.pathname === "/affiliate-admin/") {
+      if (!await verifyCloudflareAccess(request, env)) return new Response("Authentication required. Sign in through Cloudflare Access.", { status: 401, headers: { ...noStore, "Content-Type": "text/plain; charset=utf-8" } })
+      return env.ASSETS.fetch(new Request(new URL("/affiliate-admin/index.html", url.origin), request))
+    }
     // Consolidate HTTP and www variants onto the single HTTPS canonical host.
     if (url.hostname === "www.tezzconnect.online" ||
         (url.hostname === "tezzconnect.online" && url.protocol === "http:")) {
@@ -869,7 +960,7 @@ const app: ExportedHandler<Env> = {
           "publisher": { "@id": "https://tezzconnect.online/#organization" },
         }
         const pageSchemaHtml = '<script type="application/ld+json">' +
-          JSON.stringify(pageSchema).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026") +
+          JSON.stringify(pageSchema).replace(/</g, "\u003c").replace(/>/g, "\u003e").replace(/&/g, "\u0026") +
           '</script>'
         const localizedResponse = new HTMLRewriter()
           .on("html", { element(element) {

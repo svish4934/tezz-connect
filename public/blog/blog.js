@@ -13,3 +13,5 @@
     '<div class="tb-footer-explore"><strong>Explore more from TEZZ CONNECT</strong><a href="/">Internet Speed Test</a><a href="/internet-doctor/">Internet Doctor</a><a href="/network-tools/">Network Tools</a><a href="/guides/">Internet Knowledge Hub</a><a href="/blog/">Blog &amp; Technology Guides</a><a href="/global-network/">Global Network</a><a href="/about/">About</a></div>';
   footer.setAttribute("aria-label","TEZZ CONNECT Blog footer");
 })();
+
+;(function(){if(!document.createElement||!document.head||!document.head.appendChild)return;var s=document.createElement("script");s.src="/blog/affiliate.js";s.defer=true;document.head.appendChild(s)})();
