@@ -157,7 +157,6 @@ const app: ExportedHandler<Env> = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname === "/api/blog-affiliates/session") return handleAffiliateSession(request, env)
-    if (url.pathname === "/api/blog-affiliates/session") return handleAffiliateSession(request, env)
     if (url.pathname === "/api/blog-affiliates") {
       if (request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
       return handleBlogAffiliates(request, env)
