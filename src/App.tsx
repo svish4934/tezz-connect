@@ -1920,6 +1920,25 @@ function App() {
                 <a href="/measurement-methodology/"><strong>How the speed test works</strong><span>Read the measurement method, test conditions, data use and limitations behind every result.</span><i>Read the methodology →</i></a>
               </div>
             </nav>
+            <section className="tezz-bottom-affiliate" aria-labelledby="tezz-bottom-affiliate-title">
+              <div className="homepage-section-heading">
+                <span className="section-kicker">TEZZ CONNECT PICKS</span>
+                <h2 id="tezz-bottom-affiliate-title">Internet essentials &amp; Wi-Fi accessories</h2>
+                <p>Useful products to keep your home network connected and reliable.</p>
+              </div>
+              <div className="tezz-bottom-affiliate-grid" aria-label="Recommended internet accessories">
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://cuzorlabs.com/cdn/shop/files/12v2a-2.avif?v=1794396826&width=1110" alt="Cuzor Mini UPS 12V 2A router backup" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Power backup</span>
+                    <h3>Cuzor Mini UPS 12V 2A</h3>
+                    <p>Router backup with 2 × 2,900 mAh cells; claimed up to 5 hours.</p>
+                    <a href="https://link.amazon/B05nAiqQR" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+              </div>
+              <p className="tezz-bottom-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
+            </section>
           </section>
           )}
           <footer className="tezz-site-footer">
