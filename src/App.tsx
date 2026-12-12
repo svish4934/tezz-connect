@@ -414,43 +414,77 @@ function translatePageText(root: ParentNode, locale: UiLanguage, dictionary: Rec
 }
 
 function App() {
-  const affiliateTrackRef = useRef<HTMLDivElement>(null)
-  const affiliateDragRef = useRef<{ pointerId: number; startX: number; currentX: number; startTranslate: number; moved: boolean } | null>(null)
+  const affiliateViewportRef = useRef<HTMLDivElement>(null)
+  const affiliateDragRef = useRef<{ pointerId: number; lastX: number; moved: boolean; pointerType: string } | null>(null)
+  const affiliateAutoPausedRef = useRef(false)
+  const affiliateResumeTimerRef = useRef<number | null>(null)
+  const scheduleAffiliateResume = () => {
+    if (affiliateResumeTimerRef.current !== null) window.clearTimeout(affiliateResumeTimerRef.current)
+    affiliateResumeTimerRef.current = window.setTimeout(() => {
+      affiliateAutoPausedRef.current = false
+      affiliateResumeTimerRef.current = null
+    }, 320)
+  }
   const handleAffiliatePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    const track = affiliateTrackRef.current
-    if (!track || event.pointerType === 'mouse' && event.button !== 0) return
-    const transform = getComputedStyle(track).transform
-    const matrix = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform) : null
-    affiliateDragRef.current = { pointerId: event.pointerId, startX: event.clientX, currentX: event.clientX, startTranslate: matrix?.m41 ?? 0, moved: false }
-    track.style.animationPlayState = 'paused'
-    track.setPointerCapture(event.pointerId)
+    const viewport = affiliateViewportRef.current
+    if (!viewport || (event.pointerType === 'mouse' && event.button !== 0)) return
+    affiliateAutoPausedRef.current = true
+    affiliateDragRef.current = { pointerId: event.pointerId, lastX: event.clientX, moved: false, pointerType: event.pointerType }
+    if (event.pointerType === 'mouse') {
+      event.preventDefault()
+      viewport.setPointerCapture(event.pointerId)
+      viewport.dataset.dragging = 'true'
+    }
   }
   const handleAffiliatePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = affiliateDragRef.current
-    const track = affiliateTrackRef.current
-    if (!drag || !track || drag.pointerId !== event.pointerId) return
-    const delta = event.clientX - drag.startX
-    if (Math.abs(delta) > 5) drag.moved = true
-    drag.currentX = event.clientX
-    track.style.transform = `translate3d(${drag.startTranslate + delta}px,0,0)`
+    const viewport = affiliateViewportRef.current
+    if (!drag || !viewport || drag.pointerId !== event.pointerId || drag.pointerType !== 'mouse') return
+    const delta = event.clientX - drag.lastX
+    if (Math.abs(delta) > 1) drag.moved = true
+    viewport.scrollLeft -= delta
+    drag.lastX = event.clientX
   }
   const handleAffiliatePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const viewport = affiliateViewportRef.current
     const drag = affiliateDragRef.current
-    const track = affiliateTrackRef.current
-    if (!drag || !track || drag.pointerId !== event.pointerId) return
-    const distance = track.scrollWidth / 2
-    const finalTranslate = drag.startTranslate + drag.currentX - drag.startX
-    const progress = distance > 0 ? ((-finalTranslate % distance) + distance) % distance / distance : 0
-    const duration = window.matchMedia('(max-width: 640px)').matches ? 26 : 32
-    track.style.animationDelay = `-${progress * duration}s`
-    track.style.transform = ''
-    track.style.animationPlayState = ''
-    if (drag.moved) {
-      track.dataset.dragged = 'true'
-      window.setTimeout(() => { if (track.dataset.dragged === 'true') delete track.dataset.dragged }, 0)
-    }
+    if (!viewport || !drag || drag.pointerId !== event.pointerId) return
     affiliateDragRef.current = null
+    delete viewport.dataset.dragging
+    if (drag.moved) {
+      viewport.dataset.dragged = 'true'
+      window.setTimeout(() => { if (viewport.dataset.dragged === 'true') delete viewport.dataset.dragged }, 120)
+    }
+    scheduleAffiliateResume()
   }
+  const handleAffiliateScroll = () => {
+    if (affiliateAutoPausedRef.current) scheduleAffiliateResume()
+  }
+  useEffect(() => {
+    const viewport = affiliateViewportRef.current
+    if (!viewport) return
+    let frame = 0
+    let previous = 0
+    const track = viewport.firstElementChild as HTMLElement | null
+    const animate = (now: number) => {
+      if (!previous) previous = now
+      const elapsed = Math.min(now - previous, 32)
+      previous = now
+      if (!affiliateAutoPausedRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const loopWidth = (track?.scrollWidth ?? 0) / 2
+        if (loopWidth > 0) {
+          viewport.scrollLeft += elapsed * 0.022
+          if (viewport.scrollLeft >= loopWidth) viewport.scrollLeft -= loopWidth
+        }
+      }
+      frame = window.requestAnimationFrame(animate)
+    }
+    frame = window.requestAnimationFrame(animate)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      if (affiliateResumeTimerRef.current !== null) window.clearTimeout(affiliateResumeTimerRef.current)
+    }
+  }, [])
   const [language, setLanguage] = useState<UiLanguage>('en')
   const [localeBundle, setLocaleBundle] = useState<Record<string, unknown>>({})
 
@@ -1820,8 +1854,8 @@ function App() {
               <div><span className="section-kicker">TEZZ CONNECT PICKS</span><h2 id="tezz-affiliate-title">Make your Wi-Fi work better</h2><p>Practical equipment picks for stronger home connectivity.</p></div>
               <span className="tezz-affiliate-tag">Recommended Wi-Fi products</span>
             </div>
-            <div className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations">
-              <div ref={affiliateTrackRef} className="tezz-affiliate-track" onPointerDown={handleAffiliatePointerDown} onPointerMove={handleAffiliatePointerMove} onPointerUp={handleAffiliatePointerUp} onPointerCancel={handleAffiliatePointerUp}>
+            <div ref={affiliateViewportRef} className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations" onPointerDown={handleAffiliatePointerDown} onPointerMove={handleAffiliatePointerMove} onPointerUp={handleAffiliatePointerUp} onPointerCancel={handleAffiliatePointerUp} onScroll={handleAffiliateScroll}>
+              <div className="tezz-affiliate-track">
               <article className="tezz-affiliate-product">
                 <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
