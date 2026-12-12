@@ -292,7 +292,7 @@ const app: ExportedHandler<Env> = {
     // Agent discovery files are served explicitly so SPA fallback never returns HTML.
     if (url.pathname === "/llms.txt") {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
-      const body = "# TEZZ CONNECT
+      const body = `# TEZZ CONNECT
 
 TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet Knowledge Hub. It helps people measure their browser-to-edge connection, understand network behaviour, and troubleshoot everyday connectivity issues.
 
@@ -334,7 +334,7 @@ TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet 
 - [XML sitemap](https://tezzconnect.online/sitemap.xml)
 - [Robots policy](https://tezzconnect.online/robots.txt)
 - [About and privacy information](https://tezzconnect.online/about)
-"
+`
       return new Response(request.method === "HEAD" ? null : body, { status: 200, headers: { ...noStore, "Content-Type": "text/markdown; charset=utf-8" } })
     }
 
