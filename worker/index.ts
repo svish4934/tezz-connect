@@ -37,7 +37,8 @@ function decodeBase64Url(value: string): Uint8Array {
 
 async function verifyCloudflareAccess(request: Request, env: Env): Promise<boolean> {
   const domainValue = env.CF_ACCESS_TEAM_DOMAIN ?? ""
-  const domain = domainValue.replace("https://", "").replace("http://", "").replace(/\/$/, "")
+  const cleanDomain = domainValue.replace("https://", "").replace("http://", "")
+  const domain = cleanDomain.endsWith("/") ? cleanDomain.slice(0, -1) : cleanDomain
   const audience = env.CF_ACCESS_AUD
   const token = request.headers.get("CF-Access-Jwt-Assertion")
   if (!domain || !audience || !token) return false
@@ -89,7 +90,7 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
   try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
   if (!body.id || body.id.length > 80 || !body.name || body.name.trim().length > 120 ||
       !body.url || body.url.length > 2048 || !body.image || body.image.length > 180000 ||
-      !body.image.startsWith("data:image/webp;base64,") || !/^[A-Za-z0-9+/=]+$/.test(body.image.slice(22))) {
+      !body.image.startsWith("data:image/webp;base64,") || !/^[A-Za-z0-9+/=]+$/.test(body.image.slice(23))) {
     return affiliateJson({ ok: false, message: "Check the product name, Amazon URL and compressed WebP image (maximum 150 KB)." }, 400)
   }
   let productUrl: URL
