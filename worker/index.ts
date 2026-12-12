@@ -937,34 +937,26 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       `
       if (isCrawler) {
         // Serve a complete crawlable document instead of mutating the static SPA shell.
-        const html = '<!doctype html>
+        const html = `<!doctype html>
 <html lang="en">
 <head>
-' +
-          '  <meta charset="UTF-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-' +
-          '  <meta name="theme-color" content="#090f1f" />
-  <title>' + title + '</title>
-' +
-          '  <meta name="description" content="' + description + '" />
-  <link rel="canonical" href="' + canonical + '" />
-' +
-          '  <meta property="og:type" content="website" />
-  <meta property="og:title" content="' + title + '" />
-' +
-          '  <meta property="og:description" content="' + description + '" />
-  <meta property="og:url" content="' + canonical + '" />
-' +
-          '  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="' + title + '" />
-' +
-          '  <meta name="twitter:description" content="' + description + '" />
-  <style>' + fallbackStyles + '</style>
-' +
-          '</head>
-<body>' + fallback + '</body>
-</html>'
+  <meta name="theme-color" content="#090f1f" />
+  <title>${title}</title>
+  <meta name="description" content="${description}" />
+  <link rel="canonical" href="${canonical}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${title}" />
+  <meta property="og:description" content="${description}" />
+  <meta property="og:url" content="${canonical}" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="${title}" />
+  <meta name="twitter:description" content="${description}" />
+  <style>${fallbackStyles}</style>
+</head>
+<body>${fallback}</body>
+</html>`
         return new Response(html, { status: 200, headers: {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-store",
