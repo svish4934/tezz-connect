@@ -6901,3 +6901,36 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .throughput-pattern-metrics b{color:#e5effb;font-weight:700}
 .throughput-pattern-disclaimer{margin:14px 0 0;padding-top:12px;border-top:1px solid #22344a;font-size:11px;line-height:1.7;color:#8292a8}
 @media(max-width:720px){.throughput-diagnostics-panel{padding:18px 14px}.throughput-pattern-grid{grid-template-columns:1fr}.throughput-pattern-card>p{min-height:0}.throughput-pattern-meta{flex-direction:column}}
+
+
+/* Light theme alignment for Smart interval-throughput diagnostics.
+   Keep component structure and diagnostic behaviour unchanged. */
+.throughput-diagnostics-panel{
+  border-color:#E4E4E7;
+  background:linear-gradient(145deg,#FFFFFF 0%,#FFF7ED 100%);
+  box-shadow:0 8px 24px rgba(24,24,27,.045);
+}
+.throughput-diagnostics-panel .throughput-diagnostics-heading h3{color:#18181B}
+.throughput-diagnostics-panel .throughput-diagnostics-heading p{color:#52525B}
+.throughput-diagnostics-panel .throughput-diagnostics-heading .doctor-symbol{
+  background:#EFF6FF;
+  color:#EF4444;
+}
+.throughput-diagnostics-panel .section-kicker{color:#52525B}
+.throughput-diagnostics-panel .throughput-pattern-card{
+  border-color:#E4E4E7;
+  background:#FFFFFF;
+  box-shadow:0 2px 8px rgba(24,24,27,.035);
+}
+.throughput-diagnostics-panel .throughput-pattern-card>strong{color:#18181B}
+.throughput-diagnostics-panel .throughput-pattern-card>p{color:#52525B}
+.throughput-diagnostics-panel .throughput-pattern-meta{
+  border-top-color:#E4E4E7;
+  color:#B45309;
+}
+.throughput-diagnostics-panel .throughput-pattern-metrics span{color:#52525B}
+.throughput-diagnostics-panel .throughput-pattern-metrics b{color:#18181B}
+.throughput-diagnostics-panel .throughput-pattern-disclaimer{
+  border-top-color:#E4E4E7;
+  color:#52525B;
+}
