@@ -1946,7 +1946,7 @@ function App() {
                   </div>
                 </article>
                 <article className="tezz-affiliate-product">
-                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/TL-SG1005D(UN)80-1000x750pxnormal_1556099758358L.jpg" alt="TP-Link TL-SG1005D 5-port Gigabit Ethernet switch" loading="lazy"/></div>
+                  <div className="tezz-affiliate-photo"><img src="https://www.allithypermarket.com.my/cdn/shop/files/TP-Link_TL-SG1005D_5-Port_Gigabit_Desktop_Switch.png?v=1740728152" alt="TP-Link TL-SG1005D 5-port Gigabit Ethernet switch" loading="lazy"/></div>
                   <div className="tezz-affiliate-details">
                     <span className="tezz-affiliate-label">Wired networking</span>
                     <h3>TP-Link 5-Port Gigabit Switch</h3>
@@ -1955,7 +1955,7 @@ function App() {
                   </div>
                 </article>
                 <article className="tezz-affiliate-product">
-                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/TL-SG105E_UN_5.0_01_normal_1573710910199r.jpg?tezz=product" alt="TP-Link TL-SG105E 5-Port Gigabit Easy Smart Switch" loading="lazy"/></div>
+                  <div className="tezz-affiliate-photo"><img src="https://platincdn.com/3393/pictures/ARHQQ125732_tp-link-sg105e-5-port-gigabit-easy-sma.png" alt="TP-Link TL-SG105E 5-Port Gigabit Easy Smart Switch" loading="lazy"/></div>
                   <div className="tezz-affiliate-details">
                     <span className="tezz-affiliate-label peach">Smart networking</span>
                     <h3>TP-Link TL-SG105E Easy Smart Switch</h3>
@@ -1964,7 +1964,7 @@ function App() {
                   </div>
                 </article>
                 <article className="tezz-affiliate-product">
-                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/2_normal_1557038856362v.jpg" alt="TP-Link UE300 USB 3.0 to Gigabit Ethernet adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-photo"><img src="https://img.yec.tw/zp/MerchandiseImages/A59BCFD38D-Product-17467887.jpg" alt="TP-Link UE300 USB 3.0 to Gigabit Ethernet adapter" loading="lazy"/></div>
                   <div className="tezz-affiliate-details">
                     <span className="tezz-affiliate-label">Wired connectivity</span>
                     <h3>TP-Link UE300 USB 3.0 Ethernet Adapter</h3>
@@ -1973,7 +1973,7 @@ function App() {
                   </div>
                 </article>
                 <article className="tezz-affiliate-product">
-                  <div className="tezz-affiliate-photo"><img src="https://zebronics.com/cdn/shop/files/ZEB-CTE100-1.jpg?v=1712048102" alt="Zebronics Zeb-CTE100 USB-C to RJ45 Gigabit Ethernet adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-photo"><img src="https://zebronics.com/cdn/shop/products/ZEB-CTE100-pic1.jpg?v=1621059087&width=2048" alt="Zebronics Zeb-CTE100 USB-C to RJ45 Gigabit Ethernet adapter" loading="lazy"/></div>
                   <div className="tezz-affiliate-details">
                     <span className="tezz-affiliate-label peach">USB-C networking</span>
                     <h3>Zebronics Zeb-CTE100 Type-C Ethernet Adapter</h3>
@@ -1982,7 +1982,7 @@ function App() {
                   </div>
                 </article>
                 <article className="tezz-affiliate-product">
-                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-T2U-Plus_EU_1.0_01_normal_1547190016631t.jpg" alt="TP-Link Archer T2U Plus AC600 high gain USB Wi-Fi adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-photo"><img src="https://manualsinfo.ru/images/basic_image/TP-Link_Archer_T2U_Plus.jpg" alt="TP-Link Archer T2U Plus AC600 high gain USB Wi-Fi adapter" loading="lazy"/></div>
                   <div className="tezz-affiliate-details">
                     <span className="tezz-affiliate-label">Wireless connectivity</span>
                     <h3>TP-Link Archer T2U Plus AC600 Wi-Fi Adapter</h3>
@@ -1991,7 +1991,7 @@ function App() {
                   </div>
                 </article>
                 <article className="tezz-affiliate-product">
-                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer_T3U_Plus(EU)_1.0_01_normal_1583734764040n.jpg" alt="TP-Link Archer T3U Plus AC1300 high gain USB Wi-Fi adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-photo"><img src="https://fortpro.uz/uploads/product/archert3uplus_eu_1001large_1585554923234n.jpg" alt="TP-Link Archer T3U Plus AC1300 high gain USB Wi-Fi adapter" loading="lazy"/></div>
                   <div className="tezz-affiliate-details">
                     <span className="tezz-affiliate-label peach">Wireless connectivity</span>
                     <h3>TP-Link Archer T3U Plus AC1300 Wi-Fi Adapter</h3>
