@@ -15,8 +15,8 @@ interface Env {
   TRANSFER_RATE_LIMITER: RateLimitBinding
   BENCHMARK_RATE_LIMITER: RateLimitBinding
   BENCHMARKS_DB: D1Database
-  CF_ACCESS_TEAM_DOMAIN?: string
-  CF_ACCESS_AUD?: string
+  AFFILIATE_ADMIN_PASSWORD?: string
+  AFFILIATE_SESSION_SECRET?: string
 }
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
@@ -28,6 +28,82 @@ function json(message: string, status = 200) {
   })
 }
 
+type AffiliateSessionPayload = { exp: number }
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = ""
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")
+}
+
+function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  let diff = a.length ^ b.length
+  const length = Math.max(a.length, b.length)
+  for (let i = 0; i < length; i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0)
+  return diff === 0
+}
+
+async function hmac(value: string, secret: string): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)))
+}
+
+function cookieValue(request: Request, name: string): string | null {
+  const cookie = request.headers.get("Cookie") ?? ""
+  for (const part of cookie.split(";")) {
+    const index = part.indexOf("=")
+    if (index > 0 && part.slice(0, index).trim() === name) return part.slice(index + 1).trim()
+  }
+  return null
+}
+
+async function hasAffiliateSession(request: Request, env: Env): Promise<boolean> {
+  const secret = env.AFFILIATE_SESSION_SECRET ?? ""
+  const token = cookieValue(request, "tezz_affiliate_session")
+  if (secret.length < 32 || !token) return false
+  try {
+    const [payloadPart, signaturePart, extra] = token.split(".")
+    if (!payloadPart || !signaturePart || extra) return false
+    const expected = await hmac(payloadPart, secret)
+    if (!constantTimeEqual(expected, decodeBase64Url(signaturePart))) return false
+    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(payloadPart))) as AffiliateSessionPayload
+    return Number.isInteger(payload.exp) && payload.exp > Math.floor(Date.now() / 1000)
+  } catch { return false }
+}
+
+function sameOrigin(request: Request): boolean {
+  return request.headers.get("Origin") === "https://tezzconnect.online"
+}
+
+async function handleAffiliateSession(request: Request, env: Env): Promise<Response> {
+  if (request.method === "GET") {
+    return affiliateJson({ ok: true, authenticated: await hasAffiliateSession(request, env) })
+  }
+  if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+  if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
+  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown"
+  const limit = await env.API_RATE_LIMITER.limit({ key: "affiliate-login:" + ip })
+  if (!limit.success) return affiliateJson({ ok: false, message: "Too many login attempts. Try again later." }, 429)
+  const password = env.AFFILIATE_ADMIN_PASSWORD ?? ""
+  const secret = env.AFFILIATE_SESSION_SECRET ?? ""
+  if (password.length < 16 || secret.length < 32) return affiliateJson({ ok: false, message: "Affiliate manager secrets are not configured." }, 503)
+  let body: { password?: string; action?: string }
+  try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
+  if (body.action === "logout") {
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...noStore, "Content-Type": "application/json; charset=utf-8", "Set-Cookie": "tezz_affiliate_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict" } })
+  }
+  if (typeof body.password !== "string" || body.password.length > 256) return affiliateJson({ ok: false, message: "Enter your admin password." }, 400)
+  const [expected, supplied] = await Promise.all([
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(password)),
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.password)),
+  ])
+  if (!constantTimeEqual(new Uint8Array(expected), new Uint8Array(supplied))) return affiliateJson({ ok: false, message: "Incorrect password." }, 401)
+  const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 8 * 60 * 60 })))
+  const signature = base64UrlEncode(await hmac(payload, secret))
+  return new Response(JSON.stringify({ ok: true, authenticated: true }), { status: 200, headers: { ...noStore, "Content-Type": "application/json; charset=utf-8", "Set-Cookie": "tezz_affiliate_session=" + payload + "." + signature + "; Path=/; Max-Age=28800; Secure; HttpOnly; SameSite=Strict" } })
+}
+
+
 type AffiliateProduct = { id: string; name: string; url: string; image_data: string; position: number; active: number; updated_at: string }
 
 function decodeBase64Url(value: string): Uint8Array {
@@ -35,47 +111,17 @@ function decodeBase64Url(value: string): Uint8Array {
   return Uint8Array.from(binary, char => char.charCodeAt(0))
 }
 
-async function verifyCloudflareAccess(request: Request, env: Env): Promise<boolean> {
-  const domainValue = env.CF_ACCESS_TEAM_DOMAIN ?? ""
-  const cleanDomain = domainValue.replace("https://", "").replace("http://", "")
-  const domain = cleanDomain.endsWith("/") ? cleanDomain.slice(0, -1) : cleanDomain
-  const audience = env.CF_ACCESS_AUD
-  const token = request.headers.get("CF-Access-Jwt-Assertion")
-  if (!domain || !audience || !token) return false
-  try {
-    const parts = token.split(".")
-    if (parts.length !== 3) return false
-    const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0]))) as { alg?: string; kid?: string }
-    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1]))) as { iss?: string; aud?: string[]; exp?: number; nbf?: number }
-    const issuer = "https://" + domain
-    const now = Math.floor(Date.now() / 1000)
-    if (header.alg !== "RS256" || !header.kid || payload.iss !== issuer ||
-        !Array.isArray(payload.aud) || !payload.aud.includes(audience) ||
-        typeof payload.exp !== "number" || payload.exp <= now ||
-        (typeof payload.nbf === "number" && payload.nbf > now)) return false
-    const keysResponse = await fetch(issuer + "/cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } } as RequestInit)
-    if (!keysResponse.ok) return false
-    const keys = await keysResponse.json() as { keys?: JsonWebKey[] }
-    const jwk = keys.keys?.find(key => (key as JsonWebKey & { kid?: string }).kid === header.kid)
-    if (!jwk) return false
-    const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"])
-    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, decodeBase64Url(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]))
-  } catch {
-    return false
-  }
-}
-
 function affiliateJson(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { ...noStore, "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "https://tezzconnect.online" } })
 }
 
 async function handleBlogAffiliates(request: Request, env: Env): Promise<Response> {
-  if (!env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD) return affiliateJson({ ok: false, message: "Affiliate manager is not configured yet." }, 503)
   if (request.method === "GET") {
     const rows = await env.BENCHMARKS_DB.prepare("SELECT id,name,url,image_data,position FROM blog_affiliate_products WHERE active=1 ORDER BY position ASC, updated_at DESC").all<Omit<AffiliateProduct, "active" | "updated_at">>()
     return affiliateJson({ ok: true, products: rows.results.map(row => ({ id: row.id, name: row.name, url: row.url, image: row.image_data, position: row.position })) })
   }
-  if (!await verifyCloudflareAccess(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+  if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+  if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
   if (request.method === "DELETE") {
     let body: { id?: string }
     try { body = await request.json() as { id?: string } } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
@@ -112,12 +158,13 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
 const app: ExportedHandler<Env> = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (url.pathname === "/api/blog-affiliates/session") return handleAffiliateSession(request, env)
     if (url.pathname === "/api/blog-affiliates") {
       if (request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
       return handleBlogAffiliates(request, env)
     }
     if (url.pathname === "/affiliate-admin" || url.pathname === "/affiliate-admin/") {
-      if (!await verifyCloudflareAccess(request, env)) return new Response("Authentication required. Sign in through Cloudflare Access.", { status: 401, headers: { ...noStore, "Content-Type": "text/plain; charset=utf-8" } })
+      if (!await hasAffiliateSession(request, env)) return env.ASSETS.fetch(new Request(new URL("/affiliate-admin/index.html", url.origin), request))
       return env.ASSETS.fetch(new Request(new URL("/affiliate-admin/index.html", url.origin), request))
     }
     // Consolidate HTTP and www variants onto the single HTTPS canonical host.
@@ -245,7 +292,49 @@ const app: ExportedHandler<Env> = {
     // Agent discovery files are served explicitly so SPA fallback never returns HTML.
     if (url.pathname === "/llms.txt") {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
-      const body = "# TEZZ CONNECT\n\nTEZZ CONNECT is a free, browser-based internet performance toolkit and Internet Knowledge Hub. It helps people measure their browser-to-edge connection, understand network behaviour, and troubleshoot everyday connectivity issues.\n\n## Main tools\n- [Free internet speed test](https://tezzconnect.online/): measure download and upload throughput, plus browser-based HTTP response timing and variation.\n- [Internet Doctor](https://tezzconnect.online/internet-doctor): investigate slow or unstable connections with practical checks and explanations.\n- [Network tools](https://tezzconnect.online/tools): explore browser-accessible network and connection diagnostics.\n- [Global Network](https://tezzconnect.online/global-network): view aggregate regional measurements from participating TEZZ CONNECT tests when sample thresholds are met.\n- [About TEZZ CONNECT](https://tezzconnect.online/about): read about the project, measurement approach, privacy and limitations.\n\n## Knowledge Hub and guides\n- [Internet Knowledge Hub](https://tezzconnect.online/guides/): browse practical internet, Wi-Fi and networking guides.\n- [Internet speed explained: Mbps, download and upload](https://tezzconnect.online/guides/internet-speed-explained/): understand speed units, throughput and household requirements.\n- [Latency, ping and jitter explained](https://tezzconnect.online/guides/latency-and-jitter/): understand response time, variation and packet loss.\n- [Improve Wi-Fi speed](https://tezzconnect.online/guides/improve-wifi-speed/): practical Wi-Fi placement and troubleshooting advice.\n- [Upload speed explained](https://tezzconnect.online/guides/upload-speed-explained/): understand upstream throughput and common uses.\n- [Internet speed for gaming](https://tezzconnect.online/guides/internet-speed-for-gaming/): understand latency, jitter, packet loss and stable gameplay.\n- [What is the internet?](https://tezzconnect.online/guides/what-is-the-internet/): learn how devices and networks connect.\n- [How the internet works](https://tezzconnect.online/guides/how-the-internet-works/): follow a website request across a network.\n- [Internet connection troubleshooter](https://tezzconnect.online/guides/connection-troubleshooter/): work through common connection symptoms.\n- [Home network planner](https://tezzconnect.online/guides/home-network-planner/): explore router, mesh, access point and Ethernet layouts.\n- [Networking buying guides](https://tezzconnect.online/guides/networking-buying-guides/): understand routers, mesh systems, extenders and switches.\n- [Interactive network lab](https://tezzconnect.online/guides/interactive-network-lab/): explore network behaviour through interactive examples.\n- [Internet learning roadmap](https://tezzconnect.online/guides/internet-learning-roadmap/): follow a structured beginner-to-advanced learning path.\n- [Networking glossary](https://tezzconnect.online/guides/networking-glossary/): look up common internet and networking terms.\n- [Home Wi-Fi security checkup](https://tezzconnect.online/guides/wifi-security-checkup/): review common router and wireless security settings.\n- [Wi-Fi signal simulator](https://tezzconnect.online/guides/wifi-signal-simulator/): explore illustrative router placement and signal conditions.\n\n## Measurement methodology and limitations\n- Download and upload measurements run in the visitor's browser against TEZZ CONNECT endpoints. They estimate throughput between that browser/device and the TEZZ CONNECT network edge; they are not a guaranteed measurement of every route or service on the public internet.\n- Latency and jitter figures use browser-based HTTP request-and-response timing to the TEZZ CONNECT network edge. They are not ICMP ping measurements.\n- Results can vary with device performance, browser activity, Wi-Fi signal and interference, local network use, routing, test server conditions and network congestion.\n- A speed test is a time-specific sample. Repeat tests under comparable conditions before drawing conclusions.\n- Regional benchmark summaries use opt-in completed TEZZ CONNECT tests, require explicit consent, aggregate by country and region, cover a recent seven-day window, and display a region only when at least 30 samples are available.\n- Benchmark data describes participating TEZZ CONNECT tests. It is not a census of all users, ISPs or networks and does not guarantee an individual's service quality.\n- TEZZ CONNECT does not expose a public MCP or autonomous-agent execution API.\n\n## Site discovery\n- [XML sitemap](https://tezzconnect.online/sitemap.xml)\n- [Robots policy](https://tezzconnect.online/robots.txt)\n- [About and privacy information](https://tezzconnect.online/about)\n"
+      const body = `# TEZZ CONNECT
+
+TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet Knowledge Hub. It helps people measure their browser-to-edge connection, understand network behaviour, and troubleshoot everyday connectivity issues.
+
+## Main tools
+- [Free internet speed test](https://tezzconnect.online/): measure download and upload throughput, plus browser-based HTTP response timing and variation.
+- [Internet Doctor](https://tezzconnect.online/internet-doctor): investigate slow or unstable connections with practical checks and explanations.
+- [Network tools](https://tezzconnect.online/tools): explore browser-accessible network and connection diagnostics.
+- [Global Network](https://tezzconnect.online/global-network): view aggregate regional measurements from participating TEZZ CONNECT tests when sample thresholds are met.
+- [About TEZZ CONNECT](https://tezzconnect.online/about): read about the project, measurement approach, privacy and limitations.
+
+## Knowledge Hub and guides
+- [Internet Knowledge Hub](https://tezzconnect.online/guides/): browse practical internet, Wi-Fi and networking guides.
+- [Internet speed explained: Mbps, download and upload](https://tezzconnect.online/guides/internet-speed-explained/): understand speed units, throughput and household requirements.
+- [Latency, ping and jitter explained](https://tezzconnect.online/guides/latency-and-jitter/): understand response time, variation and packet loss.
+- [Improve Wi-Fi speed](https://tezzconnect.online/guides/improve-wifi-speed/): practical Wi-Fi placement and troubleshooting advice.
+- [Upload speed explained](https://tezzconnect.online/guides/upload-speed-explained/): understand upstream throughput and common uses.
+- [Internet speed for gaming](https://tezzconnect.online/guides/internet-speed-for-gaming/): understand latency, jitter, packet loss and stable gameplay.
+- [What is the internet?](https://tezzconnect.online/guides/what-is-the-internet/): learn how devices and networks connect.
+- [How the internet works](https://tezzconnect.online/guides/how-the-internet-works/): follow a website request across a network.
+- [Internet connection troubleshooter](https://tezzconnect.online/guides/connection-troubleshooter/): work through common connection symptoms.
+- [Home network planner](https://tezzconnect.online/guides/home-network-planner/): explore router, mesh, access point and Ethernet layouts.
+- [Networking buying guides](https://tezzconnect.online/guides/networking-buying-guides/): understand routers, mesh systems, extenders and switches.
+- [Interactive network lab](https://tezzconnect.online/guides/interactive-network-lab/): explore network behaviour through interactive examples.
+- [Internet learning roadmap](https://tezzconnect.online/guides/internet-learning-roadmap/): follow a structured beginner-to-advanced learning path.
+- [Networking glossary](https://tezzconnect.online/guides/networking-glossary/): look up common internet and networking terms.
+- [Home Wi-Fi security checkup](https://tezzconnect.online/guides/wifi-security-checkup/): review common router and wireless security settings.
+- [Wi-Fi signal simulator](https://tezzconnect.online/guides/wifi-signal-simulator/): explore illustrative router placement and signal conditions.
+
+## Measurement methodology and limitations
+- Download and upload measurements run in the visitor's browser against TEZZ CONNECT endpoints. They estimate throughput between that browser/device and the TEZZ CONNECT network edge; they are not a guaranteed measurement of every route or service on the public internet.
+- Latency and jitter figures use browser-based HTTP request-and-response timing to the TEZZ CONNECT network edge. They are not ICMP ping measurements.
+- Results can vary with device performance, browser activity, Wi-Fi signal and interference, local network use, routing, test server conditions and network congestion.
+- A speed test is a time-specific sample. Repeat tests under comparable conditions before drawing conclusions.
+- Regional benchmark summaries use opt-in completed TEZZ CONNECT tests, require explicit consent, aggregate by country and region, cover a recent seven-day window, and display a region only when at least 30 samples are available.
+- Benchmark data describes participating TEZZ CONNECT tests. It is not a census of all users, ISPs or networks and does not guarantee an individual's service quality.
+- TEZZ CONNECT does not expose a public MCP or autonomous-agent execution API.
+
+## Site discovery
+- [XML sitemap](https://tezzconnect.online/sitemap.xml)
+- [Robots policy](https://tezzconnect.online/robots.txt)
+- [About and privacy information](https://tezzconnect.online/about)
+`
       return new Response(request.method === "HEAD" ? null : body, { status: 200, headers: { ...noStore, "Content-Type": "text/markdown; charset=utf-8" } })
     }
 
@@ -267,7 +356,39 @@ const app: ExportedHandler<Env> = {
 
     if (url.pathname === "/robots.txt") {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
-      const body = "User-agent: *\nAllow: /\n\n# AI answer and search discovery crawlers\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Perplexity-User\nAllow: /\n\n# Google-Extended is a control token; allowing it permits Gemini training and non-Search grounding.\nUser-agent: Google-Extended\nAllow: /\n\n# Bing index also supports Microsoft Copilot discovery.\nUser-agent: Bingbot\nAllow: /\n\nSitemap: https://tezzconnect.online/sitemap.xml\nSitemap: https://tezzconnect.online/blog/sitemap.xml\n"
+      const body = `User-agent: *
+Allow: /
+
+# AI answer and search discovery crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# Google-Extended is a control token; allowing it permits Gemini training and non-Search grounding.
+User-agent: Google-Extended
+Allow: /
+
+# Bing index also supports Microsoft Copilot discovery.
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://tezzconnect.online/sitemap.xml
+Sitemap: https://tezzconnect.online/blog/sitemap.xml
+`
       return new Response(request.method === "HEAD" ? null : body, {
         status: 200,
         headers: { ...noStore, "Content-Type": "text/plain; charset=utf-8" },
@@ -816,15 +937,26 @@ const app: ExportedHandler<Env> = {
       `
       if (isCrawler) {
         // Serve a complete crawlable document instead of mutating the static SPA shell.
-        const html = '<!doctype html>\n<html lang="en">\n<head>\n' +
-          '  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
-          '  <meta name="theme-color" content="#090f1f" />\n  <title>' + title + '</title>\n' +
-          '  <meta name="description" content="' + description + '" />\n  <link rel="canonical" href="' + canonical + '" />\n' +
-          '  <meta property="og:type" content="website" />\n  <meta property="og:title" content="' + title + '" />\n' +
-          '  <meta property="og:description" content="' + description + '" />\n  <meta property="og:url" content="' + canonical + '" />\n' +
-          '  <meta name="twitter:card" content="summary" />\n  <meta name="twitter:title" content="' + title + '" />\n' +
-          '  <meta name="twitter:description" content="' + description + '" />\n  <style>' + fallbackStyles + '</style>\n' +
-          '</head>\n<body>' + fallback + '</body>\n</html>'
+        const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090f1f" />
+  <title>${title}</title>
+  <meta name="description" content="${description}" />
+  <link rel="canonical" href="${canonical}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${title}" />
+  <meta property="og:description" content="${description}" />
+  <meta property="og:url" content="${canonical}" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="${title}" />
+  <meta name="twitter:description" content="${description}" />
+  <style>${fallbackStyles}</style>
+</head>
+<body>${fallback}</body>
+</html>`
         return new Response(html, { status: 200, headers: {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-store",

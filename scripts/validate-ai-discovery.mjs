@@ -19,9 +19,10 @@ assert.match(worker, /url\.pathname === "\/llms-full\.txt"/, "Worker must explic
 assert.match(worker, /return env\.ASSETS\.fetch\(request\)/, "Worker must serve the static full index asset");
 
 const robotsHandler = worker.slice(worker.indexOf('if (url.pathname === "/robots.txt")'));
-const bodyMatch = robotsHandler.match(/const body = ("(?:\\.|[^"\\])*")/);
+const bodyMatch = robotsHandler.match(/const body = (`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*")/);
 assert.ok(bodyMatch, "Worker robots handler must define its plain-text body");
-assert.equal(JSON.parse(bodyMatch[1]), robots, "Worker and static robots.txt must match exactly");
+const workerRobotsBody = bodyMatch[1].startsWith("`") ? bodyMatch[1].slice(1, -1) : JSON.parse(bodyMatch[1]);
+assert.equal(workerRobotsBody, robots, "Worker and static robots.txt must match exactly");
 
 assert.match(full, /## Knowledge Hub guides/);
 assert.match(full, /## Blog articles/);
