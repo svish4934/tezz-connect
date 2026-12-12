@@ -1963,6 +1963,15 @@ function App() {
                     <a href="https://link.amazon/B0dHNC7Vm" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
                   </div>
                 </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/TL-SG105E_UN_5.0_01_normal_1573710910199r.jpg" alt="TP-Link TL-SG105E 5-Port Gigabit Easy Smart Switch" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Smart networking</span>
+                    <h3>TP-Link TL-SG105E Easy Smart Switch</h3>
+                    <p>Five Gigabit ports with QoS, VLAN, IGMP Snooping and web-based management.</p>
+                    <a href="https://link.amazon/B0eQPZWjO" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
               </div>
               <p className="tezz-bottom-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
             </section>
