@@ -1856,6 +1856,10 @@ function App() {
                 <div className="tezz-affiliate-photo"><img src="https://cdn.cs.1worldsync.com/fb/f1/fbf1f4e3-fb1f-47b6-9bc6-e2d8acec9976.jpg" alt="Tenda AC10 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Alternative</span><h3>Tenda AC10 AC1200</h3><p>Dual-band gigabit router for compatible home networks.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
+              <article className="tezz-affiliate-product">
+                <div className="tezz-affiliate-photo"><img src="https://cuzorlabs.com/cdn/shop/files/12v2a-2.avif?v=1794396826&width=1110" alt="Cuzor Mini UPS 12V 2A router backup" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Power backup</span><h3>Cuzor Mini UPS 12V 2A</h3><p>Router backup with 2 × 2,900 mAh cells; claimed up to 5 hours.</p><a href="https://link.amazon/B05nAiqQR" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
                 <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
@@ -1867,6 +1871,10 @@ function App() {
               <article className="tezz-affiliate-product" aria-hidden="true">
                 <div className="tezz-affiliate-photo"><img src="https://cdn.cs.1worldsync.com/fb/f1/fbf1f4e3-fb1f-47b6-9bc6-e2d8acec9976.jpg" alt="" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Alternative</span><h3>Tenda AC10 AC1200</h3><p>Dual-band gigabit router for compatible home networks.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
+              <article className="tezz-affiliate-product" aria-hidden="true">
+                <div className="tezz-affiliate-photo"><img src="https://cuzorlabs.com/cdn/shop/files/12v2a-2.avif?v=1794396826&width=1110" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Power backup</span><h3>Cuzor Mini UPS 12V 2A</h3><p>Router backup with 2 × 2,900 mAh cells; claimed up to 5 hours.</p><a href="https://link.amazon/B05nAiqQR" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
               </article>
               </div>
             </div>
