@@ -1920,6 +1920,106 @@ function App() {
                 <a href="/measurement-methodology/"><strong>How the speed test works</strong><span>Read the measurement method, test conditions, data use and limitations behind every result.</span><i>Read the methodology →</i></a>
               </div>
             </nav>
+            <section className="tezz-bottom-affiliate" aria-labelledby="tezz-bottom-affiliate-title">
+              <div className="homepage-section-heading">
+                <span className="section-kicker">TEZZ CONNECT PICKS</span>
+                <h2 id="tezz-bottom-affiliate-title">Internet essentials &amp; Wi-Fi accessories</h2>
+                <p>Useful products to keep your home network connected and reliable.</p>
+              </div>
+              <div className="tezz-bottom-affiliate-grid" aria-label="Recommended internet accessories">
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://cuzorlabs.com/cdn/shop/files/12v2a-2.avif?v=1794396826&width=1110" alt="Cuzor Mini UPS 12V 2A router backup" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Power backup</span>
+                    <h3>Cuzor Mini UPS 12V 2A</h3>
+                    <p>Router backup with 2 × 2,900 mAh cells; claimed up to 5 hours.</p>
+                    <a href="https://link.amazon/B05nAiqQR" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://cuzorlabs.com/cdn/shop/files/12v2.5-1.avif?v=1794397820&width=1110" alt="Cuzor Mini UPS for 12V routers up to 2.5A" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Power backup</span>
+                    <h3>Cuzor Mini UPS 12V 2.5A</h3>
+                    <p>Router backup with 2 × 2,900 mAh cells; supports compatible 12V routers up to 2.5A.</p>
+                    <a href="https://link.amazon/B0hs2z4xQ" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://www.allithypermarket.com.my/cdn/shop/files/TP-Link_TL-SG1005D_5-Port_Gigabit_Desktop_Switch.png?v=1740728152" alt="TP-Link TL-SG1005D 5-port Gigabit Ethernet switch" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label">Wired networking</span>
+                    <h3>TP-Link 5-Port Gigabit Switch</h3>
+                    <p>Five Gigabit Ethernet ports, fanless design and plug-and-play setup.</p>
+                    <a href="https://link.amazon/B0dHNC7Vm" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://platincdn.com/3393/pictures/ARHQQ125732_tp-link-sg105e-5-port-gigabit-easy-sma.png" alt="TP-Link TL-SG105E 5-Port Gigabit Easy Smart Switch" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Smart networking</span>
+                    <h3>TP-Link TL-SG105E Easy Smart Switch</h3>
+                    <p>Five Gigabit ports with QoS, VLAN, IGMP Snooping and web-based management.</p>
+                    <a href="https://link.amazon/B0eQPZWjO" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://img.yec.tw/zp/MerchandiseImages/A59BCFD38D-Product-17467887.jpg" alt="TP-Link UE300 USB 3.0 to Gigabit Ethernet adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label">Wired connectivity</span>
+                    <h3>TP-Link UE300 USB 3.0 Ethernet Adapter</h3>
+                    <p>Portable plug-and-play Gigabit Ethernet adapter for compatible laptops and desktops.</p>
+                    <a href="https://link.amazon/B0a0FjGCA" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://zebronics.com/cdn/shop/products/ZEB-CTE100-pic1.jpg?v=1621059087&width=2048" alt="Zebronics Zeb-CTE100 USB-C to RJ45 Gigabit Ethernet adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">USB-C networking</span>
+                    <h3>Zebronics Zeb-CTE100 Type-C Ethernet Adapter</h3>
+                    <p>USB-C to RJ45 wired network adapter with speeds up to 1,000 Mbps.</p>
+                    <a href="https://link.amazon/B0drazCE1" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://manualsinfo.ru/images/basic_image/TP-Link_Archer_T2U_Plus.jpg" alt="TP-Link Archer T2U Plus AC600 high gain USB Wi-Fi adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label">Wireless connectivity</span>
+                    <h3>TP-Link Archer T2U Plus AC600 Wi-Fi Adapter</h3>
+                    <p>Dual-band USB Wi-Fi adapter with an external high-gain antenna.</p>
+                    <a href="https://link.amazon/B063rmTZK" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://fortpro.uz/uploads/product/archert3uplus_eu_1001large_1585554923234n.jpg" alt="TP-Link Archer T3U Plus AC1300 high gain USB Wi-Fi adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Wireless connectivity</span>
+                    <h3>TP-Link Archer T3U Plus AC1300 Wi-Fi Adapter</h3>
+                    <p>Dual-band AC1300 USB 3.0 Wi-Fi adapter with a high-gain external antenna.</p>
+                    <a href="https://link.amazon/B00g3Izsc" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://grabato-images.s3.ap-south-1.amazonaws.com/products/Gtb00K/primary.webp" alt="Lenovo Idea Tab Smartchoice 11-inch tablet in Luna Grey" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Smart devices</span>
+                    <h3>Lenovo Idea Tab Smartchoice 11-inch</h3>
+                    <p>2.5K 90Hz display, 8GB RAM, 256GB storage and four Dolby Atmos speakers.</p>
+                    <a href="https://link.amazon/B08Cojnm3" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://www.oneplus.in/content/dam/oneplus/2025/specs/pad-lite/images/Aero_Blue.png" alt="OnePlus Pad Lite Aero Blue 11-inch tablet" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label">Smart devices</span>
+                    <h3>OnePlus Pad Lite 11-inch Wi-Fi + LTE</h3>
+                    <p>8GB RAM, 128GB storage, 90Hz display, quad speakers and 9,340mAh battery.</p>
+                    <a href="https://link.amazon/B0iR71ip7" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+              </div>
+              <p className="tezz-bottom-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
+            </section>
           </section>
           )}
           <footer className="tezz-site-footer">
