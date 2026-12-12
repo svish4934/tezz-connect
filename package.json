@@ -17,8 +17,7 @@
     "test:consent": "node scripts/validate-consent.mjs",
     "test:csp-reporting": "node scripts/validate-csp-reporting.mjs",
     "test:ai-discovery": "node scripts/validate-ai-discovery.mjs",
-    "test:blog-links": "node scripts/validate-blog-links.mjs",
-    "test:throughput-diagnostics": "node scripts/throughput-diagnostics.test.mjs"
+    "test:blog-links": "node scripts/validate-blog-links.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
