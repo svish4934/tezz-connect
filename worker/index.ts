@@ -356,7 +356,7 @@ TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet 
 
     if (url.pathname === "/robots.txt") {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { ...noStore, "Allow": "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" } })
-      const body = "User-agent: *
+      const body = `User-agent: *
 Allow: /
 
 # AI answer and search discovery crawlers
@@ -388,7 +388,7 @@ Allow: /
 
 Sitemap: https://tezzconnect.online/sitemap.xml
 Sitemap: https://tezzconnect.online/blog/sitemap.xml
-"
+`
       return new Response(request.method === "HEAD" ? null : body, {
         status: 200,
         headers: { ...noStore, "Content-Type": "text/plain; charset=utf-8" },
