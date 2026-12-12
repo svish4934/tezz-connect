@@ -1999,6 +1999,15 @@ function App() {
                     <a href="https://link.amazon/B063rmTZK" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
                   </div>
                 </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_T3U_Plus_01_normal_20190117084215m.jpg" alt="TP-Link Archer T3U Plus AC1300 high gain USB Wi-Fi adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Wireless connectivity</span>
+                    <h3>TP-Link Archer T3U Plus AC1300 Wi-Fi Adapter</h3>
+                    <p>Dual-band AC1300 USB 3.0 Wi-Fi adapter with a high-gain external antenna.</p>
+                    <a href="https://link.amazon/B00g3Izsc" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
               </div>
               <p className="tezz-bottom-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
             </section>
