@@ -36,7 +36,7 @@ function decodeBase64Url(value: string): Uint8Array {
 }
 
 async function verifyCloudflareAccess(request: Request, env: Env): Promise<boolean> {
-  const domain = env.CF_ACCESS_TEAM_DOMAIN?.replace(/^https?:\\/\\//, "").replace(/\\/$/, "")
+  const domain = env.CF_ACCESS_TEAM_DOMAIN?.replace(/^https?:\/\//, "").replace(/\/$/, "")
   const audience = env.CF_ACCESS_AUD
   const token = request.headers.get("CF-Access-Jwt-Assertion")
   if (!domain || !audience || !token) return false
@@ -88,12 +88,12 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
   try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
   if (!body.id || body.id.length > 80 || !body.name || body.name.trim().length > 120 ||
       !body.url || body.url.length > 2048 || !body.image || body.image.length > 180000 ||
-      !/^data:image\\/webp;base64,[A-Za-z0-9+/=]+$/.test(body.image)) {
+      !/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(body.image)) {
     return affiliateJson({ ok: false, message: "Check the product name, Amazon URL and compressed WebP image (maximum 150 KB)." }, 400)
   }
   let productUrl: URL
   try { productUrl = new URL(body.url) } catch { return affiliateJson({ ok: false, message: "Invalid product URL." }, 400) }
-  if (productUrl.protocol !== "https:" || !/(^|\\.)amazon\\.(in|com)$/i.test(productUrl.hostname)) return affiliateJson({ ok: false, message: "Use a valid HTTPS Amazon.in or Amazon.com product link." }, 400)
+  if (productUrl.protocol !== "https:" || !/(^|\.)amazon\.(in|com)$/i.test(productUrl.hostname)) return affiliateJson({ ok: false, message: "Use a valid HTTPS Amazon.in or Amazon.com product link." }, 400)
   const existing = await env.BENCHMARKS_DB.prepare("SELECT id FROM blog_affiliate_products WHERE id=?").bind(body.id).all<{id:string}>()
   const now = new Date().toISOString()
   if (existing.results.length) {
@@ -958,7 +958,7 @@ const app: ExportedHandler<Env> = {
           "publisher": { "@id": "https://tezzconnect.online/#organization" },
         }
         const pageSchemaHtml = '<script type="application/ld+json">' +
-          JSON.stringify(pageSchema).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026") +
+          JSON.stringify(pageSchema).replace(/</g, "\u003c").replace(/>/g, "\u003e").replace(/&/g, "\u0026") +
           '</script>'
         const localizedResponse = new HTMLRewriter()
           .on("html", { element(element) {
