@@ -119,7 +119,8 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
     const rows = await env.BENCHMARKS_DB.prepare("SELECT id,name,url,image_data,position FROM blog_affiliate_products WHERE active=1 ORDER BY position ASC, updated_at DESC").all<Omit<AffiliateProduct, "active" | "updated_at">>()
     return affiliateJson({ ok: true, products: rows.results.map(row => ({ id: row.id, name: row.name, url: row.url, image: row.image_data, position: row.position })) })
   }
-  if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)\n  if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
+  if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+  if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
   if (request.method === "DELETE") {
     let body: { id?: string }
     try { body = await request.json() as { id?: string } } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
