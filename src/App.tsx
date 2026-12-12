@@ -1786,7 +1786,7 @@ function App() {
             <div className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations">
               <div className="tezz-affiliate-track">
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
@@ -1798,7 +1798,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Alternative</span><h3>Tenda AC10 AC1200</h3><p>Dual-band gigabit router for compatible home networks.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
