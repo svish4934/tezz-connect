@@ -95,7 +95,7 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
   }
   let productUrl: URL
   try { productUrl = new URL(body.url) } catch { return affiliateJson({ ok: false, message: "Invalid product URL." }, 400) }
-  if (productUrl.protocol !== "https:" || !(productUrl.hostname === "amazon.in" || productUrl.hostname === "www.amazon.in" || productUrl.hostname.endsWith(".amazon.in") || productUrl.hostname === "amazon.com" || productUrl.hostname === "www.amazon.com" || productUrl.hostname.endsWith(".amazon.com"))) return affiliateJson({ ok: false, message: "Use a valid HTTPS Amazon.in or Amazon.com product link." }, 400)
+  if (productUrl.protocol !== "https:" || !(productUrl.hostname === "amazon.in" || productUrl.hostname === "www.amazon.in" || productUrl.hostname.endsWith(".amazon.in") || productUrl.hostname === "amazon.com" || productUrl.hostname === "www.amazon.com" || productUrl.hostname.endsWith(".amazon.com") || productUrl.hostname === "link.amazon" || productUrl.hostname.endsWith(".link.amazon") || productUrl.hostname === "amzn.to")) return affiliateJson({ ok: false, message: "Use a valid HTTPS Amazon.in or Amazon.com product link." }, 400)
   const existing = await env.BENCHMARKS_DB.prepare("SELECT id FROM blog_affiliate_products WHERE id=?").bind(body.id).all<{id:string}>()
   const now = new Date().toISOString()
   if (existing.results.length) {
