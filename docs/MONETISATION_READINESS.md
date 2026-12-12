@@ -19,6 +19,16 @@ Support affiliate revenue and Google AdSense without coupling either system to t
 - No verified live Amazon Associates, Awin, or DigitalOcean affiliate tracking IDs or live tracking URLs were found in the files reviewed for this audit.
 - No verified affiliate click-event endpoint or affiliate product-link registry was found in the files reviewed for this audit.
 
+## Previously discussed programme history
+
+The following is conversation history, not a live account-status verification:
+- **Amazon Associates India:** the owner has stated that this programme was activated. The current tracking ID, approved-site status and account standing still need to be checked in the Amazon dashboard before publishing links.
+- **DigitalOcean Affiliates:** an application/registration sequence was previously started; approval and current status are unverified.
+- **Awin:** publisher registration for TEZZ CONNECT was initiated; no approval or publisher ID was recorded in the earlier discussion.
+- **Hostinger Affiliates:** previously deferred/on hold and is not part of the three-programme initial rollout unless the owner later reopens it.
+
+Do not confuse registration started, application submitted, account activated, and advertiser/programme approval; they are separate states.
+
 ## Current status
 
 | Area | Status | Notes |
