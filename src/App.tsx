@@ -1868,7 +1868,7 @@ function App() {
             <div ref={affiliateViewportRef} className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations" onPointerDown={handleAffiliatePointerDown} onPointerMove={handleAffiliatePointerMove} onPointerUp={handleAffiliatePointerUp} onPointerCancel={handleAffiliatePointerUp} onScroll={handleAffiliateScroll}>
               <div className="tezz-affiliate-track">
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi 5 router. Check the hardware version and ISP compatibility.</p><a href="https://link.amazon/B0gRD5ZzN" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
@@ -1892,7 +1892,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Range extender</span><h3>TP-Link TL-WA850RE N300 Wi-Fi Range Extender</h3><p>2.4 GHz range extender up to 300 Mbps with Ethernet port and Access Point mode.</p><a href="https://link.amazon/B0e3DECm8" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi 5 router. Check the hardware version and ISP compatibility.</p><a href="https://link.amazon/B0gRD5ZzN" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
