@@ -260,3 +260,34 @@ body.tc-blog-home .tb-footer:after{
   content:"";display:block;grid-column:1/-1;height:5px;
   background:linear-gradient(90deg,#FACC15,#FF9E7D,#EF4444);
 }
+
+/* Unified TEZZ CONNECT Blog footer alignment across homepage and article pages. */
+body.tc-blog-home .tb-footer,
+body.tc-blog .tb-footer {
+  box-sizing: border-box !important; width: 100% !important; display: grid !important;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) !important;
+  align-items: start !important; gap: 28px !important;
+  padding: 32px max(24px, calc((100% - 1120px) / 2)) 24px !important; text-align: left !important;
+}
+body.tc-blog-home .tb-footer > div, body.tc-blog .tb-footer > div { min-width: 0 !important; }
+body.tc-blog-home .tb-footer > div:not(:first-child), body.tc-blog .tb-footer > div:not(:first-child) {
+  display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:8px !important;
+}
+body.tc-blog-home .tb-footer .tb-brand, body.tc-blog .tb-footer .tb-brand {
+  display:inline-flex !important; align-items:center !important; gap:9px !important; flex-wrap:wrap !important; text-decoration:none !important;
+}
+body.tc-blog-home .tb-footer p, body.tc-blog .tb-footer p {
+  max-width:360px !important; margin:10px 0 0 !important; line-height:1.55 !important;
+}
+@media(max-width:650px) {
+ body.tc-blog-home .tb-footer, body.tc-blog .tb-footer {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:18px 16px !important; padding:24px 18px 18px !important;
+ }
+ body.tc-blog-home .tb-footer > div:first-child, body.tc-blog .tb-footer > div:first-child { grid-column:1/-1 !important; }
+ body.tc-blog-home .tb-footer > div:not(:first-child), body.tc-blog .tb-footer > div:not(:first-child) { gap:7px !important; }
+ body.tc-blog-home .tb-footer p, body.tc-blog .tb-footer p { max-width:none !important; font-size:11px !important; }
+ body.tc-blog-home .tb-footer > div > strong, body.tc-blog .tb-footer > div > strong { margin-bottom:2px !important; font-size:12px !important; }
+ body.tc-blog-home .tb-footer > div > a:not(.tb-brand), body.tc-blog .tb-footer > div > a:not(.tb-brand) {
+  font-size:11px !important; line-height:1.35 !important; overflow-wrap:anywhere !important;
+ }
+}
