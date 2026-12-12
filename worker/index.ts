@@ -15,8 +15,8 @@ interface Env {
   TRANSFER_RATE_LIMITER: RateLimitBinding
   BENCHMARK_RATE_LIMITER: RateLimitBinding
   BENCHMARKS_DB: D1Database
-  CF_ACCESS_TEAM_DOMAIN?: string
-  CF_ACCESS_AUD?: string
+  AFFILIATE_ADMIN_PASSWORD?: string
+  AFFILIATE_SESSION_SECRET?: string
 }
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
@@ -28,7 +28,82 @@ function json(message: string, status = 200) {
   })
 }
 
-type AffiliateProduct = { id: string; name: string; url: string; image_data: string; position: number; active: number; updated_at: string }
+type AffiliateSessionPayload = { exp: number }
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = ""
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")
+}
+
+function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  let diff = a.length ^ b.length
+  const length = Math.max(a.length, b.length)
+  for (let i = 0; i < length; i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0)
+  return diff === 0
+}
+
+async function hmac(value: string, secret: string): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"])
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)))
+}
+
+function cookieValue(request: Request, name: string): string | null {
+  const cookie = request.headers.get("Cookie") ?? ""
+  for (const part of cookie.split(";")) {
+    const index = part.indexOf("=")
+    if (index > 0 && part.slice(0, index).trim() === name) return part.slice(index + 1).trim()
+  }
+  return null
+}
+
+async function hasAffiliateSession(request: Request, env: Env): Promise<boolean> {
+  const secret = env.AFFILIATE_SESSION_SECRET ?? ""
+  const token = cookieValue(request, "tezz_affiliate_session")
+  if (secret.length < 32 || !token) return false
+  try {
+    const [payloadPart, signaturePart, extra] = token.split(".")
+    if (!payloadPart || !signaturePart || extra) return false
+    const expected = await hmac(payloadPart, secret)
+    if (!constantTimeEqual(expected, decodeBase64Url(signaturePart))) return false
+    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(payloadPart))) as AffiliateSessionPayload
+    return Number.isInteger(payload.exp) && payload.exp > Math.floor(Date.now() / 1000)
+  } catch { return false }
+}
+
+function sameOrigin(request: Request): boolean {
+  return request.headers.get("Origin") === "https://tezzconnect.online"
+}
+
+async function handleAffiliateSession(request: Request, env: Env): Promise<Response> {
+  if (request.method === "GET") {
+    return affiliateJson({ ok: true, authenticated: await hasAffiliateSession(request, env) })
+  }
+  if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+  if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
+  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown"
+  const limit = await env.API_RATE_LIMITER.limit({ key: "affiliate-login:" + ip })
+  if (!limit.success) return affiliateJson({ ok: false, message: "Too many login attempts. Try again later." }, 429)
+  const password = env.AFFILIATE_ADMIN_PASSWORD ?? ""
+  const secret = env.AFFILIATE_SESSION_SECRET ?? ""
+  if (password.length < 16 || secret.length < 32) return affiliateJson({ ok: false, message: "Affiliate manager secrets are not configured." }, 503)
+  let body: { password?: string; action?: string }
+  try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
+  if (body.action === "logout") {
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...noStore, "Content-Type": "application/json; charset=utf-8", "Set-Cookie": "tezz_affiliate_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict" } })
+  }
+  if (typeof body.password !== "string" || body.password.length > 256) return affiliateJson({ ok: false, message: "Enter your admin password." }, 400)
+  const [expected, supplied] = await Promise.all([
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(password)),
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.password)),
+  ])
+  if (!constantTimeEqual(new Uint8Array(expected), new Uint8Array(supplied))) return affiliateJson({ ok: false, message: "Incorrect password." }, 401)
+  const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 8 * 60 * 60 })))
+  const signature = base64UrlEncode(await hmac(payload, secret))
+  return new Response(JSON.stringify({ ok: true, authenticated: true }), { status: 200, headers: { ...noStore, "Content-Type": "application/json; charset=utf-8", "Set-Cookie": "tezz_affiliate_session=" + payload + "." + signature + "; Path=/; Max-Age=28800; Secure; HttpOnly; SameSite=Strict" } })
+}
+
+\ntype AffiliateProduct = { id: string; name: string; url: string; image_data: string; position: number; active: number; updated_at: string }
 
 function decodeBase64Url(value: string): Uint8Array {
   const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "="))
@@ -75,7 +150,7 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
     const rows = await env.BENCHMARKS_DB.prepare("SELECT id,name,url,image_data,position FROM blog_affiliate_products WHERE active=1 ORDER BY position ASC, updated_at DESC").all<Omit<AffiliateProduct, "active" | "updated_at">>()
     return affiliateJson({ ok: true, products: rows.results.map(row => ({ id: row.id, name: row.name, url: row.url, image: row.image_data, position: row.position })) })
   }
-  if (!await verifyCloudflareAccess(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+  if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)\n  if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
   if (request.method === "DELETE") {
     let body: { id?: string }
     try { body = await request.json() as { id?: string } } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
@@ -112,12 +187,12 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
 const app: ExportedHandler<Env> = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
-    if (url.pathname === "/api/blog-affiliates") {
+    if (url.pathname === "/api/blog-affiliates/session") return handleAffiliateSession(request, env)\n    if (url.pathname === "/api/blog-affiliates") {
       if (request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
       return handleBlogAffiliates(request, env)
     }
     if (url.pathname === "/affiliate-admin" || url.pathname === "/affiliate-admin/") {
-      if (!await verifyCloudflareAccess(request, env)) return new Response("Authentication required. Sign in through Cloudflare Access.", { status: 401, headers: { ...noStore, "Content-Type": "text/plain; charset=utf-8" } })
+      if (!await hasAffiliateSession(request, env)) return env.ASSETS.fetch(new Request(new URL("/affiliate-admin/index.html", url.origin), request))
       return env.ASSETS.fetch(new Request(new URL("/affiliate-admin/index.html", url.origin), request))
     }
     // Consolidate HTTP and www variants onto the single HTTPS canonical host.
