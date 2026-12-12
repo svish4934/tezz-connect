@@ -571,7 +571,6 @@ function App() {
   }, [activeTab, benchmarkLoaded, benchmarkLoading])
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [affiliateStickerVisible, setAffiliateStickerVisible] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchPages, setSearchPages] = useState<Array<{ title: string; url: string; keywords: string }>>([
     { title: 'Free Internet Speed Test', url: '/', keywords: 'speed test download upload ping latency' },
@@ -1784,7 +1783,8 @@ function App() {
               <div><span className="section-kicker">TEZZ CONNECT PICKS</span><h2 id="tezz-affiliate-title">Make your Wi-Fi work better</h2><p>Practical equipment picks for stronger home connectivity.</p></div>
               <span className="tezz-affiliate-tag">Recommended Wi-Fi products</span>
             </div>
-            <div className="tezz-affiliate-grid">
+            <div className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations">
+              <div className="tezz-affiliate-track">
               <article className="tezz-affiliate-product">
                 <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-C6_6.0_01_normal_1599645459727j.jpg" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
@@ -1797,6 +1797,19 @@ function App() {
                 <div className="tezz-affiliate-photo"><img src="https://cdn.cs.1worldsync.com/fb/f1/fbf1f4e3-fb1f-47b6-9bc6-e2d8acec9976.jpg" alt="Tenda AC10 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Alternative</span><h3>Tenda AC10 AC1200</h3><p>Dual-band gigabit router for compatible home networks.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
+              <article className="tezz-affiliate-product" aria-hidden="true">
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-C6_6.0_01_normal_1599645459727j.jpg" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              <article className="tezz-affiliate-product" aria-hidden="true">
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/RE200_EU_01_normal_1607995034299l.jpg" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Coverage pick</span><h3>TP-Link RE200 AC750</h3><p>Wi-Fi range extender for areas with weak signal.</p><a href="https://link.amazon/B04dENlQT" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              <article className="tezz-affiliate-product" aria-hidden="true">
+                <div className="tezz-affiliate-photo"><img src="https://cdn.cs.1worldsync.com/fb/f1/fbf1f4e3-fb1f-47b6-9bc6-e2d8acec9976.jpg" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Alternative</span><h3>Tenda AC10 AC1200</h3><p>Dual-band gigabit router for compatible home networks.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
+              </article>
+              </div>
             </div>
             <p className="tezz-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
           </section>
@@ -1872,11 +1885,6 @@ function App() {
             </nav>
           </section>
           )}
-        {activeTab === 'Overview' && affiliateStickerVisible && <aside className="tezz-affiliate-sticker" aria-label="Featured TEZZ CONNECT affiliate pick">
-          <button className="tezz-affiliate-sticker-close" type="button" onClick={() => setAffiliateStickerVisible(false)} aria-label="Dismiss product recommendation">×</button>
-          <img src="https://static.tp-link.com/Archer-C6_6.0_01_normal_1599645459727j.jpg" alt="" loading="lazy"/>
-          <div><span>TEZZ CONNECT PICK</span><strong>Upgrade your home Wi-Fi</strong><small>TP-Link Archer C6 AC1200</small><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener">View product ↗</a></div>
-        </aside>}
           <footer className="tezz-site-footer">
             <div className="tezz-footer-main">
               <div className="tezz-footer-brand"><a className="tezz-logo" href="#tezz-top" onClick={() => navigateTo('Overview')} aria-label="TEZZ CONNECT"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT" /></a><p>Fast, clear insights into your internet connection.</p><small>Made in India</small></div>
