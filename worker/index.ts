@@ -36,7 +36,8 @@ function decodeBase64Url(value: string): Uint8Array {
 }
 
 async function verifyCloudflareAccess(request: Request, env: Env): Promise<boolean> {
-  const domain = env.CF_ACCESS_TEAM_DOMAIN?.replace(/^https?:\/\//, "").replace(/\/$/, "")
+  const domainValue = env.CF_ACCESS_TEAM_DOMAIN ?? ""
+  const domain = domainValue.replace("https://", "").replace("http://", "").replace(/\/$/, "")
   const audience = env.CF_ACCESS_AUD
   const token = request.headers.get("CF-Access-Jwt-Assertion")
   if (!domain || !audience || !token) return false
@@ -88,12 +89,12 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
   try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
   if (!body.id || body.id.length > 80 || !body.name || body.name.trim().length > 120 ||
       !body.url || body.url.length > 2048 || !body.image || body.image.length > 180000 ||
-      !/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(body.image)) {
+      !body.image.startsWith("data:image/webp;base64,") || !/^[A-Za-z0-9+/=]+$/.test(body.image.slice(22))) {
     return affiliateJson({ ok: false, message: "Check the product name, Amazon URL and compressed WebP image (maximum 150 KB)." }, 400)
   }
   let productUrl: URL
   try { productUrl = new URL(body.url) } catch { return affiliateJson({ ok: false, message: "Invalid product URL." }, 400) }
-  if (productUrl.protocol !== "https:" || !/(^|\.)amazon\.(in|com)$/i.test(productUrl.hostname)) return affiliateJson({ ok: false, message: "Use a valid HTTPS Amazon.in or Amazon.com product link." }, 400)
+  if (productUrl.protocol !== "https:" || !(productUrl.hostname === "amazon.in" || productUrl.hostname === "www.amazon.in" || productUrl.hostname.endsWith(".amazon.in") || productUrl.hostname === "amazon.com" || productUrl.hostname === "www.amazon.com" || productUrl.hostname.endsWith(".amazon.com"))) return affiliateJson({ ok: false, message: "Use a valid HTTPS Amazon.in or Amazon.com product link." }, 400)
   const existing = await env.BENCHMARKS_DB.prepare("SELECT id FROM blog_affiliate_products WHERE id=?").bind(body.id).all<{id:string}>()
   const now = new Date().toISOString()
   if (existing.results.length) {
