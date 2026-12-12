@@ -1972,6 +1972,15 @@ function App() {
                     <a href="https://link.amazon/B0eQPZWjO" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
                   </div>
                 </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/UE300_01_normal_20180416064822m.jpg" alt="TP-Link UE300 USB 3.0 to Gigabit Ethernet adapter" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label">Wired connectivity</span>
+                    <h3>TP-Link UE300 USB 3.0 Ethernet Adapter</h3>
+                    <p>Portable plug-and-play Gigabit Ethernet adapter for compatible laptops and desktops.</p>
+                    <a href="https://link.amazon/B0a0FjGCA" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
               </div>
               <p className="tezz-bottom-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
             </section>
