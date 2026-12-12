@@ -2008,6 +2008,15 @@ function App() {
                     <a href="https://link.amazon/B00g3Izsc" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
                   </div>
                 </article>
+                <article className="tezz-affiliate-product">
+                  <div className="tezz-affiliate-photo"><img src="https://grabato-images.s3.ap-south-1.amazonaws.com/products/Gtb00K/primary.webp" alt="Lenovo Idea Tab Smartchoice 11-inch tablet in Luna Grey" loading="lazy"/></div>
+                  <div className="tezz-affiliate-details">
+                    <span className="tezz-affiliate-label peach">Smart devices</span>
+                    <h3>Lenovo Idea Tab Smartchoice 11-inch</h3>
+                    <p>2.5K 90Hz display, 8GB RAM, 256GB storage and four Dolby Atmos speakers.</p>
+                    <a href="https://link.amazon/B08Cojnm3" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
               </div>
               <p className="tezz-bottom-affiliate-disclosure">As an Amazon Associate, TEZZ CONNECT may earn from qualifying purchases at no extra cost to you. <a href="/affiliate-disclosure/">Affiliate disclosure</a>.</p>
             </section>
