@@ -102,7 +102,7 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
     await env.BENCHMARKS_DB.prepare("UPDATE blog_affiliate_products SET name=?,url=?,image_data=?,updated_at=? WHERE id=?").bind(body.name.trim(), productUrl.toString(), body.image, now, body.id).run()
   } else {
     const count = await env.BENCHMARKS_DB.prepare("SELECT COUNT(*) AS total FROM blog_affiliate_products").all<{total:number}>()
-    if ((count.results[0]?.total ?? 0) >= 100) return affiliateJson({ ok: false, message: "Product limit reached (100)." }, 400)
+    if ((count.results[0]?.total ?? 0)  >= 12) return affiliateJson({ ok: false, message: "Product limit reached (12)." }, 400)
     const position = count.results[0]?.total ?? 0
     await env.BENCHMARKS_DB.prepare("INSERT INTO blog_affiliate_products(id,name,url,image_data,position,active,updated_at) VALUES(?,?,?,?,?,1,?)").bind(body.id, body.name.trim(), productUrl.toString(), body.image, position, now).run()
   }
