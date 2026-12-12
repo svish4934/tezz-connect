@@ -1843,7 +1843,8 @@ function App() {
               <div><span className="section-kicker">TEZZ CONNECT PICKS</span><h2 id="tezz-affiliate-title">Make your Wi-Fi work better</h2><p>Practical equipment picks for stronger home connectivity.</p></div>
               <span className="tezz-affiliate-tag">Recommended Wi-Fi products</span>
             </div>
-            <div ref={affiliateViewportRef} className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations" onPointerDown={handleAffiliatePointerDown} onPointerMove={handleAffiliatePointerMove} onPointerUp={handleAffiliatePointerUp} onPointerCancel={handleAffiliatePointerUp}>\n              <div className="tezz-affiliate-track">
+            <div ref={affiliateViewportRef} className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations" onPointerDown={handleAffiliatePointerDown} onPointerMove={handleAffiliatePointerMove} onPointerUp={handleAffiliatePointerUp} onPointerCancel={handleAffiliatePointerUp}>
+              <div className="tezz-affiliate-track">
               <article className="tezz-affiliate-product">
                 <div className="tezz-affiliate-photo"><img src="https://www.tpstech.in/cdn/shop/files/TP-Link_Archer_C6_AC1200_Dual-Band_MU-MIMO_Gigabit_Wi-Fi_Router-tpstech.in.webp?v=1762166358&width=1946" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
@@ -1874,7 +1875,6 @@ function App() {
               <article className="tezz-affiliate-product" aria-hidden="true">
                 <div className="tezz-affiliate-photo"><img src="https://cuzorlabs.com/cdn/shop/files/12v2a-2.avif?v=1794396826&width=1110" alt="" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Power backup</span><h3>Cuzor Mini UPS 12V 2A</h3><p>Router backup with 2 × 2,900 mAh cells; claimed up to 5 hours.</p><a href="https://link.amazon/B05nAiqQR" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
-              </article>
               </article>
               </div>
             </div>
