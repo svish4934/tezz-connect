@@ -6865,3 +6865,19 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
  .tezz-affiliate-disclosure{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.tezz-affiliate-track{animation:none;transform:none}}
+
+
+/* Bottom-of-homepage affiliate recommendations */
+.tezz-main .tezz-bottom-affiliate{margin:26px 0 18px;padding:20px;border:1px solid #F1E5E1;border-radius:18px;background:linear-gradient(135deg,#FFF7ED 0%,#FFFFFF 72%)}
+.tezz-main .tezz-bottom-affiliate .homepage-section-heading{margin-bottom:14px}
+.tezz-main .tezz-bottom-affiliate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-product{width:100%;min-width:0;grid-template-columns:84px minmax(0,1fr);padding:12px;box-shadow:0 4px 14px rgba(24,24,27,.035)}
+.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-photo{min-height:84px}
+.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-photo img{max-width:84px;height:80px}
+.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-details h3{margin:4px 0;font-size:13px;line-height:1.35;color:#18181B}
+.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-details p{margin:0 0 7px;font-size:11px;line-height:1.5;color:#52525B}
+.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-details a{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:6px 9px;border-radius:7px;background:#EF4444;color:#FFFFFF;font-size:10px;font-weight:800;text-decoration:none}
+.tezz-main .tezz-bottom-affiliate-disclosure{margin:12px 0 0;font-size:9px;line-height:1.5;color:#71717A}
+.tezz-main .tezz-bottom-affiliate-disclosure a{color:#DC4444;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:767px){.tezz-main .tezz-bottom-affiliate{padding:14px;margin:22px 0 14px}.tezz-main .tezz-bottom-affiliate-grid{grid-template-columns:1fr 1fr;gap:8px}.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-product{grid-template-columns:1fr;align-content:start;gap:7px;padding:9px}.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-photo{min-height:86px}.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-photo img{height:82px;max-width:100%}.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-details h3{font-size:11px}.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-details p{font-size:9px}.tezz-main .tezz-bottom-affiliate-grid .tezz-affiliate-details a{font-size:9px}}
+@media(max-width:360px){.tezz-main .tezz-bottom-affiliate-grid{grid-template-columns:1fr}}
