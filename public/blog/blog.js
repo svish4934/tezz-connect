@@ -14,4 +14,4 @@
   footer.setAttribute("aria-label","TEZZ CONNECT Blog footer");
 })();
 
-;(function(){var s=document.createElement("script");s.src="/blog/affiliate.js";s.defer=true;document.head.appendChild(s)})();
+;(function(){if(!document.createElement||!document.head||!document.head.appendChild)return;var s=document.createElement("script");s.src="/blog/affiliate.js";s.defer=true;document.head.appendChild(s)})();
