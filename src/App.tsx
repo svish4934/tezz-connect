@@ -465,12 +465,22 @@ function App() {
     if (!viewport) return
     let frame = 0
     let previous = 0
+    let isVisible = false
     const track = viewport.firstElementChild as HTMLElement | null
+    const observer = new IntersectionObserver((entries) => {
+      const nextVisible = entries.some((entry) => entry.isIntersecting)
+      if (nextVisible && !isVisible) {
+        viewport.scrollLeft = 0
+        previous = 0
+      }
+      isVisible = nextVisible
+    }, { threshold: 0.15 })
+    observer.observe(viewport)
     const animate = (now: number) => {
       if (!previous) previous = now
       const elapsed = Math.min(now - previous, 32)
       previous = now
-      if (!affiliateAutoPausedRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (isVisible && !affiliateAutoPausedRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const loopWidth = (track?.scrollWidth ?? 0) / 2
         if (loopWidth > 0) {
           viewport.scrollLeft += elapsed * 0.022
@@ -481,6 +491,7 @@ function App() {
     }
     frame = window.requestAnimationFrame(animate)
     return () => {
+      observer.disconnect()
       window.cancelAnimationFrame(frame)
       if (affiliateResumeTimerRef.current !== null) window.clearTimeout(affiliateResumeTimerRef.current)
     }
