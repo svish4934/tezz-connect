@@ -110,42 +110,11 @@ function decodeBase64Url(value: string): Uint8Array {
   return Uint8Array.from(binary, char => char.charCodeAt(0))
 }
 
-async function verifyCloudflareAccess(request: Request, env: Env): Promise<boolean> {
-  const domainValue = env.CF_ACCESS_TEAM_DOMAIN ?? ""
-  const cleanDomain = domainValue.replace("https://", "").replace("http://", "")
-  const domain = cleanDomain.endsWith("/") ? cleanDomain.slice(0, -1) : cleanDomain
-  const audience = env.CF_ACCESS_AUD
-  const token = request.headers.get("CF-Access-Jwt-Assertion")
-  if (!domain || !audience || !token) return false
-  try {
-    const parts = token.split(".")
-    if (parts.length !== 3) return false
-    const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0]))) as { alg?: string; kid?: string }
-    const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1]))) as { iss?: string; aud?: string[]; exp?: number; nbf?: number }
-    const issuer = "https://" + domain
-    const now = Math.floor(Date.now() / 1000)
-    if (header.alg !== "RS256" || !header.kid || payload.iss !== issuer ||
-        !Array.isArray(payload.aud) || !payload.aud.includes(audience) ||
-        typeof payload.exp !== "number" || payload.exp <= now ||
-        (typeof payload.nbf === "number" && payload.nbf > now)) return false
-    const keysResponse = await fetch(issuer + "/cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } } as RequestInit)
-    if (!keysResponse.ok) return false
-    const keys = await keysResponse.json() as { keys?: JsonWebKey[] }
-    const jwk = keys.keys?.find(key => (key as JsonWebKey & { kid?: string }).kid === header.kid)
-    if (!jwk) return false
-    const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"])
-    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, decodeBase64Url(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]))
-  } catch {
-    return false
-  }
-}
-
 function affiliateJson(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { ...noStore, "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "https://tezzconnect.online" } })
 }
 
 async function handleBlogAffiliates(request: Request, env: Env): Promise<Response> {
-  if (!env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD) return affiliateJson({ ok: false, message: "Affiliate manager is not configured yet." }, 503)
   if (request.method === "GET") {
     const rows = await env.BENCHMARKS_DB.prepare("SELECT id,name,url,image_data,position FROM blog_affiliate_products WHERE active=1 ORDER BY position ASC, updated_at DESC").all<Omit<AffiliateProduct, "active" | "updated_at">>()
     return affiliateJson({ ok: true, products: rows.results.map(row => ({ id: row.id, name: row.name, url: row.url, image: row.image_data, position: row.position })) })
