@@ -1786,11 +1786,11 @@ function App() {
             <div className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations">
               <div className="tezz-affiliate-track">
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-C6_6.0_01_normal_1599645459727j.jpg" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" alt="TP-Link Archer C6 AC1200 router" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/RE200_EU_01_normal_1607995034299l.jpg" alt="TP-Link RE200 AC750 Wi-Fi range extender" loading="lazy"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/products/pictures/item/free/resize-w%3A75/tp-link/491838056/0/0B2Xdt-D4L-MehrAs2LT-TP-Link-RE200-Range-Extender-491838056-1.png" alt="TP-Link RE200 AC750 Wi-Fi range extender" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Coverage pick</span><h3>TP-Link RE200 AC750</h3><p>Wi-Fi range extender for areas with weak signal.</p><a href="https://link.amazon/B04dENlQT" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
@@ -1798,11 +1798,11 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Alternative</span><h3>Tenda AC10 AC1200</h3><p>Dual-band gigabit router for compatible home networks.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-C6_6.0_01_normal_1599645459727j.jpg" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" alt="" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi router for everyday home connectivity.</p><a href="https://link.amazon/B0ee9Nnjh" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/RE200_EU_01_normal_1607995034299l.jpg" alt="" loading="lazy"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/products/pictures/item/free/resize-w%3A75/tp-link/491838056/0/0B2Xdt-D4L-MehrAs2LT-TP-Link-RE200-Range-Extender-491838056-1.png" alt="" loading="lazy"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Coverage pick</span><h3>TP-Link RE200 AC750</h3><p>Wi-Fi range extender for areas with weak signal.</p><a href="https://link.amazon/B04dENlQT" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
