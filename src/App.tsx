@@ -1909,7 +1909,7 @@ function App() {
             <div ref={affiliateViewportRef} className="tezz-affiliate-grid" aria-label="Automatically scrolling Wi-Fi product recommendations" onPointerDown={handleAffiliatePointerDown} onPointerMove={handleAffiliatePointerMove} onPointerUp={handleAffiliatePointerUp} onPointerCancel={handleAffiliatePointerUp} onScroll={handleAffiliateScroll}>
               <div className="tezz-affiliate-track">
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" alt="TP-Link Archer C6 AC1200 router" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" referrerPolicy="no-referrer" alt="TP-Link Archer C6 AC1200 router" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi 5 router. Check the hardware version and ISP compatibility.</p><a href="https://link.amazon/B0gRD5ZzN" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
@@ -1917,7 +1917,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Router alternative</span><h3>TP-Link Archer C50 AC1200</h3><p>Dual-band Wi-Fi 5 router with four antennas, MU-MIMO, Guest Wi-Fi and Access Point mode.</p><a href="https://link.amazon/B0eV6SXhE" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Deco_M4_01_normal_1541464898544k.jpg" alt="TP-Link Deco M4 AC1200 mesh Wi-Fi unit" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Deco-M4-%281-pack%29-F_large_1560310831908g_normal_20260506115544k.jpg" referrerPolicy="no-referrer" alt="TP-Link Deco M4 AC1200 mesh Wi-Fi unit" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Mesh coverage pick</span><h3>TP-Link Deco M4 AC1200 Mesh Wi-Fi System</h3><p>Mesh Wi-Fi with seamless roaming and parental controls. This is the 1-pack; add compatible Deco units for wider coverage.</p><a href="https://link.amazon/B0cuJXVix" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
@@ -1933,7 +1933,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Range extender</span><h3>TP-Link TL-WA850RE N300 Wi-Fi Range Extender</h3><p>2.4 GHz range extender up to 300 Mbps with Ethernet port and Access Point mode.</p><a href="https://link.amazon/B0e3DECm8" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" alt="" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Archer_C6_EU_6.0_overview_01_normal_20250919062247v.jpg" referrerPolicy="no-referrer" alt="" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi 5 router. Check the hardware version and ISP compatibility.</p><a href="https://link.amazon/B0gRD5ZzN" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
@@ -1941,7 +1941,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Router alternative</span><h3>TP-Link Archer C50 AC1200</h3><p>Dual-band Wi-Fi 5 router with four antennas, MU-MIMO, Guest Wi-Fi and Access Point mode.</p><a href="https://link.amazon/B0eV6SXhE" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Deco_M4_01_normal_1541464898544k.jpg" alt="" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Deco-M4-%281-pack%29-F_large_1560310831908g_normal_20260506115544k.jpg" referrerPolicy="no-referrer" alt="" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Mesh coverage pick</span><h3>TP-Link Deco M4 AC1200 Mesh Wi-Fi System</h3><p>Mesh Wi-Fi with seamless roaming and parental controls. This is the 1-pack; add compatible Deco units for wider coverage.</p><a href="https://link.amazon/B0cuJXVix" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
