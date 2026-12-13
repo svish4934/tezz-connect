@@ -114,11 +114,20 @@
 <h2>What counts as good latency or jitter?</h2>
 <p>There is no universal number that guarantees a good experience. The distance to the server, the application's design, the measurement method and your tolerance for delay all matter. A response time that feels acceptable for browsing may feel frustrating in a competitive game or a live conversation. Consistency is important too: a stable connection can feel better than one with a lower average but frequent spikes.</p>
 <p>Use the figures as clues, not grades. Look for repeatable patterns, sudden changes and differences between wired and wireless tests. For gaming, the game's own connection indicators and server region are often more relevant than a generic speed-test result.</p>
+<h2>Latency vs. jitter: what is the difference?</h2>
+<p><strong>Latency</strong> is the time data takes to travel to a destination and for a response to return when measured as round-trip time. <strong>Jitter</strong> is the variation in delay between repeated measurements. In simple terms, latency tells you how long a response takes; jitter tells you how consistently responses arrive. A connection can have low average latency but still feel unstable when delay repeatedly spikes.</p>
+<p>A <strong>jitter test</strong> compares a series of response-time samples and looks at how much they vary. A ping test commonly uses ICMP echo requests to measure round-trip time. Results depend on the tool, destination, route and sampling method, so compare readings from the same test and endpoint rather than treating different tools as interchangeable.</p>
+<h3>What does jitter mean in a speed test?</h3>
+<p>In a speed test, jitter describes variation between measured response times. Higher variation can make real-time activities such as calls and online games less predictable. Check how the test defines and calculates jitter: a browser-based HTTP timing estimate is not the same as packet-level or ICMP jitter.</p>
 <h2>Frequently asked questions about ping and jitter</h2>
 <h3>Is ping the same as latency?</h3>
 <p>Not exactly. Latency is the general delay in data transfer. “Ping” commonly refers to a test that sends a request to a destination and measures its round-trip response time. People often use the words interchangeably, but the test method matters.</p>
 <h3>Can I have high download speed but high ping?</h3>
 <p>Yes. Throughput and response time measure different things. A fast download plan does not remove Wi-Fi interference, long routes, congestion or delays at a remote service.</p>
+<h3>What is a good jitter result?</h3>
+<p>There is no single threshold that guarantees a good experience across every app, route and test method. Lower and more consistent variation is generally preferable for live calls and gaming. Compare repeated results from the same tool and destination, and pay attention to spikes rather than relying on one reading.</p>
+<h3>How do I test ping and jitter?</h3>
+<p>Use a tool that reports repeated response-time samples and explains its measurement method. An ICMP ping utility can show round-trip times to a chosen host; a jitter-capable network test can estimate variation across samples. TEZZ CONNECT reports browser-based HTTP request-and-response timing to its network edge, not ICMP ping or direct packet-jitter measurements.</p>
 <h3>Does jitter matter more than ping?</h3>
 <p>Neither is always more important. Average delay affects how long a response takes; jitter affects how predictable that delay is. Live games and calls can be especially sensitive to sudden variation, while the impact depends on the application and how it handles late or missing data.</p>
 <h3>Will changing DNS reduce ping?</h3>
