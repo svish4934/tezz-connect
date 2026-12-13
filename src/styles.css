@@ -6992,3 +6992,15 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
     width: calc(100% + 32px) !important;
   }
 }
+
+
+/* Homepage Wi-Fi affiliate carousel: reliable first-paint images and readable mobile cards */
+@media(max-width:640px){
+ .tezz-main .tezz-affiliate-track{gap:9px}
+ .tezz-main .tezz-affiliate-product{grid-template-columns:76px minmax(0,1fr);gap:8px;width:248px;min-width:248px;padding:9px}
+ .tezz-main .tezz-affiliate-photo{min-height:76px}
+ .tezz-main .tezz-affiliate-photo img{width:76px;max-width:76px;height:72px;object-fit:contain}
+ .tezz-main .tezz-affiliate-details h3{font-size:11px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ .tezz-main .tezz-affiliate-details p{font-size:9px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:38px}
+ .tezz-main .tezz-affiliate-details a{font-size:9px;min-height:26px;padding:5px 8px}
+}
