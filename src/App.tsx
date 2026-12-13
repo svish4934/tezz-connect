@@ -1913,7 +1913,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi 5 router. Check the hardware version and ISP compatibility.</p><a href="https://link.amazon/B0gRD5ZzN" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-C50_6.0_01_normal_1599645459727j.jpg" alt="TP-Link Archer C50 AC1200 dual-band Wi-Fi router" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-C50_6.0_01_normal_1599645459727j.jpg" referrerPolicy="no-referrer" alt="TP-Link Archer C50 AC1200 dual-band Wi-Fi router" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Router alternative</span><h3>TP-Link Archer C50 AC1200</h3><p>Dual-band Wi-Fi 5 router with four antennas, MU-MIMO, Guest Wi-Fi and Access Point mode.</p><a href="https://link.amazon/B0eV6SXhE" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
@@ -1925,11 +1925,11 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router alternative</span><h3>Tenda AC10 AC1200 Gigabit Wi-Fi Router</h3><p>Dual-band Wi-Fi 5 router with four antennas, MU-MIMO and four Gigabit Ethernet ports.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/RE200_EU_01_normal_1607995034299l.jpg" alt="TP-Link RE200 AC750 Wi-Fi range extender" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/RE200_EU_01_normal_1607995034299l.jpg" referrerPolicy="no-referrer" alt="TP-Link RE200 AC750 Wi-Fi range extender" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Range extender</span><h3>TP-Link RE200 AC750 Wi-Fi Range Extender</h3><p>Dual-band range extender up to 750 Mbps with Repeater and Access Point modes.</p><a href="https://link.amazon/B04dENlQT" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/TL-WA850RE3_1479969255340o.jpg" alt="TP-Link TL-WA850RE N300 Wi-Fi range extender" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/TL-WA850RE3_1479969255340o.jpg" referrerPolicy="no-referrer" alt="TP-Link TL-WA850RE N300 Wi-Fi range extender" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Range extender</span><h3>TP-Link TL-WA850RE N300 Wi-Fi Range Extender</h3><p>2.4 GHz range extender up to 300 Mbps with Ethernet port and Access Point mode.</p><a href="https://link.amazon/B0e3DECm8" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
@@ -1937,7 +1937,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router pick</span><h3>TP-Link Archer C6 AC1200</h3><p>Dual-band Wi-Fi 5 router. Check the hardware version and ISP compatibility.</p><a href="https://link.amazon/B0gRD5ZzN" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-C50_6.0_01_normal_1599645459727j.jpg" alt="" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Archer-C50_6.0_01_normal_1599645459727j.jpg" referrerPolicy="no-referrer" alt="" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Router alternative</span><h3>TP-Link Archer C50 AC1200</h3><p>Dual-band Wi-Fi 5 router with four antennas, MU-MIMO, Guest Wi-Fi and Access Point mode.</p><a href="https://link.amazon/B0eV6SXhE" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
@@ -1949,11 +1949,11 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label">Router alternative</span><h3>Tenda AC10 AC1200 Gigabit Wi-Fi Router</h3><p>Dual-band Wi-Fi 5 router with four antennas, MU-MIMO and four Gigabit Ethernet ports.</p><a href="https://link.amazon/B07AYjSGj" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/RE200_EU_01_normal_1607995034299l.jpg" alt="" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/RE200_EU_01_normal_1607995034299l.jpg" referrerPolicy="no-referrer" alt="" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Range extender</span><h3>TP-Link RE200 AC750 Wi-Fi Range Extender</h3><p>Dual-band range extender up to 750 Mbps with Repeater and Access Point modes.</p><a href="https://link.amazon/B04dENlQT" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/TL-WA850RE3_1479969255340o.jpg" alt="" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/TL-WA850RE3_1479969255340o.jpg" referrerPolicy="no-referrer" alt="" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Range extender</span><h3>TP-Link TL-WA850RE N300 Wi-Fi Range Extender</h3><p>2.4 GHz range extender up to 300 Mbps with Ethernet port and Access Point mode.</p><a href="https://link.amazon/B0e3DECm8" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               </div>
