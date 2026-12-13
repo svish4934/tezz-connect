@@ -1917,7 +1917,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Router alternative</span><h3>TP-Link Archer C50 AC1200</h3><p>Dual-band Wi-Fi 5 router with four antennas, MU-MIMO, Guest Wi-Fi and Access Point mode.</p><a href="https://link.amazon/B0eV6SXhE" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Deco-M4-%281-pack%29-F_large_1560310831908g_normal_20260506115544k.jpg" alt="TP-Link Deco M4 AC1200 mesh Wi-Fi unit" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Deco-M4-(1-pack)-F_large_1560310831908g_normal_1577328413052u.jpg" alt="TP-Link Deco M4 AC1200 mesh Wi-Fi unit" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Mesh coverage pick</span><h3>TP-Link Deco M4 AC1200 Mesh Wi-Fi System</h3><p>Mesh Wi-Fi with seamless roaming and parental controls. This is the 1-pack; add compatible Deco units for wider coverage.</p><a href="https://link.amazon/B0cuJXVix" target="_blank" rel="sponsored nofollow noopener">View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product">
@@ -1941,7 +1941,7 @@ function App() {
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label peach">Router alternative</span><h3>TP-Link Archer C50 AC1200</h3><p>Dual-band Wi-Fi 5 router with four antennas, MU-MIMO, Guest Wi-Fi and Access Point mode.</p><a href="https://link.amazon/B0eV6SXhE" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
-                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/upload/image-line/Deco-M4-%281-pack%29-F_large_1560310831908g_normal_20260506115544k.jpg" alt="" loading="eager" decoding="async"/></div>
+                <div className="tezz-affiliate-photo"><img src="https://static.tp-link.com/Deco-M4-(1-pack)-F_large_1560310831908g_normal_1577328413052u.jpg" alt="" loading="eager" decoding="async"/></div>
                 <div className="tezz-affiliate-details"><span className="tezz-affiliate-label yellow">Mesh coverage pick</span><h3>TP-Link Deco M4 AC1200 Mesh Wi-Fi System</h3><p>Mesh Wi-Fi with seamless roaming and parental controls. This is the 1-pack; add compatible Deco units for wider coverage.</p><a href="https://link.amazon/B0cuJXVix" target="_blank" rel="sponsored nofollow noopener" tabIndex={-1}>View on Amazon <span aria-hidden="true">↗</span></a></div>
               </article>
               <article className="tezz-affiliate-product" aria-hidden="true">
