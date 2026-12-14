@@ -1,4 +1,4 @@
-import { getBacklinkEngineStatus, runBacklinkEngineDaily } from "./backlink-engine.js"
+import { getBacklinkEngineStatus, importBingBacklinkCsv, runBacklinkEngineDaily } from "./backlink-engine.js"
 interface RateLimitBinding {
   limit(options: { key: string }): Promise<{ success: boolean }>
 }
@@ -19,11 +19,7 @@ interface Env {
   AFFILIATE_ADMIN_PASSWORD?: string
   AFFILIATE_SESSION_SECRET?: string
   BACKLINK_ENGINE_ENABLED?: string
-  BACKLINK_DISCOVERY_FEED_URL?: string
-  BACKLINK_DISCOVERY_FEED_TOKEN?: string
   BACKLINK_COMPETITORS?: string
-  BACKLINK_ACQUISITION_WEBHOOK_URL?: string
-  BACKLINK_ACQUISITION_WEBHOOK_TOKEN?: string
 }
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
@@ -165,6 +161,22 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
 const app: ExportedHandler<Env> = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (url.pathname === "/api/backlink-engine/import/bing") {
+      if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+      if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
+      if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+      const length = Number(request.headers.get("Content-Length") || 0)
+      if (length > 1_100_000) return affiliateJson({ ok: false, message: "CSV exceeds the 1 MB limit." }, 413)
+      let body: { csv?: string }
+      try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Send JSON containing the CSV text." }, 400) }
+      if (typeof body.csv !== "string") return affiliateJson({ ok: false, message: "Missing CSV text." }, 400)
+      try {
+        const result = await importBingBacklinkCsv(env.BENCHMARKS_DB, body.csv, (env.BACKLINK_COMPETITORS ?? "speedtest.net,fast.com").split(","))
+        return affiliateJson({ ok: true, ...result })
+      } catch (error) {
+        return affiliateJson({ ok: false, message: error instanceof Error ? error.message : "CSV import failed." }, 400)
+      }
+    }
     if (url.pathname === "/api/backlink-engine/status") {
       if (request.method !== "GET") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
       if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
