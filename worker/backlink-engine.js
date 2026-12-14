@@ -6,16 +6,7 @@
  * approved prospects to a compliant publisher-outreach workflow.
  */
 const DEFAULT_COMPETITORS = new Set(["speedtest.net", "fast.com"]);
-const MAX_FEED_BYTES = 750000;
 const MAX_PAGE_BYTES = 1000000;
-const MAX_CANDIDATES = 40;
-export const APPROVAL_THRESHOLD = 90;
-export const SCORE_FIELDS = [
- ["topicalRelevance",20],["trustReputation",15],["searchVisibility",10],
- ["audienceTraffic",10],["editorialQuality",10],["pageRelevance",10],
- ["linkPlacement",5],["indexability",5],["geographicRelevance",5],
- ["linkNeighborhood",5],["spamSafety",5]
-];
 function normaliseDomain(value) {
  return String(value||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split("/")[0].split(":")[0].replace(/\.$/,"");
 }
