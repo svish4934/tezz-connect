@@ -99,7 +99,7 @@ async function processCandidate(db,c,allowed) {
  const tier=score>=95?"premium":score>=90?"strong":score>=70?"review":"rejected";
  const now=new Date().toISOString(),decision=approved?"approved_for_outreach":"rejected",status=approved?"approved":"rejected";
  const evidence=JSON.stringify({breakdown:scored.breakdown,evidenceUrls:scored.evidenceUrls,complete:scored.complete,sourcePageVerified:true,sourcePageStatus:inspected.status,sourcePageNoindex:false});
- await db.prepare(\`
+ await db.prepare(`
  INSERT INTO backlink_opportunities(domain,source_url,competitor_domain,competitor_url,target_url,topic,anchor_text,link_rel,quality_score,quality_tier,decision,status,evidence_json,source_http_status,source_noindex,first_seen_at,last_seen_at,last_checked_at,last_error)
  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)
  ON CONFLICT(domain) DO UPDATE SET
@@ -116,7 +116,7 @@ async function processCandidate(db,c,allowed) {
  status=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.status ELSE excluded.status END,
  evidence_json=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.evidence_json ELSE backlink_opportunities.evidence_json END,
  source_http_status=excluded.source_http_status,source_noindex=excluded.source_noindex,last_seen_at=excluded.last_seen_at,last_checked_at=excluded.last_checked_at,last_error=NULL
- \`).bind(item.domain,item.sourceUrl,item.competitorDomain,item.competitorUrl,item.targetUrl,item.topic,inspected.anchorText,inspected.linkRel,score,tier,decision,status,evidence,inspected.status,0,now,now,now).run();
+ `).bind(item.domain,item.sourceUrl,item.competitorDomain,item.competitorUrl,item.targetUrl,item.topic,inspected.anchorText,inspected.linkRel,score,tier,decision,status,evidence,inspected.status,0,now,now,now).run();
  await event(db,item.domain,approved?"auto_approved":"auto_rejected",{score,tier,competitor:item.competitorDomain});
  return {accepted:true,domain:item.domain,score,tier,decision,status};
 }
