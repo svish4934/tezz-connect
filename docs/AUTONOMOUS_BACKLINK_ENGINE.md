@@ -49,6 +49,18 @@ Follow https://developers.google.com/search/docs/essentials/spam-policies:
 - No scraping Google Search results, automated Google queries, CAPTCHA bypass or access-control circumvention.
 - Respect publisher permissions, robots directives and reasonable request rates.
 
+## Quality acceptance gate
+
+A prospect is not a quality backlink merely because a tool lists it. Before approval, verify all of the following:
+- The source URL is live, indexable and contains the exact competitor link found in the export.
+- The referring page and publisher have a genuine topical relationship to internet, networking, connectivity or a closely related technology subject.
+- The site has a real audience and credible editorial standards; traffic/authority metrics are corroborating evidence, not a single pass/fail score.
+- The page is not a PBN, link farm, scraped directory, irrelevant list, spam page or paid ranking placement.
+- Anchor text and placement are natural. Follow, nofollow, sponsored and UGC attributes are retained and reported accurately.
+- Only one unique referring root domain counts, and only after the exact TEZZ CONNECT link is independently verified.
+
+The discovery provider can change; this acceptance standard cannot. More candidates never justify weaker approval criteria.
+
 ## Operational safety
 
 The engine remains disabled by default. No external discovery feed or outbound outreach webhook is required or supported. Production is not changed by this PR.
