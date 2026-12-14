@@ -12,3 +12,6 @@ export function runBacklinkEngineDaily(env:BacklinkEngineEnv):Promise<{enabled:b
 export function getBacklinkEngineStatus(db:BacklinkEngineDatabase,activatedAt:string):Promise<Record<string,unknown>>;
 export const APPROVAL_THRESHOLD:number;
 export const SCORE_FIELDS:[string,number][];
+
+export function registrableRootDomain(hostname:string):string;
+export function importBingBacklinkCsv(db:BacklinkEngineDatabase,csv:string,competitors?:string[]):Promise<{imported:number;duplicates:number;skipped:number;failed:number;rowsProcessed:number}>;
