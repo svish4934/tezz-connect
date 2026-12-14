@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Backlink Intelligence | TEZZ CONNECT</title>
+<link rel="stylesheet" href="/blog/affiliate-admin.css">
+</head>
+<body>
+<main class="admin">
+<header><a href="/">TEZZ CONNECT</a><span>Backlink Intelligence</span></header>
+<h1>Competitor backlink discovery</h1>
+<p class="intro">Import a detailed competitor backlink CSV exported from Bing Webmaster Tools. The system verifies each source page and queues valid prospects for editorial review. It never sends outreach or creates links automatically.</p>
+<section>
+<h2>1. Export from Bing</h2>
+<p>Open Bing Webmaster Tools → Backlinks → compare TEZZ CONNECT with Speedtest.net or Fast.com → choose “domains not linking to my site”. Open relevant referring domains and export detailed source and target URLs.</p>
+<p><a href="https://www.bing.com/webmasters/" target="_blank" rel="noopener noreferrer">Open Bing Webmaster Tools</a></p>
+</section>
+<section>
+<h2>2. Import CSV</h2>
+<label>Detailed backlink CSV<input id="csv-file" type="file" accept=".csv,text/csv"></label>
+<p class="hint">Maximum 1 MB and 5,000 rows. Required columns: Source URL (or Referring Page URL) and Target URL. Anchor Text is optional. HTTPS source pages only.</p>
+<button id="import-button" type="button" disabled>Verify and import opportunities</button>
+<p id="import-status" role="status" aria-live="polite"></p>
+</section>
+<section>
+<h2>3. Engine status</h2>
+<div id="engine-status">Loading status…</div>
+</section>
+<p><a href="/affiliate-admin">Affiliate admin login</a> · <a href="/blog/">Return to Blog</a></p>
+</main>
+<script src="/backlink-admin/app.js" defer></script>
+</body>
+</html>
