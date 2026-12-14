@@ -55,15 +55,24 @@ async function boundedText(response,max) {
  const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
  return new TextDecoder().decode(bytes);
 }
+export function pageHasNoindexDirective(html,xRobotsTag="") {
+ if(String(xRobotsTag).toLowerCase().includes("noindex"))return true;
+ const tags=String(html||"").match(/<meta\b[^>]*>/gi)||[];
+ for(const tag of tags){
+  const attrs={};const pattern=/([a-zA-Z_:][a-zA-Z0-9_:.\-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;let match;
+  while((match=pattern.exec(tag)))attrs[match[1].toLowerCase()]=match[2]??match[3]??match[4]??"";
+  const name=String(attrs.name||"").toLowerCase();
+  if(["robots","googlebot","googlebot-news","bingbot","yandex"].includes(name)&&String(attrs.content||"").toLowerCase().split(/[\s,]+/).includes("noindex"))return true;
+ }
+ return false;
+}
 async function inspectSource(sourceUrl,competitorDomain) {
  if(!isPublicHttpsUrl(sourceUrl))throw new Error("unsafe_source_url");
  const r=await fetch(sourceUrl,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-QualityBot/1.0 (+https://tezzconnect.online/about)"},signal:AbortSignal.timeout(10000)});
  if(r.status!==200)throw new Error("source_page_not_200");
  if(!/text\/html|application\/xhtml\+xml/i.test(r.headers.get("content-type")||""))throw new Error("source_not_html");
  const html=await boundedText(r,MAX_PAGE_BYTES);
- const header=(r.headers.get("x-robots-tag")||"").toLowerCase();
- const meta=html.match(/<meta\b[^>]*name\s*=\s*["']robots["'][^>]*content\s*=\s*["']([^"']*)["'][^>]*>/i);
- if(header.includes("noindex")||(meta&&meta[1].toLowerCase().includes("noindex")))throw new Error("source_page_noindex");
+ if(pageHasNoindexDirective(html,r.headers.get("x-robots-tag")||""))throw new Error("source_page_noindex");
  const link=findCompetitorAnchor(html,sourceUrl,competitorDomain);
  if(!link)throw new Error("competitor_link_not_found");
  return {status:r.status,noindex:false,...link};
