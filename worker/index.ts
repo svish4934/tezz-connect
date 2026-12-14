@@ -1,4 +1,4 @@
-import { getBacklinkEngineStatus, importBingBacklinkCsv, runBacklinkEngineDaily } from "./backlink-engine.js"
+import { getBacklinkEngineStatus, importCompetitorBacklinkCsv, runBacklinkEngineDaily } from "./backlink-engine.js"
 interface RateLimitBinding {
   limit(options: { key: string }): Promise<{ success: boolean }>
 }
@@ -161,7 +161,7 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
 const app: ExportedHandler<Env> = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
-    if (url.pathname === "/api/backlink-engine/import/bing") {
+    if ((url.pathname === "/api/backlink-engine/import/bing" || url.pathname === "/api/backlink-engine/import/csv")) {
       if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
       if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
       if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
@@ -171,7 +171,7 @@ const app: ExportedHandler<Env> = {
       try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Send JSON containing the CSV text." }, 400) }
       if (typeof body.csv !== "string") return affiliateJson({ ok: false, message: "Missing CSV text." }, 400)
       try {
-        const result = await importBingBacklinkCsv(env.BENCHMARKS_DB, body.csv, (env.BACKLINK_COMPETITORS ?? "speedtest.net,fast.com").split(","))
+        const result = await importCompetitorBacklinkCsv(env.BENCHMARKS_DB, body.csv, (env.BACKLINK_COMPETITORS ?? "speedtest.net,fast.com").split(","))
         return affiliateJson({ ok: true, ...result })
       } catch (error) {
         return affiliateJson({ ok: false, message: error instanceof Error ? error.message : "CSV import failed." }, 400)
