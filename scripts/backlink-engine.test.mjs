@@ -13,3 +13,8 @@ assert.equal(monthlyDomainTarget(start,new Date("2027-01-01T00:00:00.000Z")),200
 assert.equal(monthlyDomainTarget(start,new Date("2027-09-01T00:00:00.000Z")),1000);
 assert.equal(monthlyDomainTarget(start,new Date("2028-12-01T00:00:00.000Z")),1000);
 console.log("Backlink engine scoring and monthly target tests passed.");
+
+import { registrableRootDomain } from "../worker/backlink-engine.js";
+assert.equal(registrableRootDomain("www.example.com"),"example.com");
+assert.equal(registrableRootDomain("news.example.co.uk"),"example.co.uk");
+console.log("Backlink root-domain normalization tests passed.");
