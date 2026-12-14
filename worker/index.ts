@@ -178,9 +178,13 @@ const app: ExportedHandler<Env> = {
         return affiliateJson({ ok: false, message: error instanceof Error ? error.message : "CSV import failed." }, 400)
       }
     }
-    if (url.pathname === "/backlink-admin" || url.pathname === "/backlink-admin/") {
+    if (url.pathname === "/backlink-admin" || url.pathname.startsWith("/backlink-admin/")) {
       if (!await hasAffiliateSession(request, env)) return new Response("Authentication required. Sign in at /affiliate-admin first.", { status: 401, headers: noStore })
-      return env.ASSETS.fetch(new Request(new URL("/backlink-admin/index.html", url.origin), request))
+      if (url.pathname === "/backlink-admin" || url.pathname === "/backlink-admin/") {
+        return env.ASSETS.fetch(new Request(new URL("/backlink-admin/index.html", url.origin), request))
+      }
+      // Protect direct requests to index.html and app.js as well as the friendly route.
+      return env.ASSETS.fetch(request)
     }
     if (url.pathname === "/api/backlink-engine/approve" || url.pathname === "/api/backlink-engine/mark-placed") {
       if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
