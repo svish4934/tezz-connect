@@ -141,19 +141,37 @@ async function verifyPlacements(db) {
  }
  return verified;
 }
+async function evaluateDiscoveredCandidates(db) {
+ const rows=await db.prepare("SELECT domain,source_url,competitor_domain,evidence_json FROM backlink_opportunities WHERE status='discovered' AND decision='pending_review' ORDER BY first_seen_at LIMIT 20").all();
+ let evaluated=0,rejected=0;
+ await Promise.all((rows.results||[]).map(async row=>{
+  try{
+   const inspected=await inspectSource(row.source_url,row.competitor_domain),now=new Date().toISOString();
+   const evidence={...JSON.parse(row.evidence_json||"{}"),competitorLinkVerified:true,sourcePageStatus:inspected.status,sourcePageNoindex:false,anchorText:inspected.anchorText,linkRel:inspected.linkRel,sourcePageValidatedAt:now};
+   await db.prepare("UPDATE backlink_opportunities SET status='evaluated',source_http_status=?,source_noindex=0,anchor_text=?,link_rel=?,evidence_json=?,last_checked_at=?,last_error=NULL,review_reason='Editorial authority and topical fit require independent review' WHERE domain=? AND status='discovered'").bind(inspected.status,inspected.anchorText,inspected.linkRel,JSON.stringify(evidence),now,row.domain).run();
+   await event(db,row.domain,"source_page_evaluated",{competitor:row.competitor_domain});evaluated++;
+  }catch(error){
+   const reason=error instanceof Error?error.message.slice(0,160):"source_validation_failed";
+   await db.prepare("UPDATE backlink_opportunities SET status='rejected',decision='rejected',last_checked_at=?,last_error=?,review_reason=? WHERE domain=? AND status='discovered'").bind(new Date().toISOString(),reason,reason,row.domain).run();
+   await event(db,row.domain,"source_page_rejected",{reason});rejected++;
+  }
+ }));
+ return {evaluated,rejected};
+}
 export async function runBacklinkEngineDaily(env) {
- if(env.BACKLINK_ENGINE_ENABLED!=="true")return {enabled:false,reason:"feature_flag_disabled",discovered:0,approved:0,dispatched:0,verified:0};
- // Scheduled verification only. Discovery comes from an authorised Bing CSV export.
- // This Worker never creates links, sends outreach, or submits third-party content.
+ if(env.BACKLINK_ENGINE_ENABLED!=="true")return {enabled:false,reason:"feature_flag_disabled",discovered:0,evaluated:0,rejected:0,approved:0,dispatched:0,verified:0};
+ // The scheduled cycle validates imported prospects and rechecks earned placements.
+ // Editorial approval and publisher contact remain human-controlled.
+ const evaluation=await evaluateDiscoveredCandidates(env.BENCHMARKS_DB);
  const verified=await verifyPlacements(env.BENCHMARKS_DB);
- return {enabled:true,reason:"verification_cycle_completed",discovered:0,approved:0,dispatched:0,verified};
+ return {enabled:true,reason:"scheduled_cycle_completed",discovered:0,...evaluation,approved:0,dispatched:0,verified};
 }
 export async function getBacklinkEngineStatus(db,activatedAt) {
  const [totals,verified,approved,pendingReview,latest]=await Promise.all([
   db.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='verified' THEN 1 ELSE 0 END) AS verified,SUM(CASE WHEN decision='approved_for_outreach' THEN 1 ELSE 0 END) AS approved FROM backlink_opportunities").all(),
   db.prepare("SELECT COUNT(DISTINCT domain) AS total FROM backlink_opportunities WHERE status='verified' AND verified_at>=?").bind(new Date(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),1)).toISOString()).all(),
   db.prepare("SELECT COUNT(*) AS total FROM backlink_opportunities WHERE status='approved'").all(),
-  db.prepare("SELECT COUNT(*) AS total FROM backlink_opportunities WHERE status='discovered' AND decision='pending_review'").all(),
+  db.prepare("SELECT COUNT(*) AS total FROM backlink_opportunities WHERE status IN ('discovered','evaluated') AND decision='pending_review'").all(),
   db.prepare("SELECT domain,source_url,quality_score,quality_tier,status,last_seen_at FROM backlink_opportunities ORDER BY last_seen_at DESC LIMIT 10").all()
  ]);
  return {monthlyTarget:monthlyDomainTarget(activatedAt),verifiedThisMonth:verified.results[0]?.total||0,totalDomains:totals.results[0]?.total||0,totalVerified:totals.results[0]?.verified||0,approvedWaiting:approved.results[0]?.total||0,pendingReview:pendingReview.results[0]?.total||0,latest:latest.results||[]};
@@ -194,7 +212,7 @@ export async function importBingBacklinkCsv(db,csv,competitors=["speedtest.net",
  if(sourceCol<0||targetCol<0)throw new Error("csv_missing_required_columns_source_and_target_url");
  const allowed=new Set([...DEFAULT_COMPETITORS,...competitors.map(normaliseDomain)]);
  const seen=new Set();let imported=0,duplicates=0,skipped=0,failed=0;
- for(const values of rows.slice(1,5001)){
+ for(const values of rows.slice(1,201)){
   const sourceUrl=String(values[sourceCol]||"").trim(),targetUrl=String(values[targetCol]||"").trim();
   if(!isPublicHttpsUrl(sourceUrl)||!isPublicHttpsUrl(targetUrl)){skipped++;continue;}
   let source,target;try{source=new URL(sourceUrl);target=new URL(targetUrl);}catch{skipped++;continue;}
@@ -203,12 +221,12 @@ export async function importBingBacklinkCsv(db,csv,competitors=["speedtest.net",
   const root=registrableRootDomain(source.hostname);
   if(!root||root==="tezzconnect.online"||seen.has(root)){duplicates++;continue;}
   seen.add(root);
-  let inspected;try{inspected=await inspectSource(source.toString(),competitorDomain);}catch{failed++;continue;}
   const now=new Date().toISOString();
-  const evidence={source:"bing_webmaster_tools_competitor_export",importedAt:now,competitorLinkVerified:true,sourcePageStatus:inspected.status,sourcePageNoindex:false,anchorText:inspected.anchorText,linkRel:inspected.linkRel,editorialMetrics:"not_supplied_by_export",requiresEditorialReview:true};
-  await db.prepare("INSERT INTO backlink_opportunities(domain,source_url,competitor_domain,competitor_url,target_url,topic,anchor_text,link_rel,quality_score,quality_tier,decision,status,evidence_json,source_http_status,source_noindex,first_seen_at,last_seen_at,last_checked_at,last_error,source_type,acquisition_status,review_reason) VALUES(?,?,?,?,?,?,?, ?,0,'review','pending_review','discovered',?,?,0,?,?,?,NULL,'bing_csv','not_started','Editorial authority and topical fit require independent review') ON CONFLICT(domain) DO UPDATE SET source_url=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.source_url ELSE excluded.source_url END,competitor_domain=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.competitor_domain ELSE excluded.competitor_domain END,competitor_url=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.competitor_url ELSE excluded.competitor_url END,target_url=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.target_url ELSE excluded.target_url END,anchor_text=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.anchor_text ELSE excluded.anchor_text END,link_rel=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.link_rel ELSE excluded.link_rel END,evidence_json=excluded.evidence_json,last_seen_at=excluded.last_seen_at,last_checked_at=excluded.last_checked_at,source_type='bing_csv',review_reason='Editorial authority and topical fit require independent review' WHERE backlink_opportunities.status NOT IN ('verified','placed')")
-   .bind(root,source.toString(),competitorDomain,target.toString(),target.toString(),String(values[anchorCol]||"").slice(0,200),inspected.anchorText,inspected.linkRel,JSON.stringify(evidence),inspected.status,now,now,now).run();
+  const importedAnchor=String(values[anchorCol]||"").slice(0,200);
+  const evidence={source:"bing_webmaster_tools_competitor_export",importedAt:now,competitorLinkVerified:false,sourcePageValidation:"queued",editorialMetrics:"not_supplied_by_export",requiresEditorialReview:true};
+  await db.prepare("INSERT INTO backlink_opportunities(domain,source_url,competitor_domain,competitor_url,target_url,topic,anchor_text,link_rel,quality_score,quality_tier,decision,status,evidence_json,source_http_status,source_noindex,first_seen_at,last_seen_at,last_checked_at,last_error,source_type,acquisition_status,review_reason) VALUES(?,?,?,?,?,?,?, '',0,'review','pending_review','discovered',?,NULL,0,?,?,NULL,NULL,'bing_csv','not_started','Awaiting source-page validation and editorial review') ON CONFLICT(domain) DO UPDATE SET source_url=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.source_url ELSE excluded.source_url END,competitor_domain=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.competitor_domain ELSE excluded.competitor_domain END,competitor_url=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.competitor_url ELSE excluded.competitor_url END,target_url=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.target_url ELSE excluded.target_url END,anchor_text=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.anchor_text ELSE excluded.anchor_text END,link_rel=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.link_rel ELSE excluded.link_rel END,evidence_json=excluded.evidence_json,last_seen_at=excluded.last_seen_at,last_checked_at=excluded.last_checked_at,source_type='bing_csv',review_reason='Editorial authority and topical fit require independent review' WHERE backlink_opportunities.status NOT IN ('verified','placed')")
+   .bind(root,source.toString(),competitorDomain,target.toString(),target.toString(),importedAnchor,JSON.stringify(evidence),now,now).run();
   await event(db,root,"bing_competitor_referrer_imported",{competitor:competitorDomain,sourceUrl:source.toString()});imported++;
  }
- return {imported,duplicates,skipped,failed,rowsProcessed:Math.min(rows.length-1,5000)};
+ return {imported,duplicates,skipped,failed,rowsProcessed:Math.min(rows.length-1,200)};
 }
