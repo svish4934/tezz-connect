@@ -22,6 +22,9 @@ A zero-budget, policy-conscious workflow. No OpenSEO, paid backlink API, Google 
 
 Authenticated admin session required:
 - `POST /api/backlink-engine/import/bing`
+- `POST /api/backlink-engine/approve` (human editorial approval only)
+- `POST /api/backlink-engine/mark-placed` (publisher claims placement; scheduled verification must still confirm it)
+- Admin page: `/backlink-admin` (sign in first at `/affiliate-admin`).
 - Same-origin request only.
 - JSON body: `{"csv":"<CSV text>" }`
 - Maximum 1 MB and 200 data rows per import.
