@@ -42,3 +42,13 @@ assert.equal(pageHasNoindexDirective('<meta content="noindex" name="googlebot">'
 assert.equal(pageHasNoindexDirective('<meta name="robots" content="index,follow">'),false);
 assert.equal(pageHasNoindexDirective('<html></html>',"noindex, nofollow"),true);
 console.log("Backlink noindex directive tests passed.");
+
+import { parseSyndicationFeed } from "../worker/backlink-engine.js";
+const rss = `<?xml version="1.0"?><rss><channel><item><title>Wi-Fi router performance guide</title><link>https://example.com/router-guide</link><pubDate>${new Date().toUTCString()}</pubDate><description>How home internet and wireless networks work</description></item><item><title>Celebrity news</title><link>https://example.com/celebrity</link></item><item><title>Old broadband report</title><link>https://example.com/old</link><pubDate>Mon, 01 Jan 2001 00:00:00 GMT</pubDate></item></channel></rss>`;
+const parsed = parseSyndicationFeed(rss);
+assert.equal(parsed.length,1);
+assert.equal(parsed[0].url,"https://example.com/router-guide");
+const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Broadband connectivity research</title><link rel="alternate" href="https://example.org/broadband"/></entry></feed>`;
+assert.equal(parseSyndicationFeed(atom)[0].url,"https://example.org/broadband");
+assert.equal(parseSyndicationFeed('<rss><item><title>Wi-Fi</title><link>http://example.com/insecure</link></item></rss>').length,0);
+console.log("RSS/Atom public discovery parser tests passed.");

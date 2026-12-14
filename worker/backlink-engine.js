@@ -41,7 +41,7 @@ function findCompetitorAnchor(html,sourceUrl,competitorDomain) {
    const u=new URL(m[1].replace(/&amp;/g,"&"),sourceUrl),host=normaliseDomain(u.hostname);
    if(host===competitorDomain||host.endsWith("."+competitorDomain)) {
     const rel=tag.match(/\brel\s*=\s*["']([^"']+)["']/i);
-    return {anchorText:tag.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,300),linkRel:rel?rel[1].toLowerCase():"follow"};
+    return {competitorUrl:u.toString(),anchorText:tag.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,300),linkRel:rel?rel[1].toLowerCase():"follow"};
    }
   } catch {}
  }
@@ -76,6 +76,109 @@ async function inspectSource(sourceUrl,competitorDomain) {
  const link=findCompetitorAnchor(html,sourceUrl,competitorDomain);
  if(!link)throw new Error("competitor_link_not_found");
  return {status:r.status,noindex:false,...link};
+}
+
+const DEFAULT_DISCOVERY_FEEDS = [
+ "https://www.benton.org/rss/headlines",
+ "https://spectrum.ieee.org/feed",
+ "https://feeds.arstechnica.com/arstechnica/index",
+ "https://techcrunch.com/feed/",
+ "https://www.theverge.com/rss/index.xml",
+ "https://www.wired.com/feed/rss",
+ "https://www.engadget.com/rss.xml",
+ "https://www.technologyreview.com/feed/"
+];
+const TOPIC_TERMS = /\b(internet|wi-?fi|broadband|router|network|connectivity|isp|fiber|fibre|speed ?test|wireless|5g|6g|telecom|ethernet|modem)\b/i;
+function decodeXml(value) {
+ return String(value||"").replace(/^<!\[CDATA\[|\]\]>$/g,"")
+  .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))
+  .replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)))
+  .replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")
+  .replace(/&quot;/g,'"').replace(/&apos;/g,"'");
+}
+function xmlField(block,name) {
+ const tag=new RegExp("<"+name+"\\b[^>]*>([\\s\\S]*?)<\\/"+name+"\\s*>","i").exec(block);
+ if(tag)return decodeXml(tag[1].replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim());
+ const atom=new RegExp("<"+name+"\\b[^>]*\\bhref=[\"']([^\"']+)[\"'][^>]*\\/?\\s*>","i").exec(block);
+ return atom?decodeXml(atom[1]):"";
+}
+export function parseSyndicationFeed(xml,limit=10) {
+ const source=String(xml||"");
+ const blocks=[...source.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)].slice(0,Math.max(0,limit));
+ const results=[];
+ for(const match of blocks) {
+  const block=match[2],title=xmlField(block,"title"),summary=xmlField(block,"description")||xmlField(block,"summary")||xmlField(block,"content:encoded");
+  let link=xmlField(block,"link");
+  if(!link) {
+   const links=[...block.matchAll(/<link\b([^>]*)\/?\s*>/gi)];
+   const alternate=links.find(x=>/rel=["']alternate["']/i.test(x[1]))||links[0];
+   link=alternate?.[1]?.match(/href=["']([^"']+)["']/i)?.[1]||"";
+  }
+  const publishedAt=xmlField(block,"pubDate")||xmlField(block,"published")||xmlField(block,"updated")||xmlField(block,"dc:date");
+  if(!title||!link||!isPublicHttpsUrl(link)||!TOPIC_TERMS.test(title+" "+summary))continue;
+  const parsedDate=Date.parse(publishedAt);
+  if(Number.isFinite(parsedDate)&&Date.now()-parsedDate>21*24*60*60*1000)continue;
+  results.push({title:title.slice(0,300),summary:summary.slice(0,1200),url:new URL(link).toString(),publishedAt:publishedAt.slice(0,100)});
+ }
+ return results;
+}
+async function fetchFeed(feedUrl) {
+ if(!isPublicHttpsUrl(feedUrl))throw new Error("unsafe_feed_url");
+ const response=await fetch(feedUrl,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-Discovery/1.0 (+https://tezzconnect.online/about)","Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},signal:AbortSignal.timeout(7000)});
+ if(response.status!==200)throw new Error("feed_http_"+response.status);
+ return parseSyndicationFeed(await boundedText(response,MAX_PAGE_BYTES),10);
+}
+async function inspectAnyCompetitor(sourceUrl,competitors) {
+ if(!isPublicHttpsUrl(sourceUrl))throw new Error("unsafe_source_url");
+ const response=await fetch(sourceUrl,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-QualityBot/1.0 (+https://tezzconnect.online/about)","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(8000)});
+ if(response.status!==200)throw new Error("source_page_not_200");
+ if(!/text\/html|application\/xhtml\+xml/i.test(response.headers.get("content-type")||""))throw new Error("source_not_html");
+ const html=await boundedText(response,MAX_PAGE_BYTES);
+ if(pageHasNoindexDirective(html,response.headers.get("x-robots-tag")||""))throw new Error("source_page_noindex");
+ for(const competitor of competitors) {
+  const link=findCompetitorAnchor(html,sourceUrl,competitor);
+  if(link)return {status:response.status,competitorDomain:competitor,...link};
+ }
+ return null;
+}
+async function discoverFromPublicFeeds(db,configuredFeeds,configuredCompetitors) {
+ const feeds=(String(configuredFeeds||"").trim()?String(configuredFeeds).split(/[\n,;]+/):DEFAULT_DISCOVERY_FEEDS).map(x=>x.trim()).filter(Boolean).slice(0,12);
+ const competitors=[...new Set([...DEFAULT_COMPETITORS,...String(configuredCompetitors||"").split(",").map(normaliseDomain).filter(Boolean)])];
+ const day=Math.floor(Date.now()/86400000),start=(day*4)%feeds.length;
+ const selected=Array.from({length:Math.min(4,feeds.length)},(_,i)=>feeds[(start+i)%feeds.length]);
+ const articleQueue=[],seenUrls=new Set();
+ let feedsRead=0,feedErrors=0,inspected=0,discovered=0,duplicates=0;
+ for(const feedUrl of selected) {
+  try {
+   const entries=await fetchFeed(feedUrl);feedsRead++;
+   for(const entry of entries) {
+    if(seenUrls.has(entry.url)||articleQueue.length>=16)continue;
+    seenUrls.add(entry.url);articleQueue.push({...entry,feedUrl});
+   }
+  } catch {feedErrors++;}
+ }
+ for(let i=0;i<articleQueue.length;i+=3) {
+  const batch=articleQueue.slice(i,i+3);
+  const results=await Promise.all(batch.map(async item=>{
+   try{return {item,inspection:await inspectAnyCompetitor(item.url,competitors)};}catch{return {item,inspection:null};}
+  }));
+  for(const result of results) {
+   inspected++;
+   const {item,inspection}=result;
+   if(!inspection)continue;
+   const root=registrableRootDomain(new URL(item.url).hostname);
+   if(!root||root==="tezzconnect.online")continue;
+   const existing=await db.prepare("SELECT domain FROM backlink_opportunities WHERE domain=?").bind(root).all();
+   if((existing.results||[]).length){duplicates++;continue;}
+   const now=new Date().toISOString();
+   const evidence={source:"public_rss_discovery",feedUrl:item.feedUrl,feedTitle:item.title,feedSummary:item.summary,publishedAt:item.publishedAt,competitorLinkVerified:true,competitorTargetUrl:inspection.competitorUrl||null,sourcePageStatus:inspection.status,sourcePageNoindex:false,anchorText:inspection.anchorText,linkRel:inspection.linkRel,sourcePageValidatedAt:now,requiresEditorialReview:true};
+   await db.prepare("INSERT INTO backlink_opportunities(domain,source_url,competitor_domain,competitor_url,target_url,topic,anchor_text,link_rel,quality_score,quality_tier,decision,status,evidence_json,source_http_status,source_noindex,first_seen_at,last_seen_at,last_checked_at,last_error,source_type,acquisition_status,review_reason) VALUES(?,?,?,?,?,?,?, ?,0,'review','pending_review','evaluated',?,?,0,?,?,?,NULL,'rss_discovery','not_started','Live competitor link confirmed; publisher relevance, audience and editorial quality require review')")
+    .bind(root,item.url,inspection.competitorDomain,inspection.competitorUrl||("https://"+inspection.competitorDomain+"/"),"https://tezzconnect.online/",item.title,inspection.anchorText,inspection.linkRel,JSON.stringify(evidence),inspection.status,now,now,now).run();
+   await event(db,root,"public_rss_competitor_referrer_discovered",{feedUrl:item.feedUrl,competitor:inspection.competitorDomain,sourceUrl:item.url});
+   discovered++;
+  }
+ }
+ return {feedsChecked:selected.length,feedsRead,feedErrors,articlesInspected:inspected,discovered,duplicates};
 }
 async function event(db,domain,type,details={}) {
  await db.prepare("INSERT INTO backlink_engine_events(id,domain,event_type,details_json,created_at) VALUES(?,?,?,?,?)")
@@ -122,9 +225,10 @@ export async function runBacklinkEngineDaily(env) {
  if(env.BACKLINK_ENGINE_ENABLED!=="true")return {enabled:false,reason:"feature_flag_disabled",discovered:0,evaluated:0,rejected:0,approved:0,dispatched:0,verified:0};
  // The scheduled cycle validates imported prospects and rechecks earned placements.
  // Editorial approval and publisher contact remain human-controlled.
+ const discovery=await discoverFromPublicFeeds(env.BENCHMARKS_DB,env.BACKLINK_DISCOVERY_FEEDS,env.BACKLINK_COMPETITORS);
  const evaluation=await evaluateDiscoveredCandidates(env.BENCHMARKS_DB);
  const verified=await verifyPlacements(env.BENCHMARKS_DB);
- return {enabled:true,reason:"scheduled_cycle_completed",discovered:0,...evaluation,approved:0,dispatched:0,verified};
+ return {enabled:true,reason:"scheduled_cycle_completed",...discovery,...evaluation,approved:0,dispatched:0,verified};
 }
 export async function getBacklinkEngineStatus(db,activatedAt) {
  const [totals,verified,approved,pendingReview,latest]=await Promise.all([

@@ -20,6 +20,7 @@ interface Env {
   AFFILIATE_SESSION_SECRET?: string
   BACKLINK_ENGINE_ENABLED?: string
   BACKLINK_COMPETITORS?: string
+  BACKLINK_DISCOVERY_FEEDS?: string
 }
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }

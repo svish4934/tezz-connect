@@ -4,14 +4,18 @@ A zero-budget, policy-conscious workflow. No OpenSEO, paid backlink API, Google 
 
 ## Operating cycle
 
-1. **Discover:** Import detailed competitor backlink CSV exported by the account owner from Bing Webmaster Tools. Bing's Backlinks comparison supports up to two competitor sites and a "domains not linking to my site" filter. Detailed source/target URL rows are required; summary-only domains are not accepted.
+1. **Discover:** The scheduled Worker scans a rotating set of public technology and broadband RSS/Atom feeds, filters recent internet/networking stories, opens article pages and records only pages where it independently confirms a live link to an allowed competitor. Bing/Ahrefs/Semrush-compatible CSV import remains an optional additional source. Bing's Backlinks comparison supports up to two competitor sites and a "domains not linking to my site" filter. Detailed source/target URL rows are required; summary-only domains are not accepted.
 2. **Evaluate:** The Worker checks HTTPS source pages, confirms an actual live link to the named competitor, checks HTTP status, HTML content and noindex directives, and deduplicates by registrable root domain. Bing CSV does not supply editorial authority, organic traffic or topical-quality metrics; these remain explicitly pending human review. No invented authority scores.
 3. **Approve:** Candidate is first stored as `discovered`, then moves to `evaluated` only after the daily source-page check. Provider metrics do not override live-link, indexability, topical-fit, audience-quality or editorial checks. Human editorial approval is required before acquisition.
 4. **Acquire:** Prepare a genuine, relevant publisher approach outside this Worker. No automated email, directory submission, account creation, comment posting, reciprocal-link scheme or third-party link insertion. Publisher decides whether and how to link, including `nofollow` or `sponsored` qualification.
 5. **Verify:** Scheduled Worker rechecks exact TEZZ CONNECT destination links. Only a live, unique referring root domain counts.
 6. **Learn:** Record verified/lost placements and source history to improve editorial prioritisation.
 
-## Free discovery source
+## Free discovery sources
+
+- Built-in rotating public RSS/Atom scan: Benton Institute for Broadband & Society, IEEE Spectrum, Ars Technica, TechCrunch, The Verge, WIRED, Engadget and MIT Technology Review. Four feeds are scanned per daily run; at most 16 topical articles are inspected. Feed endpoints are fetched over HTTPS with response-size and timeout limits. Only actual competitor links found on live, indexable article pages become candidates.
+- Optional `BACKLINK_DISCOVERY_FEEDS` Worker variable can replace the built-in feed list with comma- or newline-separated HTTPS feed URLs. Keep this list limited to publishers whose public feeds permit automated reading.
+- Optional `BACKLINK_COMPETITORS` controls competitor domains; `speedtest.net` and `fast.com` remain included by default.
 
 - Bing Webmaster Tools: https://www.bing.com/webmasters/
 - Official Backlinks help: https://www.bing.com/webmasters/help/backlinks-c3a334e8
@@ -34,7 +38,7 @@ Authenticated admin session required:
 
 ## Scheduled verification
 
-Set `BACKLINK_ENGINE_ENABLED=true` only after the D1 migration is applied. The daily Worker validates up to 20 imported source pages, verifies existing TEZZ CONNECT placements and updates the learning history. It does not approve acquisition or contact publishers automatically.
+Set `BACKLINK_ENGINE_ENABLED=true` only after the D1 migration is applied. The daily Worker scans four rotating RSS/Atom feeds, inspects up to 16 recent topical articles for actual competitor links, validates imported candidates, verifies existing TEZZ CONNECT placements and updates the learning history. RSS discovery is a bounded public-source sample, not a complete backlink index; a zero-result run does not prove that no opportunities exist. It does not approve acquisition or contact publishers automatically.
 
 ## Targets and reporting
 
@@ -63,4 +67,4 @@ The discovery provider can change; this acceptance standard cannot. More candida
 
 ## Operational safety
 
-The engine remains disabled by default. No external discovery feed or outbound outreach webhook is required or supported. Production is not changed by this PR.
+The engine remains disabled by default. No paid discovery feed or outbound outreach webhook is required or supported. Public RSS discovery is read-only and does not contact publishers. Production is not changed by this PR.
