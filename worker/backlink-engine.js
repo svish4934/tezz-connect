@@ -123,7 +123,7 @@ export async function getBacklinkEngineStatus(db,activatedAt) {
   db.prepare("SELECT COUNT(DISTINCT domain) AS total FROM backlink_opportunities WHERE status='verified' AND verified_at>=?").bind(new Date(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),1)).toISOString()).all(),
   db.prepare("SELECT COUNT(*) AS total FROM backlink_opportunities WHERE status='approved'").all(),
   db.prepare("SELECT COUNT(*) AS total FROM backlink_opportunities WHERE status IN ('discovered','evaluated') AND decision='pending_review'").all(),
-  db.prepare("SELECT domain,source_url,competitor_domain,target_url,quality_score,quality_tier,status,acquisition_status,review_reason,last_seen_at FROM backlink_opportunities ORDER BY last_seen_at DESC LIMIT 25").all()
+  db.prepare("SELECT domain,source_url,competitor_domain,target_url,quality_score,quality_tier,status,acquisition_status,review_reason,evidence_json,last_seen_at FROM backlink_opportunities ORDER BY last_seen_at DESC LIMIT 25").all()
  ]);
  return {monthlyTarget:monthlyDomainTarget(activatedAt),verifiedThisMonth:verified.results[0]?.total||0,totalDomains:totals.results[0]?.total||0,totalVerified:totals.results[0]?.verified||0,approvedWaiting:approved.results[0]?.total||0,pendingReview:pendingReview.results[0]?.total||0,latest:latest.results||[]};
 }
