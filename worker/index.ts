@@ -181,6 +181,23 @@ const app: ExportedHandler<Env> = {
       if (!await hasAffiliateSession(request, env)) return new Response("Authentication required. Sign in at /affiliate-admin first.", { status: 401, headers: noStore })
       return env.ASSETS.fetch(new Request(new URL("/backlink-admin/index.html", url.origin), request))
     }
+    if (url.pathname === "/api/backlink-engine/approve" || url.pathname === "/api/backlink-engine/mark-placed") {
+      if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+      if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
+      if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+      let body: { domain?: string }
+      try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
+      const domain = (body.domain ?? "").trim().toLowerCase()
+      if (!/^(?:[a-z0-9-]+\\.)+[a-z]{2,}$/.test(domain)) return affiliateJson({ ok: false, message: "Invalid referring domain." }, 400)
+      const approving = url.pathname.endsWith("/approve")
+      const now = new Date().toISOString()
+      const update = approving
+        ? await env.BENCHMARKS_DB.prepare("UPDATE backlink_opportunities SET decision='approved_for_outreach',status='approved',acquisition_status='approved_for_editorial_outreach',review_reason='Human-approved; publisher contact remains manual' WHERE domain=? AND status='evaluated' AND decision='pending_review' RETURNING domain").bind(domain).all<{domain:string}>()
+        : await env.BENCHMARKS_DB.prepare("UPDATE backlink_opportunities SET status='placed',acquisition_status='publisher_claimed_published',placed_at=?,review_reason='Publisher placement claimed; awaiting independent live-link verification' WHERE domain=? AND status='approved' AND decision='approved_for_outreach' RETURNING domain").bind(now,domain).all<{domain:string}>()
+      if (!update.results.length) return affiliateJson({ ok: false, message: approving ? "Only evaluated prospects can be approved." : "Only approved prospects can be marked published." }, 409)
+      await env.BENCHMARKS_DB.prepare("INSERT INTO backlink_engine_events(id,domain,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),domain,approving?"human_editorial_approval":"publisher_placement_claimed",JSON.stringify({source:"backlink_admin"}),now).run()
+      return affiliateJson({ ok: true, domain, status: approving ? "approved" : "placed", message: approving ? "Editorial opportunity approved. Contact the publisher manually." : "Marked for independent live-link verification." })
+    }
     if (url.pathname === "/api/backlink-engine/status") {
       if (request.method !== "GET") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
       if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
