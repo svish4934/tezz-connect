@@ -41,7 +41,7 @@ function findCompetitorAnchor(html,sourceUrl,competitorDomain) {
    const u=new URL(m[1].replace(/&amp;/g,"&"),sourceUrl),host=normaliseDomain(u.hostname);
    if(host===competitorDomain||host.endsWith("."+competitorDomain)) {
     const rel=tag.match(/\brel\s*=\s*["']([^"']+)["']/i);
-    return {anchorText:tag.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,300),linkRel:rel?rel[1].toLowerCase():"follow"};
+    return {competitorUrl:u.toString(),anchorText:tag.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,300),linkRel:rel?rel[1].toLowerCase():"follow"};
    }
   } catch {}
  }
@@ -88,32 +88,31 @@ const DEFAULT_DISCOVERY_FEEDS = [
  "https://www.engadget.com/rss.xml",
  "https://www.technologyreview.com/feed/"
 ];
-const TOPIC_TERMS = /\\b(internet|wi-?fi|broadband|router|network|connectivity|isp|fiber|fibre|speed ?test|wireless|5g|6g|telecom|ethernet|modem)\\b/i;
+const TOPIC_TERMS = /\b(internet|wi-?fi|broadband|router|network|connectivity|isp|fiber|fibre|speed ?test|wireless|5g|6g|telecom|ethernet|modem)\b/i;
 function decodeXml(value) {
- return String(value||"").replace(/^<!\\[CDATA\\[|\\]\\]>$/g,"")
-  .replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))
+ return String(value||"").replace(/^<!\[CDATA\[|\]\]>$/g,"")
+  .replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))
   .replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)))
   .replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")
   .replace(/&quot;/g,'"').replace(/&apos;/g,"'");
 }
 function xmlField(block,name) {
- const escaped=name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\async function event(db,domain,type,details={}) {");
- const tag=new RegExp("<"+escaped+"\\b[^>]*>([\\s\\S]*?)<\\/"+escaped+"\\s*>","i").exec(block);
- if(tag)return decodeXml(tag[1].replace(/<[^>]+>/g," ").replace(/\\s+/g," ").trim());
- const atom=new RegExp("<"+escaped+"\\b[^>]*\\bhref=[\"']([^\"']+)[\"'][^>]*\\/?\\s*>","i").exec(block);
+ const tag=new RegExp("<"+name+"\\b[^>]*>([\\s\\S]*?)<\\/"+name+"\\s*>","i").exec(block);
+ if(tag)return decodeXml(tag[1].replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim());
+ const atom=new RegExp("<"+name+"\\b[^>]*\\bhref=[\"']([^\"']+)[\"'][^>]*\\/?\\s*>","i").exec(block);
  return atom?decodeXml(atom[1]):"";
 }
 export function parseSyndicationFeed(xml,limit=10) {
  const source=String(xml||"");
- const blocks=[...source.matchAll(/<(item|entry)\\b[^>]*>([\\s\\S]*?)<\\/\\1\\s*>/gi)].slice(0,Math.max(0,limit));
+ const blocks=[...source.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)].slice(0,Math.max(0,limit));
  const results=[];
  for(const match of blocks) {
   const block=match[2],title=xmlField(block,"title"),summary=xmlField(block,"description")||xmlField(block,"summary")||xmlField(block,"content:encoded");
   let link=xmlField(block,"link");
   if(!link) {
-   const links=[...block.matchAll(/<link\\b([^>]*)\\/?\\s*>/gi)];
-   const alternate=links.find(x=>/rel=[\"']alternate[\"']/i.test(x[1]))||links[0];
-   link=alternate?.[1]?.match(/href=[\"']([^\"']+)[\"']/i)?.[1]||"";
+   const links=[...block.matchAll(/<link\b([^>]*)\/?\s*>/gi)];
+   const alternate=links.find(x=>/rel=["']alternate["']/i.test(x[1]))||links[0];
+   link=alternate?.[1]?.match(/href=["']([^"']+)["']/i)?.[1]||"";
   }
   const publishedAt=xmlField(block,"pubDate")||xmlField(block,"published")||xmlField(block,"updated")||xmlField(block,"dc:date");
   if(!title||!link||!isPublicHttpsUrl(link)||!TOPIC_TERMS.test(title+" "+summary))continue;
@@ -127,14 +126,13 @@ async function fetchFeed(feedUrl) {
  if(!isPublicHttpsUrl(feedUrl))throw new Error("unsafe_feed_url");
  const response=await fetch(feedUrl,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-Discovery/1.0 (+https://tezzconnect.online/about)","Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},signal:AbortSignal.timeout(7000)});
  if(response.status!==200)throw new Error("feed_http_"+response.status);
- const body=await boundedText(response,MAX_PAGE_BYTES);
- return parseSyndicationFeed(body,10);
+ return parseSyndicationFeed(await boundedText(response,MAX_PAGE_BYTES),10);
 }
 async function inspectAnyCompetitor(sourceUrl,competitors) {
  if(!isPublicHttpsUrl(sourceUrl))throw new Error("unsafe_source_url");
  const response=await fetch(sourceUrl,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-QualityBot/1.0 (+https://tezzconnect.online/about)","Accept":"text/html,application/xhtml+xml"},signal:AbortSignal.timeout(8000)});
  if(response.status!==200)throw new Error("source_page_not_200");
- if(!/text\\/html|application\\/xhtml\\+xml/i.test(response.headers.get("content-type")||""))throw new Error("source_not_html");
+ if(!/text\/html|application\/xhtml\+xml/i.test(response.headers.get("content-type")||""))throw new Error("source_not_html");
  const html=await boundedText(response,MAX_PAGE_BYTES);
  if(pageHasNoindexDirective(html,response.headers.get("x-robots-tag")||""))throw new Error("source_page_noindex");
  for(const competitor of competitors) {
@@ -144,7 +142,7 @@ async function inspectAnyCompetitor(sourceUrl,competitors) {
  return null;
 }
 async function discoverFromPublicFeeds(db,configuredFeeds,configuredCompetitors) {
- const feeds=(String(configuredFeeds||"").trim()?String(configuredFeeds).split(/[\\n,;]+/):DEFAULT_DISCOVERY_FEEDS).map(x=>x.trim()).filter(Boolean).slice(0,12);
+ const feeds=(String(configuredFeeds||"").trim()?String(configuredFeeds).split(/[\n,;]+/):DEFAULT_DISCOVERY_FEEDS).map(x=>x.trim()).filter(Boolean).slice(0,12);
  const competitors=[...new Set([...DEFAULT_COMPETITORS,...String(configuredCompetitors||"").split(",").map(normaliseDomain).filter(Boolean)])];
  const day=Math.floor(Date.now()/86400000),start=(day*4)%feeds.length;
  const selected=Array.from({length:Math.min(4,feeds.length)},(_,i)=>feeds[(start+i)%feeds.length]);
@@ -182,7 +180,6 @@ async function discoverFromPublicFeeds(db,configuredFeeds,configuredCompetitors)
  }
  return {feedsChecked:selected.length,feedsRead,feedErrors,articlesInspected:inspected,discovered,duplicates};
 }
-
 async function event(db,domain,type,details={}) {
  await db.prepare("INSERT INTO backlink_engine_events(id,domain,event_type,details_json,created_at) VALUES(?,?,?,?,?)")
  .bind(crypto.randomUUID(),domain,type,JSON.stringify(details),new Date().toISOString()).run();
