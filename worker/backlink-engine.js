@@ -145,7 +145,7 @@ async function verifyPlacements(db) {
    const html=await boundedText(r,MAX_PAGE_BYTES),expectedTarget=new URL(row.target_url);
    const found=(html.match(/<a\b[^>]*>[\s\S]*?<\/a\s*>/gi)||[]).some(tag=>{
     const m=tag.match(/\bhref\s*=\s*["']([^"']+)["']/i);if(!m)return false;
-    try{const actual=new URL(m[1].replace(/&amp;/g,"&"),row.source_url);return actual.origin===expectedTarget.origin&&actual.pathname.replace(/\\/$/,"")===expectedTarget.pathname.replace(/\\/$/,"");}catch{return false;}
+    try{const actual=new URL(m[1].replace(/&amp;/g,"&"),row.source_url);return actual.origin===expectedTarget.origin&&actual.pathname.replace(/\/$/,"")===expectedTarget.pathname.replace(/\/$/,"");}catch{return false;}
    });
    const now=new Date().toISOString();
    if(found){await db.prepare("UPDATE backlink_opportunities SET status='verified',placed_at=COALESCE(placed_at,?),verified_at=?,last_checked_at=?,last_error=NULL WHERE domain=?").bind(now,now,now,row.domain).run();await event(db,row.domain,"backlink_verified",{sourceUrl:row.source_url,targetUrl:row.target_url});verified++;}
