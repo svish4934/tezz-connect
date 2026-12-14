@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Backlink Intelligence | TEZZ CONNECT</title>
+<link rel="stylesheet" href="/blog/affiliate-admin.css">
+</head>
+<body>
+<main class="admin">
+<header><a href="/">TEZZ CONNECT</a><span>Backlink Intelligence</span></header>
+<h1>Competitor backlink discovery</h1>
+<p class="intro">Import a detailed competitor backlink CSV from Bing Webmaster Tools, Ahrefs, Semrush or another source. Every source is a discovery lead—not proof of quality. The system verifies each source page and queues valid prospects for editorial review. It never sends outreach or creates links automatically.</p>
+<section>
+<h2>1. Export from Bing</h2>
+<p>Use Bing Webmaster Tools competitor comparison, Ahrefs' free Backlink Checker sample, or any SEO tool export you already have access to. Export detailed source/referring page URL and target URL rows. Include source titles, traffic and authority metrics when available. Never pay for a tool just to use this importer.</p>
+<p><a href="https://www.bing.com/webmasters/" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a> · <a href="https://ahrefs.com/backlink-checker" target="_blank" rel="noopener noreferrer">Ahrefs Free Backlink Checker</a> · <a href="https://www.semrush.com/analytics/backlinks/" target="_blank" rel="noopener noreferrer">Semrush Backlink Checker</a></p>
+</section>
+<section>
+<h2>2. Import CSV</h2>
+<label>Detailed backlink CSV<input id="csv-file" type="file" accept=".csv,text/csv"></label>
+<p class="hint">Maximum 1 MB and 200 rows. Required columns: source/referring page URL and target URL. Anchor text, source title, authority, traffic and link attributes are retained when supplied. HTTPS source pages only. Provider metrics are never a standalone quality verdict.</p>
+<button id="import-button" type="button" disabled>Verify and import opportunities</button>
+<p id="import-status" role="status" aria-live="polite"></p>
+</section>
+<section>
+<h2>Quality gate — never relax these checks</h2>
+<ul>
+<li>Confirm the referring page is live, indexable and contains the competitor link.</li>
+<li>Check that its subject and audience genuinely match internet, networking, connectivity or a relevant technology topic.</li>
+<li>Assess real readership and editorial standards; provider authority/traffic metrics are supporting evidence, not a score to chase.</li>
+<li>Reject link farms, PBNs, scraped directories, irrelevant pages, sitewide spam, paid ranking links and manipulative anchors.</li>
+<li>Count a root domain only after the exact TEZZ CONNECT link is independently verified. Keep nofollow/sponsored attributes visible rather than disguising them.</li>
+</ul>
+<p class="hint">Discovery sources can vary. The qualification standard does not. A larger list is never a reason to approve a weaker site.</p>
+<h2>3. Engine status</h2>
+<div id="engine-status">Loading status…</div><div id="opportunities" aria-live="polite"></div>
+</section>
+<p><a href="/affiliate-admin">Affiliate admin login</a> · <a href="/blog/">Return to Blog</a></p>
+</main>
+<script src="/backlink-admin/app.js" defer></script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { getBacklinkEngineStatus, importCompetitorBacklinkCsv, runBacklinkEngineDaily } from "./backlink-engine.js"
 interface RateLimitBinding {
   limit(options: { key: string }): Promise<{ success: boolean }>
 }
@@ -17,6 +18,8 @@ interface Env {
   BENCHMARKS_DB: D1Database
   AFFILIATE_ADMIN_PASSWORD?: string
   AFFILIATE_SESSION_SECRET?: string
+  BACKLINK_ENGINE_ENABLED?: string
+  BACKLINK_COMPETITORS?: string
 }
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
@@ -158,6 +161,52 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
 const app: ExportedHandler<Env> = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if ((url.pathname === "/api/backlink-engine/import/bing" || url.pathname === "/api/backlink-engine/import/csv")) {
+      if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+      if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
+      if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+      const length = Number(request.headers.get("Content-Length") || 0)
+      if (length > 1_100_000) return affiliateJson({ ok: false, message: "CSV exceeds the 1 MB limit." }, 413)
+      let body: { csv?: string }
+      try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Send JSON containing the CSV text." }, 400) }
+      if (typeof body.csv !== "string") return affiliateJson({ ok: false, message: "Missing CSV text." }, 400)
+      try {
+        const result = await importCompetitorBacklinkCsv(env.BENCHMARKS_DB, body.csv, (env.BACKLINK_COMPETITORS ?? "speedtest.net,fast.com").split(","))
+        return affiliateJson({ ok: true, ...result })
+      } catch (error) {
+        return affiliateJson({ ok: false, message: error instanceof Error ? error.message : "CSV import failed." }, 400)
+      }
+    }
+    if (url.pathname === "/backlink-admin" || url.pathname === "/backlink-admin/") {
+      if (!await hasAffiliateSession(request, env)) return new Response("Authentication required. Sign in at /affiliate-admin first.", { status: 401, headers: noStore })
+      return env.ASSETS.fetch(new Request(new URL("/backlink-admin/index.html", url.origin), request))
+    }
+    if (url.pathname === "/api/backlink-engine/approve" || url.pathname === "/api/backlink-engine/mark-placed") {
+      if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+      if (!sameOrigin(request)) return affiliateJson({ ok: false, message: "Invalid request origin." }, 403)
+      if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+      let body: { domain?: string }
+      try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
+      const domain = typeof body.domain === "string" ? body.domain.trim().toLowerCase() : ""
+      if (!/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(domain)) return affiliateJson({ ok: false, message: "Invalid referring domain." }, 400)
+      const approving = url.pathname.endsWith("/approve")
+      const now = new Date().toISOString()
+      const update = approving
+        ? await env.BENCHMARKS_DB.prepare("UPDATE backlink_opportunities SET decision='approved_for_outreach',status='approved',acquisition_status='approved_for_editorial_outreach',review_reason='Human-approved; publisher contact remains manual' WHERE domain=? AND status='evaluated' AND decision='pending_review' RETURNING domain").bind(domain).all<{domain:string}>()
+        : await env.BENCHMARKS_DB.prepare("UPDATE backlink_opportunities SET status='placed',acquisition_status='publisher_claimed_published',placed_at=?,review_reason='Publisher placement claimed; awaiting independent live-link verification' WHERE domain=? AND status='approved' AND decision='approved_for_outreach' RETURNING domain").bind(now,domain).all<{domain:string}>()
+      if (!update.results.length) return affiliateJson({ ok: false, message: approving ? "Only evaluated prospects can be approved." : "Only approved prospects can be marked published." }, 409)
+      await env.BENCHMARKS_DB.prepare("INSERT INTO backlink_engine_events(id,domain,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),domain,approving?"human_editorial_approval":"publisher_placement_claimed",JSON.stringify({source:"backlink_admin"}),now).run()
+      return affiliateJson({ ok: true, domain, status: approving ? "approved" : "placed", message: approving ? "Editorial opportunity approved. Contact the publisher manually." : "Marked for independent live-link verification." })
+    }
+    if (url.pathname === "/api/backlink-engine/status") {
+      if (request.method !== "GET") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+      if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+      const settings = await env.BENCHMARKS_DB.prepare("SELECT activated_at FROM backlink_engine_settings WHERE id=1").all<{ activated_at: string }>()
+      const activatedAt = settings.results[0]?.activated_at
+      if (!activatedAt) return affiliateJson({ ok: false, message: "Backlink engine migration is not installed." }, 503)
+      const status = await getBacklinkEngineStatus(env.BENCHMARKS_DB, activatedAt)
+      return affiliateJson({ ok: true, enabled: env.BACKLINK_ENGINE_ENABLED === "true", ...status })
+    }
     if (url.pathname === "/api/blog-affiliates/session") return handleAffiliateSession(request, env)
     if (url.pathname === "/api/blog-affiliates") {
       if (request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
@@ -1204,6 +1253,13 @@ export default {
     await env.BENCHMARKS_DB.prepare(
       "DELETE FROM benchmark_hourly WHERE bucket_start < ?"
     ).bind(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).run()
+    // The backlink engine is opt-in and remains inert until its discovery feed is configured.
+    try {
+      const result = await runBacklinkEngineDaily(env)
+      if (result.enabled) console.log(JSON.stringify({ event: "backlink_engine_daily", ...result }))
+    } catch (error) {
+      console.error(JSON.stringify({ event: "backlink_engine_daily_error", error: error instanceof Error ? error.message : "unknown" }))
+    }
   },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const startedAt = Date.now()
