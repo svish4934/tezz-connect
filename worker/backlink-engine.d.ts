@@ -3,8 +3,8 @@ export interface BacklinkEngineDatabase {
 }
 export interface BacklinkEngineEnv {
  BENCHMARKS_DB:BacklinkEngineDatabase; BACKLINK_ENGINE_ENABLED?:string;
- BACKLINK_DISCOVERY_FEED_URL?:string; BACKLINK_DISCOVERY_FEED_TOKEN?:string;
- BACKLINK_COMPETITORS?:string; BACKLINK_ACQUISITION_WEBHOOK_URL?:string; BACKLINK_ACQUISITION_WEBHOOK_TOKEN?:string;
+
+ BACKLINK_COMPETITORS?:string;
 }
 export function scoreBacklinkEvidence(e:Record<string,unknown>):{score:number;complete:boolean;breakdown:Record<string,{score:number;maximum:number}>;evidenceUrls?:string[]};
 export function monthlyDomainTarget(activatedAt:string|Date,now?:Date):number;
