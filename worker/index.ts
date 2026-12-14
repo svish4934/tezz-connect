@@ -181,7 +181,11 @@ const app: ExportedHandler<Env> = {
     if (url.pathname === "/backlink-admin" || url.pathname.startsWith("/backlink-admin/")) {
       if (!await hasAffiliateSession(request, env)) return new Response("Authentication required. Sign in at /affiliate-admin first.", { status: 401, headers: noStore })
       if (url.pathname === "/backlink-admin" || url.pathname === "/backlink-admin/") {
-        return env.ASSETS.fetch(new Request(new URL("/backlink-admin/index.html", url.origin), request))
+        // Let the static asset binding resolve the directory index directly.
+        // Rewriting to /backlink-admin/index.html can trigger an asset
+        // canonical redirect back to /backlink-admin/, re-entering this
+        // Worker route and creating a redirect loop.
+        return env.ASSETS.fetch(request)
       }
       // Protect direct requests to index.html and app.js as well as the friendly route.
       return env.ASSETS.fetch(request)
