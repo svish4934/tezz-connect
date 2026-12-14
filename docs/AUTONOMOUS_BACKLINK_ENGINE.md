@@ -1,38 +1,51 @@
-# TEZZ CONNECT Autonomous Backlink Engine
+# TEZZ CONNECT Backlink Intelligence & Compliance Engine
 
-Private, opt-in Worker subsystem. It does not change public pages, speed-test calculations, Blog content, Knowledge Hub routes or navigation.
+A zero-budget, policy-conscious workflow. No OpenSEO, paid backlink API, Google Search scraping, automated Google queries, automated link creation, paid placements, link exchanges at scale, or mass unsolicited outreach.
 
-## Monthly goal
-New verified unique referring domains per month: 100, 200, 300, ... 1,000, capped at 1,000 from month 10 onward. These are goals, not guarantees. Prospects, approvals, webhook dispatches and outreach attempts never count as acquired links.
+## Operating cycle
 
-## Autonomous flow
-1. A configured discovery feed supplies recent competitor-link prospects and evidence.
-2. The Worker validates candidate URLs, fetches the actual source page, confirms a live link to the named competitor, and rejects noindex, non-HTML, non-200 or oversized pages.
-3. Evidence is scored from 0–100. Only complete evidence scoring at least 90 is auto-approved. Any hard-fail or missing critical evidence prevents approval.
-4. An optional acquisition webhook receives approved prospects for a compliant outreach or permitted directory-submission workflow.
-5. The Worker periodically checks whether the source page links to the exact TEZZ CONNECT destination. Only a live verified link counts toward the monthly total.
+1. **Discover:** Import detailed competitor backlink CSV exported by the account owner from Bing Webmaster Tools. Bing's Backlinks comparison supports up to two competitor sites and a "domains not linking to my site" filter. Detailed source/target URL rows are required; summary-only domains are not accepted.
+2. **Evaluate:** The Worker checks HTTPS source pages, confirms an actual live link to the named competitor, checks HTTP status, HTML content and noindex directives, and deduplicates by registrable root domain. Bing CSV does not supply editorial authority, organic traffic or topical-quality metrics; these remain explicitly pending human review. No invented authority scores.
+3. **Approve:** Candidate is stored as `pending_review`. Human review is required before acquisition.
+4. **Acquire:** Prepare a genuine, relevant publisher approach outside this Worker. No automated email, directory submission, account creation, comment posting, reciprocal-link scheme or third-party link insertion. Publisher decides whether and how to link, including `nofollow` or `sponsored` qualification.
+5. **Verify:** Scheduled Worker rechecks exact TEZZ CONNECT destination links. Only a live, unique referring root domain counts.
+6. **Learn:** Record verified/lost placements and source history to improve editorial prioritisation.
 
-## Discovery feed contract
-The configured HTTPS JSON feed must return:
-- generated_at: ISO timestamp, no older than 36 hours
-- opportunities: array containing the registrable root domain (not an individual subdomain), sourceUrl, competitorDomain, competitorUrl, targetUrl, topic and evidence
-- evidence numeric fields: topicalRelevance (0-20), trustReputation (0-15), searchVisibility (0-10), audienceTraffic (0-10), editorialQuality (0-10), pageRelevance (0-10), linkPlacement (0-5), indexability (0-5), geographicRelevance (0-5), linkNeighborhood (0-5), spamSafety (0-5)
-- evidenceUrls: at least two public HTTPS evidence URLs; hardFail=true rejects the candidate
+## Free discovery source
 
-The feed must provide evidence provenance. The Worker independently checks the actual competitor-linking page. The current repository has no backlink-index provider; this feed integration is required for real competitor discovery.
+- Bing Webmaster Tools: https://www.bing.com/webmasters/
+- Official Backlinks help: https://www.bing.com/webmasters/help/backlinks-c3a334e8
+- Export competitor comparison results using "domains not linking to my site", then open relevant domains and export detailed source/target URLs. Import detailed CSV rows containing both a source/referring page URL and target URL.
+- Common Crawl web graph is public but the current domain graph is multi-gigabyte and contains technical links. Processing the full graph in a free Cloudflare Worker or ordinary free CI runner is not a responsible zero-cost assumption. It is not advertised as an active source.
 
-## Runtime configuration
-- BACKLINK_ENGINE_ENABLED=true
-- BACKLINK_DISCOVERY_FEED_URL (HTTPS JSON feed)
-- BACKLINK_DISCOVERY_FEED_TOKEN (secret)
-- BACKLINK_ACQUISITION_WEBHOOK_URL (HTTPS endpoint for compliant outreach/submission workflow)
-- BACKLINK_ACQUISITION_WEBHOOK_TOKEN (secret)
-- Optional BACKLINK_COMPETITORS (comma-separated domains; defaults include speedtest.net and fast.com)
+## Import endpoint
 
-The engine remains disabled by default. Do not enable it with placeholder URLs or tokens. No paid API is bundled or assumed. No outbound email provider is currently configured.
+Authenticated admin session required:
+- `POST /api/backlink-engine/import/bing`
+- Same-origin request only.
+- JSON body: `{"csv":"<CSV text>" }`
+- Maximum 1 MB and 5,000 data rows per import.
+- Required headers: source/referring page URL and target URL. Optional anchor text is retained.
+- Only HTTPS source pages and allowed competitor target domains are accepted.
+- Import fetches the actual source page before storing the prospect.
 
-## Admin status
-GET /api/backlink-engine/status requires the existing affiliate-admin authenticated session. It returns the monthly target, verified count, totals and latest records.
+## Scheduled verification
 
-## Safety
-No paid link schemes, link farms, PBNs, hacked links, fake traffic, comment spam, mass unsolicited outreach or unauthorized insertion into third-party websites. Publisher acceptance is external and cannot be guaranteed. Only unique, live, verified referring domains count.
+Set `BACKLINK_ENGINE_ENABLED=true` only after the D1 migration is applied. The daily Worker performs verification only; it does not discover, approve or acquire links automatically.
+
+## Targets and reporting
+
+The target ladder (100, 200, 300, ... up to 1,000 unique referring root domains per month) is an ambition, not a guarantee. Imported prospects, competitor links, approvals and outreach drafts never count. Only unique, live, verified TEZZ CONNECT links count.
+
+## Google policy guardrails
+
+Follow https://developers.google.com/search/docs/essentials/spam-policies:
+- No automated programs/services to create links.
+- No paid links intended to pass ranking credit; paid/sponsored links must be qualified appropriately.
+- No excessive reciprocal links, link farms, PBNs, low-quality directories, comment spam or scaled guest-post schemes.
+- No scraping Google Search results, automated Google queries, CAPTCHA bypass or access-control circumvention.
+- Respect publisher permissions, robots directives and reasonable request rates.
+
+## Operational safety
+
+The engine remains disabled by default. No external discovery feed or outbound outreach webhook is required or supported. Production is not changed by this PR.
