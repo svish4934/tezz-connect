@@ -77,49 +77,9 @@ async function inspectSource(sourceUrl,competitorDomain) {
  if(!link)throw new Error("competitor_link_not_found");
  return {status:r.status,noindex:false,...link};
 }
-function validateCandidate(c,allowed) {
- if(!c||typeof c!=="object")return null;
- const domain=normaliseDomain(c.domain),competitorDomain=normaliseDomain(c.competitorDomain);
- if(!domain||!/^[a-z0-9.-]+$/.test(domain)||domain.includes("..")||!allowed.has(competitorDomain))return null;
- if(![c.sourceUrl,c.competitorUrl,c.targetUrl].every(isPublicHttpsUrl))return null;
- const source=new URL(c.sourceUrl),competitor=new URL(c.competitorUrl),target=new URL(c.targetUrl);
- const sourceHost=normaliseDomain(source.hostname);
- if((sourceHost!==domain&&!sourceHost.endsWith("."+domain))||normaliseDomain(competitor.hostname)!==competitorDomain||normaliseDomain(target.hostname)!=="tezzconnect.online")return null;
- if(typeof c.topic!=="string"||c.topic.length>200)return null;
- return {domain,competitorDomain,sourceUrl:source.toString(),competitorUrl:competitor.toString(),targetUrl:target.toString(),topic:c.topic,scored:scoreBacklinkEvidence(c.evidence)};
-}
 async function event(db,domain,type,details={}) {
  await db.prepare("INSERT INTO backlink_engine_events(id,domain,event_type,details_json,created_at) VALUES(?,?,?,?,?)")
  .bind(crypto.randomUUID(),domain,type,JSON.stringify(details),new Date().toISOString()).run();
-}
-async function processCandidate(db,c,allowed) {
- const item=validateCandidate(c,allowed);if(!item)return {accepted:false,reason:"invalid_candidate"};
- let inspected;try{inspected=await inspectSource(item.sourceUrl,item.competitorDomain);}catch(e){return {accepted:false,reason:e instanceof Error?e.message:"source_check_failed"};}
- const scored=scoreBacklinkEvidence({...c.evidence,indexability:5});
- const score=scored.score,approved=scored.complete&&score>=APPROVAL_THRESHOLD;
- const tier=score>=95?"premium":score>=90?"strong":score>=70?"review":"rejected";
- const now=new Date().toISOString(),decision=approved?"approved_for_outreach":"rejected",status=approved?"approved":"rejected";
- const evidence=JSON.stringify({breakdown:scored.breakdown,evidenceUrls:scored.evidenceUrls,complete:scored.complete,sourcePageVerified:true,sourcePageStatus:inspected.status,sourcePageNoindex:false});
- await db.prepare(`
- INSERT INTO backlink_opportunities(domain,source_url,competitor_domain,competitor_url,target_url,topic,anchor_text,link_rel,quality_score,quality_tier,decision,status,evidence_json,source_http_status,source_noindex,first_seen_at,last_seen_at,last_checked_at,last_error)
- VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)
- ON CONFLICT(domain) DO UPDATE SET
- source_url=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.source_url ELSE backlink_opportunities.source_url END,
- competitor_domain=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.competitor_domain ELSE backlink_opportunities.competitor_domain END,
- competitor_url=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.competitor_url ELSE backlink_opportunities.competitor_url END,
- target_url=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.target_url ELSE backlink_opportunities.target_url END,
- topic=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.topic ELSE backlink_opportunities.topic END,
- anchor_text=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.anchor_text ELSE backlink_opportunities.anchor_text END,
- link_rel=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.link_rel ELSE backlink_opportunities.link_rel END,
- quality_score=MAX(backlink_opportunities.quality_score,excluded.quality_score),
- quality_tier=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.quality_tier ELSE backlink_opportunities.quality_tier END,
- decision=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.decision ELSE excluded.decision END,
- status=CASE WHEN backlink_opportunities.status IN ('verified','placed') THEN backlink_opportunities.status ELSE excluded.status END,
- evidence_json=CASE WHEN excluded.quality_score>=backlink_opportunities.quality_score THEN excluded.evidence_json ELSE backlink_opportunities.evidence_json END,
- source_http_status=excluded.source_http_status,source_noindex=excluded.source_noindex,last_seen_at=excluded.last_seen_at,last_checked_at=excluded.last_checked_at,last_error=NULL
- `).bind(item.domain,item.sourceUrl,item.competitorDomain,item.competitorUrl,item.targetUrl,item.topic,inspected.anchorText,inspected.linkRel,score,tier,decision,status,evidence,inspected.status,0,now,now,now).run();
- await event(db,item.domain,approved?"auto_approved":"auto_rejected",{score,tier,competitor:item.competitorDomain});
- return {accepted:true,domain:item.domain,score,tier,decision,status};
 }
 async function verifyPlacements(db) {
  const rows=await db.prepare("SELECT domain,source_url,target_url,status FROM backlink_opportunities WHERE status IN ('outreach_dispatched','placed','verified') AND (last_checked_at IS NULL OR last_checked_at<?) ORDER BY last_checked_at LIMIT 30").bind(new Date(Date.now()-6*60*60*1000).toISOString()).all();
