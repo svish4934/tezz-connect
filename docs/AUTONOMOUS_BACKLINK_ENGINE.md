@@ -15,7 +15,7 @@ New verified unique referring domains per month: 100, 200, 300, ... 1,000, cappe
 ## Discovery feed contract
 The configured HTTPS JSON feed must return:
 - generated_at: ISO timestamp, no older than 36 hours
-- opportunities: array containing domain, sourceUrl, competitorDomain, competitorUrl, targetUrl, topic and evidence
+- opportunities: array containing the registrable root domain (not an individual subdomain), sourceUrl, competitorDomain, competitorUrl, targetUrl, topic and evidence
 - evidence numeric fields: topicalRelevance (0-20), trustReputation (0-15), searchVisibility (0-10), audienceTraffic (0-10), editorialQuality (0-10), pageRelevance (0-10), linkPlacement (0-5), indexability (0-5), geographicRelevance (0-5), linkNeighborhood (0-5), spamSafety (0-5)
 - evidenceUrls: at least two public HTTPS evidence URLs; hardFail=true rejects the candidate
 
