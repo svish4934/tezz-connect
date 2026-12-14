@@ -806,7 +806,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
     // Worker and creating a redirect loop. Guide index documents are addressed
     // by their concrete /index.html asset path.
     const assetRequest = isExplicitGuideIndex && (request.method === "GET" || request.method === "HEAD")
-      ? new Request(new URL(normalizedPath + "/index.html", url.origin), request)
+      ? new Request(new URL(normalizedPath + "/", url.origin), request)
       : isAppShellRoute && (request.method === "GET" || request.method === "HEAD")
         ? new Request(new URL("/", url.origin), request)
         : request
