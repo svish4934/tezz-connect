@@ -83,7 +83,8 @@ function validateCandidate(c,allowed) {
  if(!domain||!/^[a-z0-9.-]+$/.test(domain)||domain.includes("..")||!allowed.has(competitorDomain))return null;
  if(![c.sourceUrl,c.competitorUrl,c.targetUrl].every(isPublicHttpsUrl))return null;
  const source=new URL(c.sourceUrl),competitor=new URL(c.competitorUrl),target=new URL(c.targetUrl);
- const sourceHost=normaliseDomain(source.hostname);\n if((sourceHost!==domain&&!sourceHost.endsWith("."+domain))||normaliseDomain(competitor.hostname)!==competitorDomain||normaliseDomain(target.hostname)!=="tezzconnect.online")return null;
+ const sourceHost=normaliseDomain(source.hostname);
+ if((sourceHost!==domain&&!sourceHost.endsWith("."+domain))||normaliseDomain(competitor.hostname)!==competitorDomain||normaliseDomain(target.hostname)!=="tezzconnect.online")return null;
  if(typeof c.topic!=="string"||c.topic.length>200)return null;
  return {domain,competitorDomain,sourceUrl:source.toString(),competitorUrl:competitor.toString(),targetUrl:target.toString(),topic:c.topic,scored:scoreBacklinkEvidence(c.evidence)};
 }
