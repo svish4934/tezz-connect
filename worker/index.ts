@@ -789,27 +789,14 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       : null
     const isAppShellRoute = appShellPaths.has(normalizedPath) ||
       (localizedAppPath !== null && appShellPaths.has(localizedAppPath))
-    // These Knowledge Hub URLs have real directory index documents. Resolve
-    // them explicitly because the Worker-first /guides/* asset route can
-    // otherwise pass the directory URL through to the static-assets router,
-    // which has returned 404s for these pages in production.
-    const explicitGuideIndexPaths = new Set([
-      "/guides/upload-speed-explained",
-      "/guides/connection-troubleshooter",
-      "/guides/how-the-internet-works",
-      "/guides/interactive-network-lab",
-      "/guides/home-network-planner",
-    ])
-    const isExplicitGuideIndex = explicitGuideIndexPaths.has(normalizedPath)
-    // Fetch the root asset for known SPA routes. Requesting /index.html can
-    // trigger the assets layer canonical redirect back to /, re-entering this
-    // Worker and creating a redirect loop. Guide index documents are addressed
-    // by their concrete /index.html asset path.
-    const assetRequest = isExplicitGuideIndex && (request.method === "GET" || request.method === "HEAD")
-      ? new Request(new URL(normalizedPath + "/", url.origin), request)
-      : isAppShellRoute && (request.method === "GET" || request.method === "HEAD")
-        ? new Request(new URL("/", url.origin), request)
-        : request
+    // Let the static-assets binding resolve guide directory URLs using the
+    // same request path as every other working Knowledge Hub page. Rewriting
+    // selected guide URLs to index.html or rebuilding their directory URL here
+    // causes Cloudflare's asset router to emit a 307 redirect in production.
+    // Only SPA routes need to be rewritten to the application shell.
+    const assetRequest = isAppShellRoute && (request.method === "GET" || request.method === "HEAD")
+      ? new Request(new URL("/", url.origin), request)
+      : request
     const response = await env.ASSETS.fetch(assetRequest)
 
     

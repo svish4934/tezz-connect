@@ -142,6 +142,42 @@ jobs:
           /blog/category/internet-technology-updates/|Internet Technology & Updates|47|what-is-nfc-how-contactless-communication-works
           ROUTES
 
+          # Verify every Knowledge Hub guide affected by the Search Console 404 report.
+          # Do not follow redirects: each canonical guide URL must return HTTP 200 directly.
+          while IFS='|' read -r route expected_title; do
+            headers_file="$(mktemp)"
+            body_file="$(mktemp)"
+            echo "Checking canonical guide URL: ${route}"
+            status="$(curl --silent --show-error --max-time 30 -D "$headers_file" -o "$body_file" -w '%{http_code}' "$preview_base$route")"
+            if [ "$status" != "200" ]; then
+              echo "::error::Guide URL ${route} returned HTTP ${status}; expected direct HTTP 200 without redirects"
+              tr -d '\r' < "$headers_file" | head -n 12
+              printf '%s\\n' "$(head -c 800 "$body_file")"
+              exit 1
+            fi
+            content_type="$(tr -d '\r' < "$headers_file" | awk 'BEGIN{IGNORECASE=1} /^content-type:/ {print tolower($0)}' | tail -n 1)"
+            if ! printf '%s' "$content_type" | grep -q 'text/html'; then
+              echo "::error::Guide URL ${route} returned unexpected content type: ${content_type}"
+              exit 1
+            fi
+            if ! grep -Eiq '<title>[^<]+</title>' "$body_file"; then
+              echo "::error::Guide URL ${route} is missing a non-empty HTML title"
+              exit 1
+            fi
+            if ! grep -Eiq '<h1[^>]*>[^<]+</h1>' "$body_file"; then
+              echo "::error::Guide URL ${route} is missing an H1 heading"
+              exit 1
+            fi
+            echo "PASS ${route}: direct HTTP 200, HTML content, title and H1"
+            rm -f "$headers_file" "$body_file"
+          done <<'GUIDE_ROUTES'
+          /guides/upload-speed-explained/|Upload Speed Explained
+          /guides/connection-troubleshooter/|Connection Troubleshooter
+          /guides/how-the-internet-works/|How the Internet Works
+          /guides/interactive-network-lab/|Interactive Network Lab
+          /guides/home-network-planner/|Home Network Planner
+          GUIDE_ROUTES
+
           # Record what the deployed preview actually serves for the Blog's
           # deferred JavaScript and article data. This is diagnostic only.
           for asset in /blog/blog.js /blog/blog-data.js; do
