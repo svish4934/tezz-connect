@@ -205,6 +205,21 @@ jobs:
             rm -f "$headers_file" "$body_file"
           done
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
+      - name: Verify backlink admin assets require an authenticated session
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          set -euo pipefail
+          base="${PREVIEW_URL%/}"
+          for route in /backlink-admin /backlink-admin/ /backlink-admin/index.html /backlink-admin/app.js; do
+            status="$(curl --silent --show-error --max-time 30 -o /tmp/backlink-admin-response -w '%{http_code}' "$base$route")"
+            if [ "$status" != "401" ]; then
+              echo "::error::Unauthenticated request to $route returned HTTP $status; expected 401"
+              head -c 500 /tmp/backlink-admin-response || true
+              exit 1
+            fi
+            echo "PASS unauthenticated $route returns HTTP 401"
+          done
       - name: Verify AI discovery endpoints and cross-site links
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
