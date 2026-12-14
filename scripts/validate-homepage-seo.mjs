@@ -15,6 +15,11 @@ assert.match(title, /^Free Internet Speed Test/i, 'Homepage title must lead with
 assert.ok(description.length >= 120 && description.length <= 170, `Homepage description length should be 120–170 characters; found ${description.length}`)
 assert.match(html, /rel="canonical" href="https:\/\/tezzconnect\.online\/" /)
 assert.match(html, /"@type": "FAQPage"/, 'Homepage should expose FAQ structured data')
+assert.ok(html.includes('<meta property="og:site_name" content="TEZZ CONNECT" />'), 'Open Graph must use the full TEZZ CONNECT brand name')
+assert.ok(html.includes('"@type": "Organization"') && html.includes('"alternateName": "TEZZ CONNECT Internet Performance Platform"'), 'Organization structured data must identify the distinct TEZZ CONNECT platform')
+assert.ok(html.includes('"@type": "WebSite"') && html.includes('"alternateName": ["TEZZ CONNECT Internet Speed Test", "tezzconnect.online"]'), 'WebSite structured data must provide distinctive site-name alternatives')
+assert.ok(worker.includes('TEZZ CONNECT is an independent internet performance and networking education platform'), 'Crawler About content must clearly identify the platform purpose')
+assert.ok(app.includes('TEZZ CONNECT is an independent internet performance and networking education platform'), 'Visible About content must clearly identify the platform purpose')
 
 const questions = [
   "Why is my Wi-Fi speed different from the speed in my ISP plan?",
