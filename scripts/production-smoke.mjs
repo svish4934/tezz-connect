@@ -42,6 +42,23 @@ await check('Blog homepage HTML and data scripts', '/blog/', (r, body) =>
   r.status === 200 && r.headers.get('content-type')?.includes('text/html') &&
   body.includes('/blog/blog-data.js') && body.includes('/blog/blog.js'))
 
+// Knowledge Hub pages must be tested through the deployed Worker-first route,
+// not merely by checking that their source files exist in the repository.
+for (const [name, path] of [
+  ['Upload speed guide direct route', '/guides/upload-speed-explained/'],
+  ['Connection troubleshooter direct route', '/guides/connection-troubleshooter/'],
+  ['How the internet works direct route', '/guides/how-the-internet-works/'],
+  ['Interactive network lab direct route', '/guides/interactive-network-lab/'],
+  ['Home network planner direct route', '/guides/home-network-planner/'],
+]) {
+  await check(name, path, (r, body) =>
+    r.status === 200 &&
+    r.headers.get('content-type')?.includes('text/html') &&
+    /<title>[^<]+<\\/title>/i.test(body) &&
+    /<h1\\b[^>]*>[^<]+<\\/h1>/i.test(body) &&
+    !/404|not found/i.test(body.slice(0, 1200)))
+}
+
 await check('Blog article data is served', '/blog/blog-data.js', (r, body) => {
   const match = body.match(/window\.TC_BLOG_ARTICLES=(\[.*?\]);/s)
   if (!match) return 'article data array is missing'
