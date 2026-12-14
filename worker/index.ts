@@ -789,12 +789,27 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       : null
     const isAppShellRoute = appShellPaths.has(normalizedPath) ||
       (localizedAppPath !== null && appShellPaths.has(localizedAppPath))
+    // These Knowledge Hub URLs have real directory index documents. Resolve
+    // them explicitly because the Worker-first /guides/* asset route can
+    // otherwise pass the directory URL through to the static-assets router,
+    // which has returned 404s for these pages in production.
+    const explicitGuideIndexPaths = new Set([
+      "/guides/upload-speed-explained",
+      "/guides/connection-troubleshooter",
+      "/guides/how-the-internet-works",
+      "/guides/interactive-network-lab",
+      "/guides/home-network-planner",
+    ])
+    const isExplicitGuideIndex = explicitGuideIndexPaths.has(normalizedPath)
     // Fetch the root asset for known SPA routes. Requesting /index.html can
     // trigger the assets layer canonical redirect back to /, re-entering this
-    // Worker and creating a redirect loop.
-    const assetRequest = isAppShellRoute && (request.method === "GET" || request.method === "HEAD")
-      ? new Request(new URL("/", url.origin), request)
-      : request
+    // Worker and creating a redirect loop. Guide index documents are addressed
+    // by their concrete /index.html asset path.
+    const assetRequest = isExplicitGuideIndex && (request.method === "GET" || request.method === "HEAD")
+      ? new Request(new URL(normalizedPath + "/index.html", url.origin), request)
+      : isAppShellRoute && (request.method === "GET" || request.method === "HEAD")
+        ? new Request(new URL("/", url.origin), request)
+        : request
     const response = await env.ASSETS.fetch(assetRequest)
 
     
