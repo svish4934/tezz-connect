@@ -78,7 +78,7 @@ async function inspectSource(sourceUrl,competitorDomain) {
  return {status:r.status,noindex:false,...link};
 }
 
-const DEFAULT_DISCOVERY_FEEDS = [
+export const DEFAULT_DISCOVERY_FEEDS = [
  "https://www.benton.org/rss/headlines",
  "https://spectrum.ieee.org/feed",
  "https://feeds.arstechnica.com/arstechnica/index",
@@ -86,7 +86,11 @@ const DEFAULT_DISCOVERY_FEEDS = [
  "https://www.theverge.com/rss/index.xml",
  "https://www.wired.com/feed/rss",
  "https://www.engadget.com/rss.xml",
- "https://www.technologyreview.com/feed/"
+ "https://www.technologyreview.com/feed/",
+ "https://www.lightreading.com/rss.xml",
+ "https://www.techtarget.com/searchnetworking/rss/Network-management-news-advice-and-technical-information.xml",
+ "https://blog.cloudflare.com/rss/",
+ "https://feeds.bbci.co.uk/news/technology/rss.xml"
 ];
 const TOPIC_TERMS = /\b(internet|wi-?fi|broadband|router|network|connectivity|isp|fiber|fibre|speed ?test|wireless|5g|6g|telecom|ethernet|modem)\b/i;
 function decodeXml(value) {
@@ -102,7 +106,7 @@ function xmlField(block,name) {
  const atom=new RegExp("<"+name+"\\b[^>]*\\bhref=[\"']([^\"']+)[\"'][^>]*\\/?\\s*>","i").exec(block);
  return atom?decodeXml(atom[1]):"";
 }
-export function parseSyndicationFeed(xml,limit=10) {
+export function parseSyndicationFeed(xml,limit=12) {
  const source=String(xml||"");
  const blocks=[...source.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)].slice(0,Math.max(0,limit));
  const results=[];
@@ -124,9 +128,17 @@ export function parseSyndicationFeed(xml,limit=10) {
 }
 async function fetchFeed(feedUrl) {
  if(!isPublicHttpsUrl(feedUrl))throw new Error("unsafe_feed_url");
- const response=await fetch(feedUrl,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-Discovery/1.0 (+https://tezzconnect.online/about)","Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},signal:AbortSignal.timeout(7000)});
- if(response.status!==200)throw new Error("feed_http_"+response.status);
- return parseSyndicationFeed(await boundedText(response,MAX_PAGE_BYTES),10);
+ let current=feedUrl,response;
+ for(let redirects=0;redirects<=3;redirects++){
+  response=await fetch(current,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-Discovery/1.0 (+https://tezzconnect.online/about)","Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},signal:AbortSignal.timeout(7000)});
+  if(![301,302,303,307,308].includes(response.status))break;
+  const location=response.headers.get("location");
+  if(!location||redirects===3)throw new Error("feed_redirect_limit");
+  current=new URL(location,current).toString();
+  if(!isPublicHttpsUrl(current))throw new Error("unsafe_feed_redirect");
+ }
+ if(!response||response.status!==200)throw new Error("feed_http_"+(response?.status??"unknown"));
+ return parseSyndicationFeed(await boundedText(response,MAX_PAGE_BYTES),12);
 }
 async function inspectAnyCompetitor(sourceUrl,competitors) {
  if(!isPublicHttpsUrl(sourceUrl))throw new Error("unsafe_source_url");
@@ -142,7 +154,7 @@ async function inspectAnyCompetitor(sourceUrl,competitors) {
  return null;
 }
 async function discoverFromPublicFeeds(db,configuredFeeds,configuredCompetitors) {
- const feeds=(String(configuredFeeds||"").trim()?String(configuredFeeds).split(/[\n,;]+/):DEFAULT_DISCOVERY_FEEDS).map(x=>x.trim()).filter(Boolean).slice(0,12);
+ const feeds=(String(configuredFeeds||"").trim()?String(configuredFeeds).split(/[\n,;]+/):DEFAULT_DISCOVERY_FEEDS).map(x=>x.trim()).filter(Boolean).slice(0,16);
  const competitors=[...new Set([...DEFAULT_COMPETITORS,...String(configuredCompetitors||"").split(",").map(normaliseDomain).filter(Boolean)])];
  const day=Math.floor(Date.now()/86400000),start=(day*4)%feeds.length;
  const selected=Array.from({length:Math.min(4,feeds.length)},(_,i)=>feeds[(start+i)%feeds.length]);
@@ -152,7 +164,7 @@ async function discoverFromPublicFeeds(db,configuredFeeds,configuredCompetitors)
   try {
    const entries=await fetchFeed(feedUrl);feedsRead++;
    for(const entry of entries) {
-    if(seenUrls.has(entry.url)||articleQueue.length>=16)continue;
+    if(seenUrls.has(entry.url)||articleQueue.length>=24)continue;
     seenUrls.add(entry.url);articleQueue.push({...entry,feedUrl});
    }
   } catch {feedErrors++;}
