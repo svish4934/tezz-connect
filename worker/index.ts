@@ -1,3 +1,4 @@
+import { getBacklinkEngineStatus, runBacklinkEngineDaily } from "./backlink-engine.js"
 interface RateLimitBinding {
   limit(options: { key: string }): Promise<{ success: boolean }>
 }
@@ -17,6 +18,12 @@ interface Env {
   BENCHMARKS_DB: D1Database
   AFFILIATE_ADMIN_PASSWORD?: string
   AFFILIATE_SESSION_SECRET?: string
+  BACKLINK_ENGINE_ENABLED?: string
+  BACKLINK_DISCOVERY_FEED_URL?: string
+  BACKLINK_DISCOVERY_FEED_TOKEN?: string
+  BACKLINK_COMPETITORS?: string
+  BACKLINK_ACQUISITION_WEBHOOK_URL?: string
+  BACKLINK_ACQUISITION_WEBHOOK_TOKEN?: string
 }
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
@@ -158,6 +165,15 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
 const app: ExportedHandler<Env> = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (url.pathname === "/api/backlink-engine/status") {
+      if (request.method !== "GET") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
+      if (!await hasAffiliateSession(request, env)) return affiliateJson({ ok: false, message: "Authentication required." }, 401)
+      const settings = await env.BENCHMARKS_DB.prepare("SELECT activated_at FROM backlink_engine_settings WHERE id=1").all<{ activated_at: string }>()
+      const activatedAt = settings.results[0]?.activated_at
+      if (!activatedAt) return affiliateJson({ ok: false, message: "Backlink engine migration is not installed." }, 503)
+      const status = await getBacklinkEngineStatus(env.BENCHMARKS_DB, activatedAt)
+      return affiliateJson({ ok: true, enabled: env.BACKLINK_ENGINE_ENABLED === "true", ...status })
+    }
     if (url.pathname === "/api/blog-affiliates/session") return handleAffiliateSession(request, env)
     if (url.pathname === "/api/blog-affiliates") {
       if (request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
@@ -1204,6 +1220,13 @@ export default {
     await env.BENCHMARKS_DB.prepare(
       "DELETE FROM benchmark_hourly WHERE bucket_start < ?"
     ).bind(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).run()
+    // The backlink engine is opt-in and remains inert until its discovery feed is configured.
+    try {
+      const result = await runBacklinkEngineDaily(env)
+      if (result.enabled) console.log(JSON.stringify({ event: "backlink_engine_daily", ...result }))
+    } catch (error) {
+      console.error(JSON.stringify({ event: "backlink_engine_daily_error", error: error instanceof Error ? error.message : "unknown" }))
+    }
   },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const startedAt = Date.now()
