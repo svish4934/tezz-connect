@@ -188,7 +188,7 @@ const app: ExportedHandler<Env> = {
       let body: { domain?: string }
       try { body = await request.json() as typeof body } catch { return affiliateJson({ ok: false, message: "Invalid JSON." }, 400) }
       const domain = (body.domain ?? "").trim().toLowerCase()
-      if (!/^(?:[a-z0-9-]+\\.)+[a-z]{2,}$/.test(domain)) return affiliateJson({ ok: false, message: "Invalid referring domain." }, 400)
+      if (typeof body.domain !== "string" || !/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(domain)) return affiliateJson({ ok: false, message: "Invalid referring domain." }, 400)
       const approving = url.pathname.endsWith("/approve")
       const now = new Date().toISOString()
       const update = approving
