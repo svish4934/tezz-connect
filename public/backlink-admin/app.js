@@ -43,9 +43,9 @@ importButton.addEventListener("click",async()=>{
  importButton.disabled=true;importStatus.textContent="Uploading CSV for scheduled source-page evaluation…";
  try{
   const csv=await file.text();
-  const r=await fetch("/api/backlink-engine/import/bing",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({csv})});
+  const r=await fetch("/api/backlink-engine/import/csv",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({csv})});
   const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.message||"Import failed.");
-  importStatus.textContent="Imported: "+data.imported+" · Duplicate domains: "+data.duplicates+" · Skipped: "+data.skipped+". Source-page checks run in the scheduled cycle; valid prospects then require editorial review.";
+  importStatus.textContent="Source format: "+data.source+" · Imported: "+data.imported+" · Duplicate domains: "+data.duplicates+" · Skipped: "+data.skipped+". Source-page checks run in the scheduled cycle; valid prospects then require editorial review.";
   fileInput.value="";await loadStatus();
  }catch(e){importStatus.textContent=e.message||"Import failed.";}
  finally{importButton.disabled=!fileInput.files?.length;}
