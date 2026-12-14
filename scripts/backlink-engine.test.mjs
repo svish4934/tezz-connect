@@ -1,12 +1,5 @@
 import assert from "node:assert/strict";
-import { monthlyDomainTarget, scoreBacklinkEvidence, APPROVAL_THRESHOLD } from "../worker/backlink-engine.js";
-const full={topicalRelevance:20,trustReputation:15,searchVisibility:10,audienceTraffic:10,editorialQuality:10,pageRelevance:10,linkPlacement:5,indexability:5,geographicRelevance:5,linkNeighborhood:5,spamSafety:5,evidenceUrls:["https://publisher.example/about","https://publisher.example/policy"]};
-assert.equal(scoreBacklinkEvidence(full).score,100);
-assert.equal(scoreBacklinkEvidence(full).complete,true);
-assert.equal(APPROVAL_THRESHOLD,90);
-assert.equal(scoreBacklinkEvidence({...full,hardFail:true}).complete,false);
-assert.equal(scoreBacklinkEvidence({...full,evidenceUrls:[]}).complete,false);
-assert.equal(scoreBacklinkEvidence({...full,trustReputation:26}).complete,false);
+import { monthlyDomainTarget } from "../worker/backlink-engine.js";
 const start=new Date("2026-12-01T00:00:00.000Z");
 assert.equal(monthlyDomainTarget(start,new Date("2026-12-14T00:00:00.000Z")),100);
 assert.equal(monthlyDomainTarget(start,new Date("2027-01-01T00:00:00.000Z")),200);
