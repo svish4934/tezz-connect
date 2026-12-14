@@ -11,16 +11,16 @@
 <main class="admin">
 <header><a href="/">TEZZ CONNECT</a><span>Backlink Intelligence</span></header>
 <h1>Competitor backlink discovery</h1>
-<p class="intro">Import a detailed competitor backlink CSV exported from Bing Webmaster Tools. The system verifies each source page and queues valid prospects for editorial review. It never sends outreach or creates links automatically.</p>
+<p class="intro">Import a detailed competitor backlink CSV from Bing Webmaster Tools, Ahrefs, Semrush or another source. Every source is a discovery lead—not proof of quality. The system verifies each source page and queues valid prospects for editorial review. It never sends outreach or creates links automatically.</p>
 <section>
 <h2>1. Export from Bing</h2>
-<p>Open Bing Webmaster Tools → Backlinks → compare TEZZ CONNECT with Speedtest.net or Fast.com → choose “domains not linking to my site”. Open relevant referring domains and export detailed source and target URLs.</p>
-<p><a href="https://www.bing.com/webmasters/" target="_blank" rel="noopener noreferrer">Open Bing Webmaster Tools</a></p>
+<p>Use Bing Webmaster Tools competitor comparison, Ahrefs' free Backlink Checker sample, or any SEO tool export you already have access to. Export detailed source/referring page URL and target URL rows. Include source titles, traffic and authority metrics when available. Never pay for a tool just to use this importer.</p>
+<p><a href="https://www.bing.com/webmasters/" target="_blank" rel="noopener noreferrer">Bing Webmaster Tools</a> · <a href="https://ahrefs.com/backlink-checker" target="_blank" rel="noopener noreferrer">Ahrefs Free Backlink Checker</a> · <a href="https://www.semrush.com/analytics/backlinks/" target="_blank" rel="noopener noreferrer">Semrush Backlink Checker</a></p>
 </section>
 <section>
 <h2>2. Import CSV</h2>
 <label>Detailed backlink CSV<input id="csv-file" type="file" accept=".csv,text/csv"></label>
-<p class="hint">Maximum 1 MB and 200 rows. Required columns: Source URL (or Referring Page URL) and Target URL. Anchor Text is optional. HTTPS source pages only.</p>
+<p class="hint">Maximum 1 MB and 200 rows. Required columns: source/referring page URL and target URL. Anchor text, source title, authority, traffic and link attributes are retained when supplied. HTTPS source pages only. Provider metrics are never a standalone quality verdict.</p>
 <button id="import-button" type="button" disabled>Verify and import opportunities</button>
 <p id="import-status" role="status" aria-live="polite"></p>
 </section>
