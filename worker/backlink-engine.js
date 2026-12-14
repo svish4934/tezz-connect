@@ -121,20 +121,6 @@ async function processCandidate(db,c,allowed) {
  await event(db,item.domain,approved?"auto_approved":"auto_rejected",{score,tier,competitor:item.competitorDomain});
  return {accepted:true,domain:item.domain,score,tier,decision,status};
 }
-async function dispatchApproved(db,env) {
- const endpoint=env.BACKLINK_ACQUISITION_WEBHOOK_URL||"",token=env.BACKLINK_ACQUISITION_WEBHOOK_TOKEN||"";
- if(!isPublicHttpsUrl(endpoint)||!token)return 0;
- const rows=await db.prepare("SELECT domain,source_url,competitor_domain,competitor_url,target_url,topic,quality_score,quality_tier,evidence_json FROM backlink_opportunities WHERE decision='approved_for_outreach' AND status='approved' AND outreach_dispatched_at IS NULL ORDER BY quality_score DESC LIMIT 20").all();
- let sent=0;
- for(const row of rows.results||[]) {
-  const r=await fetch(endpoint,{method:"POST",redirect:"manual",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({event:"tezz.backlink.opportunity.approved",opportunity:row,policy:"Permission-based outreach only. No paid links, fabricated placements or mass spam."}),signal:AbortSignal.timeout(8000)});
-  if(!r.ok)continue;
-  const now=new Date().toISOString();
-  await db.prepare("UPDATE backlink_opportunities SET status='outreach_dispatched',outreach_dispatched_at=? WHERE domain=? AND status='approved' AND outreach_dispatched_at IS NULL").bind(now,row.domain).run();
-  await event(db,row.domain,"acquisition_workflow_dispatched",{qualityScore:row.quality_score});sent++;
- }
- return sent;
-}
 async function verifyPlacements(db) {
  const rows=await db.prepare("SELECT domain,source_url,target_url,status FROM backlink_opportunities WHERE status IN ('outreach_dispatched','placed','verified') AND (last_checked_at IS NULL OR last_checked_at<?) ORDER BY last_checked_at LIMIT 30").bind(new Date(Date.now()-6*60*60*1000).toISOString()).all();
  let verified=0;
@@ -212,7 +198,7 @@ export async function importBingBacklinkCsv(db,csv,competitors=["speedtest.net",
   const sourceUrl=String(values[sourceCol]||"").trim(),targetUrl=String(values[targetCol]||"").trim();
   if(!isPublicHttpsUrl(sourceUrl)||!isPublicHttpsUrl(targetUrl)){skipped++;continue;}
   let source,target;try{source=new URL(sourceUrl);target=new URL(targetUrl);}catch{skipped++;continue;}
-  const competitorDomain=normaliseDomain(target.hostname);
+  const competitorDomain=registrableRootDomain(target.hostname);
   if(!allowed.has(competitorDomain)){skipped++;continue;}
   const root=registrableRootDomain(source.hostname);
   if(!root||root==="tezzconnect.online"||seen.has(root)){duplicates++;continue;}
