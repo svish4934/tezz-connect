@@ -13,3 +13,5 @@ export function getBacklinkEngineStatus(db:BacklinkEngineDatabase,activatedAt:st
 export function registrableRootDomain(hostname:string):string;
 export function importCompetitorBacklinkCsv(db:BacklinkEngineDatabase,csv:string,competitors?:string[]):Promise<{imported:number;duplicates:number;skipped:number;queued:number;source:string;rowsProcessed:number}>;
 export const importBingBacklinkCsv: typeof importCompetitorBacklinkCsv;
+
+export function pageHasNoindexDirective(html:string,xRobotsTag?:string):boolean;
