@@ -12,7 +12,7 @@ assert.equal(registrableRootDomain("www.example.com"),"example.com");
 assert.equal(registrableRootDomain("news.example.co.uk"),"example.co.uk");
 console.log("Backlink root-domain normalization tests passed.");
 
-import { importBingBacklinkCsv } from "../worker/backlink-engine.js";
+import { importBingBacklinkCsv, importCompetitorBacklinkCsv } from "../worker/backlink-engine.js";
 const writes=[];
 const fakeDb={prepare(query){return {bind(...values){return {run:async()=>{writes.push({query,values});return{};},all:async()=>({results:[]})};},all:async()=>({results:[]})};}};
 const csv='"Referring Page URL","Target URL","Anchor Text"\n"https://example.com/guide","https://www.speedtest.net/","Speedtest"\n"https://news.example.co.uk/story","https://fast.com/","Fast"';
@@ -24,3 +24,14 @@ assert.equal(writes[0].values[0],"example.com");
 assert.equal(writes[2].values[0],"example.co.uk");
 assert.match(writes[0].query,/pending_review/);
 console.log("Bing CSV import and audit event tests passed.");
+
+const semrushCsv='"Source URL","Target URL","Anchor","Authority Score","Organic Traffic","First Seen"\n"https://news.example.net/story","https://fast.com/","Fast test",42,1200,"2026-10-01"';
+const semrush=await importCompetitorBacklinkCsv(fakeDb,semrushCsv);
+assert.equal(semrush.source,"semrush_csv");
+assert.equal(semrush.imported,1);
+assert.match(writes.at(-2).values[7],/"authorityScore":"42"/);
+const ahrefsCsv='"Referring page URL","Target URL","Anchor","Domain Rating","URL Rating"\n"https://lab.example.org/report","https://speedtest.net/","Speedtest",67,41';
+const ahrefs=await importCompetitorBacklinkCsv(fakeDb,ahrefsCsv);
+assert.equal(ahrefs.source,"ahrefs_csv");
+assert.equal(ahrefs.imported,1);
+console.log("Multi-source competitor backlink CSV tests passed.");
