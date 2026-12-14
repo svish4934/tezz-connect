@@ -6,7 +6,7 @@ A zero-budget, policy-conscious workflow. No OpenSEO, paid backlink API, Google 
 
 1. **Discover:** Import detailed competitor backlink CSV exported by the account owner from Bing Webmaster Tools. Bing's Backlinks comparison supports up to two competitor sites and a "domains not linking to my site" filter. Detailed source/target URL rows are required; summary-only domains are not accepted.
 2. **Evaluate:** The Worker checks HTTPS source pages, confirms an actual live link to the named competitor, checks HTTP status, HTML content and noindex directives, and deduplicates by registrable root domain. Bing CSV does not supply editorial authority, organic traffic or topical-quality metrics; these remain explicitly pending human review. No invented authority scores.
-3. **Approve:** Candidate is stored as `pending_review`. Human review is required before acquisition.
+3. **Approve:** Candidate is first stored as `discovered`, then moves to `evaluated` only after the daily source-page check. Human editorial approval is required before acquisition.
 4. **Acquire:** Prepare a genuine, relevant publisher approach outside this Worker. No automated email, directory submission, account creation, comment posting, reciprocal-link scheme or third-party link insertion. Publisher decides whether and how to link, including `nofollow` or `sponsored` qualification.
 5. **Verify:** Scheduled Worker rechecks exact TEZZ CONNECT destination links. Only a live, unique referring root domain counts.
 6. **Learn:** Record verified/lost placements and source history to improve editorial prioritisation.
@@ -24,14 +24,14 @@ Authenticated admin session required:
 - `POST /api/backlink-engine/import/bing`
 - Same-origin request only.
 - JSON body: `{"csv":"<CSV text>" }`
-- Maximum 1 MB and 5,000 data rows per import.
+- Maximum 1 MB and 200 data rows per import.
 - Required headers: source/referring page URL and target URL. Optional anchor text is retained.
 - Only HTTPS source pages and allowed competitor target domains are accepted.
-- Import fetches the actual source page before storing the prospect.
+- Import stores candidate rows quickly; the daily scheduled cycle validates up to 20 source pages per run, checks the competitor link and noindex status, then moves valid records to editorial review.
 
 ## Scheduled verification
 
-Set `BACKLINK_ENGINE_ENABLED=true` only after the D1 migration is applied. The daily Worker performs verification only; it does not discover, approve or acquire links automatically.
+Set `BACKLINK_ENGINE_ENABLED=true` only after the D1 migration is applied. The daily Worker validates up to 20 imported source pages, verifies existing TEZZ CONNECT placements and updates the learning history. It does not approve acquisition or contact publishers automatically.
 
 ## Targets and reporting
 
