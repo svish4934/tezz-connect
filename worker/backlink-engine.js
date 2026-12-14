@@ -211,7 +211,7 @@ export async function importBingBacklinkCsv(db,csv,competitors=["speedtest.net",
  const anchorCol=findColumn(headers,["anchortext","anchor","linktext"]);
  if(sourceCol<0||targetCol<0)throw new Error("csv_missing_required_columns_source_and_target_url");
  const allowed=new Set([...DEFAULT_COMPETITORS,...competitors.map(normaliseDomain)]);
- const seen=new Set();let imported=0,duplicates=0,skipped=0,failed=0;
+ const seen=new Set();let imported=0,duplicates=0,skipped=0;
  for(const values of rows.slice(1,201)){
   const sourceUrl=String(values[sourceCol]||"").trim(),targetUrl=String(values[targetCol]||"").trim();
   if(!isPublicHttpsUrl(sourceUrl)||!isPublicHttpsUrl(targetUrl)){skipped++;continue;}
@@ -228,5 +228,5 @@ export async function importBingBacklinkCsv(db,csv,competitors=["speedtest.net",
    .bind(root,source.toString(),competitorDomain,target.toString(),target.toString(),"",importedAnchor,JSON.stringify(evidence),now,now).run();
   await event(db,root,"bing_competitor_referrer_imported",{competitor:competitorDomain,sourceUrl:source.toString()});imported++;
  }
- return {imported,duplicates,skipped,failed,rowsProcessed:Math.min(rows.length-1,200)};
+ return {imported,duplicates,skipped,queued:imported,rowsProcessed:Math.min(rows.length-1,200)};
 }
