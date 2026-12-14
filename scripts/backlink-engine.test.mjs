@@ -35,3 +35,10 @@ const ahrefs=await importCompetitorBacklinkCsv(fakeDb,ahrefsCsv);
 assert.equal(ahrefs.source,"ahrefs_csv");
 assert.equal(ahrefs.imported,1);
 console.log("Multi-source competitor backlink CSV tests passed.");
+
+import { pageHasNoindexDirective } from "../worker/backlink-engine.js";
+assert.equal(pageHasNoindexDirective('<meta name="robots" content="noindex,follow">'),true);
+assert.equal(pageHasNoindexDirective('<meta content="noindex" name="googlebot">'),true);
+assert.equal(pageHasNoindexDirective('<meta name="robots" content="index,follow">'),false);
+assert.equal(pageHasNoindexDirective('<html></html>',"noindex, nofollow"),true);
+console.log("Backlink noindex directive tests passed.");
