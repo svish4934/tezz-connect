@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS backlink_opportunities (
  quality_score INTEGER NOT NULL DEFAULT 0 CHECK(quality_score BETWEEN 0 AND 100),
  quality_tier TEXT NOT NULL DEFAULT 'rejected' CHECK(quality_tier IN ('premium','strong','review','rejected')),
  decision TEXT NOT NULL DEFAULT 'rejected' CHECK(decision IN ('pending_review','approved_for_outreach','rejected')),
- status TEXT NOT NULL DEFAULT 'discovered' CHECK(status IN ('discovered','approved','outreach_dispatched','placed','verified','lost','rejected')),
+ status TEXT NOT NULL DEFAULT 'discovered' CHECK(status IN ('discovered','evaluated','approved','outreach_dispatched','placed','verified','lost','rejected')),
  evidence_json TEXT NOT NULL DEFAULT '{}', source_http_status INTEGER,
  source_noindex INTEGER NOT NULL DEFAULT 0 CHECK(source_noindex IN (0,1)),
  first_seen_at TEXT NOT NULL, last_seen_at TEXT NOT NULL, outreach_dispatched_at TEXT,
