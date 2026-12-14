@@ -94,7 +94,7 @@ async function event(db,domain,type,details={}) {
 async function processCandidate(db,c,allowed) {
  const item=validateCandidate(c,allowed);if(!item)return {accepted:false,reason:"invalid_candidate"};
  let inspected;try{inspected=await inspectSource(item.sourceUrl,item.competitorDomain);}catch(e){return {accepted:false,reason:e instanceof Error?e.message:"source_check_failed"};}
- const scored=scoreBacklinkEvidence({...candidate.evidence,indexability:5});
+ const scored=scoreBacklinkEvidence({...c.evidence,indexability:5});
  const score=scored.score,approved=scored.complete&&score>=APPROVAL_THRESHOLD;
  const tier=score>=95?"premium":score>=90?"strong":score>=70?"review":"rejected";
  const now=new Date().toISOString(),decision=approved?"approved_for_outreach":"rejected",status=approved?"approved":"rejected";
