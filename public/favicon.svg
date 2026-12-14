@@ -1,22 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff9e3d"/>
-      <stop offset=".52" stop-color="#ff4b35"/>
-      <stop offset="1" stop-color="#e92735"/>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb52e"/><stop offset=".28" stop-color="#ff4b36"/>
+      <stop offset=".58" stop-color="#e51bd0"/><stop offset=".82" stop-color="#633cff"/><stop offset="1" stop-color="#00d7ff"/>
     </linearGradient>
-    <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff9e3d"/>
-      <stop offset="1" stop-color="#ef4444"/>
+    <linearGradient id="speed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00d7ff"/><stop offset=".48" stop-color="#ffe34a"/><stop offset="1" stop-color="#ff3c32"/>
     </linearGradient>
   </defs>
-  <circle cx="256" cy="256" r="246" fill="url(#ring)"/>
-  <circle cx="256" cy="256" r="224" fill="#fff"/>
-  <path d="M112 226a146 146 0 0 1 288 0h-34a112 112 0 0 0-220 0z" fill="url(#gauge)"/>
-  <path d="M256 216l90-86-66 104z" fill="#ef3438"/>
-  <circle cx="256" cy="220" r="17" fill="#ef3438"/>
-  <path d="M115 248h282" stroke="#fff" stroke-width="8" opacity=".0"/>
-  <text x="256" y="326" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="900" font-style="italic" letter-spacing="-7" fill="#101d38">TEZZ</text>
-  <text x="256" y="382" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="53" font-weight="900" font-style="italic" letter-spacing="-2" fill="#101d38">CONNECT</text>
-  <path d="M135 405c70-25 171-25 242 0" fill="none" stroke="#ef3438" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="248" fill="url(#rim)"/>
+  <circle cx="256" cy="256" r="226" fill="#071329" stroke="#fff" stroke-opacity=".32" stroke-width="3"/>
+  <path d="M103 283a158 158 0 0 1 306 0" fill="none" stroke="url(#speed)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M256 255l118-100-82 128z" fill="#fff"/>
+  <circle cx="256" cy="270" r="27" fill="#ff493c" stroke="#fff" stroke-width="9"/>
+  <path d="M135 183q54-48 108 0M153 211q36-32 72 0M174 237q15-13 30 0" fill="none" stroke="#f7fbff" stroke-width="13" stroke-linecap="round"/>
+  <path d="M229 331l-57 82 62-25-25 77 92-111-61 22 26-45z" fill="#ffb52e"/>
 </svg>
