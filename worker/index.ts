@@ -222,8 +222,10 @@ const app: ExportedHandler<Env> = {
       return handleBlogAffiliates(request, env)
     }
     if (url.pathname === "/affiliate-admin" || url.pathname === "/affiliate-admin/") {
-      if (!await hasAffiliateSession(request, env)) return env.ASSETS.fetch(new Request(new URL("/affiliate-admin/index.html", url.origin), request))
-      return env.ASSETS.fetch(new Request(new URL("/affiliate-admin/index.html", url.origin), request))
+      // Let the asset binding resolve the directory index from the original
+      // request. Rewriting to index.html can canonical-redirect to the
+      // directory URL and re-enter this Worker route indefinitely.
+      return env.ASSETS.fetch(request)
     }
     // Consolidate HTTP and www variants onto the single HTTPS canonical host.
     if (url.hostname === "www.tezzconnect.online" ||
