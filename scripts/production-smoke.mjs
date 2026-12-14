@@ -55,7 +55,7 @@ for (const [name, path] of [
     r.status === 200 &&
     r.headers.get('content-type')?.includes('text/html') &&
     /<title>[^<]+<[/]title>/i.test(body) &&
-    /<h1\\b[^>]*>[^<]+<[/]h1>/i.test(body) &&
+    /<h1[^>]*>[^<]+<[/]h1>/i.test(body) &&
     !/404|not found/i.test(body.slice(0, 1200)))
 }
 
