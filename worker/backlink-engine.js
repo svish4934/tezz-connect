@@ -73,7 +73,7 @@ async function event(db,domain,type,details={}) {
  .bind(crypto.randomUUID(),domain,type,JSON.stringify(details),new Date().toISOString()).run();
 }
 async function verifyPlacements(db) {
- const rows=await db.prepare("SELECT domain,source_url,target_url,status FROM backlink_opportunities WHERE status IN ('outreach_dispatched','placed','verified') AND (last_checked_at IS NULL OR last_checked_at<?) ORDER BY last_checked_at LIMIT 30").bind(new Date(Date.now()-6*60*60*1000).toISOString()).all();
+ const rows=await db.prepare("SELECT domain,source_url,target_url,status FROM backlink_opportunities WHERE status IN ('outreach_dispatched','placed','verified','lost') AND (last_checked_at IS NULL OR last_checked_at<?) ORDER BY last_checked_at LIMIT 30").bind(new Date(Date.now()-6*60*60*1000).toISOString()).all();
  let verified=0;
  for(const row of rows.results||[]) {
   try {
