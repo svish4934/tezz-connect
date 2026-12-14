@@ -15,7 +15,11 @@ function renderOpportunities(items){
  for(const item of items){
   const card=document.createElement("article");card.className="product";
   const name=document.createElement("h3");name.textContent=item.domain+" · "+item.status;card.append(name);
-  const detail=document.createElement("p");detail.textContent="Competitor: "+item.competitor_domain+" · Source: "+item.source_url;card.append(detail);
+  const detail=document.createElement("p");detail.textContent="Competitor: "+item.competitor_domain+" · Source: "+item.source_url+" · Target: "+item.target_url;card.append(detail);
+  let evidence={};try{evidence=JSON.parse(item.evidence_json||"{}");}catch{}
+  const sourceInfo=document.createElement("p");sourceInfo.textContent="Discovery source: "+(evidence.source||"unknown")+" · Source page validation: "+(evidence.sourcePageStatus||"queued");card.append(sourceInfo);
+  const metrics=evidence.providerMetrics||{};const supplied=Object.entries(metrics).filter(([,value])=>value!==null&&value!==undefined&&value!=="").map(([key,value])=>key+": "+value);
+  const metricInfo=document.createElement("p");metricInfo.textContent=supplied.length?"Provider evidence (not a quality verdict): "+supplied.join(" · "):"No third-party authority or traffic metrics supplied.";card.append(metricInfo);
   const reason=document.createElement("p");reason.textContent=item.review_reason||"No review notes.";card.append(reason);
   if(item.status==="evaluated"){
    const approve=document.createElement("button");approve.type="button";approve.textContent="Approve editorial opportunity";
