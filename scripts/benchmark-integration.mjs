@@ -11,6 +11,8 @@ const compiled = ts.transpileModule(workerSource, {
 }).outputText
 const tempDir = await mkdtemp(join(tmpdir(), 'tezz-worker-test-'))
 const workerPath = join(tempDir, 'worker.mjs')
+const backlinkEngineSource = await readFile(new URL('../worker/backlink-engine.js', import.meta.url), 'utf8')
+await writeFile(join(tempDir, 'backlink-engine.js'), backlinkEngineSource)
 await writeFile(workerPath, compiled)
 let worker
 try {
