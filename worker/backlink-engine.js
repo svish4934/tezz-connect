@@ -94,10 +94,11 @@ async function event(db,domain,type,details={}) {
 async function processCandidate(db,c,allowed) {
  const item=validateCandidate(c,allowed);if(!item)return {accepted:false,reason:"invalid_candidate"};
  let inspected;try{inspected=await inspectSource(item.sourceUrl,item.competitorDomain);}catch(e){return {accepted:false,reason:e instanceof Error?e.message:"source_check_failed"};}
- const score=item.scored.score,approved=item.scored.complete&&score>=APPROVAL_THRESHOLD;
+ const scored=scoreBacklinkEvidence({...candidate.evidence,indexability:5});
+ const score=scored.score,approved=scored.complete&&score>=APPROVAL_THRESHOLD;
  const tier=score>=95?"premium":score>=90?"strong":score>=70?"review":"rejected";
  const now=new Date().toISOString(),decision=approved?"approved_for_outreach":"rejected",status=approved?"approved":"rejected";
- const evidence=JSON.stringify({breakdown:item.scored.breakdown,evidenceUrls:item.scored.evidenceUrls,complete:item.scored.complete,sourcePageVerified:true,sourcePageStatus:inspected.status,sourcePageNoindex:false});
+ const evidence=JSON.stringify({breakdown:scored.breakdown,evidenceUrls:scored.evidenceUrls,complete:scored.complete,sourcePageVerified:true,sourcePageStatus:inspected.status,sourcePageNoindex:false});
  await db.prepare(\`
  INSERT INTO backlink_opportunities(domain,source_url,competitor_domain,competitor_url,target_url,topic,anchor_text,link_rel,quality_score,quality_tier,decision,status,evidence_json,source_http_status,source_noindex,first_seen_at,last_seen_at,last_checked_at,last_error)
  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)
@@ -141,10 +142,10 @@ async function verifyPlacements(db) {
    if(!isPublicHttpsUrl(row.source_url))continue;
    const r=await fetch(row.source_url,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-QualityBot/1.0 (+https://tezzconnect.online/about)"},signal:AbortSignal.timeout(8000)});
    if(!r.ok||!/text\/html/i.test(r.headers.get("content-type")||""))continue;
-   const html=await boundedText(r,MAX_PAGE_BYTES),host=normaliseDomain(new URL(row.target_url).hostname);
+   const html=await boundedText(r,MAX_PAGE_BYTES),expectedTarget=new URL(row.target_url);
    const found=(html.match(/<a\b[^>]*>[\s\S]*?<\/a\s*>/gi)||[]).some(tag=>{
     const m=tag.match(/\bhref\s*=\s*["']([^"']+)["']/i);if(!m)return false;
-    try{return normaliseDomain(new URL(m[1].replace(/&amp;/g,"&"),row.source_url).hostname)===host;}catch{return false;}
+    try{const actual=new URL(m[1].replace(/&amp;/g,"&"),row.source_url);return actual.origin===expectedTarget.origin&&actual.pathname.replace(/\\/$/,"")===expectedTarget.pathname.replace(/\\/$/,"");}catch{return false;}
    });
    const now=new Date().toISOString();
    if(found){await db.prepare("UPDATE backlink_opportunities SET status='verified',placed_at=COALESCE(placed_at,?),verified_at=?,last_checked_at=?,last_error=NULL WHERE domain=?").bind(now,now,now,row.domain).run();await event(db,row.domain,"backlink_verified",{sourceUrl:row.source_url,targetUrl:row.target_url});verified++;}
