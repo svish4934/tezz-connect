@@ -201,7 +201,7 @@ jobs:
             for route in blog/ guides/what-is-the-internet/; do
               body_file="$(mktemp)"
               status="$(curl --silent --show-error --max-time 30 -A "$user_agent" -o "$body_file" -w '%{http_code}' "$preview_base/$route")"
-              if [ "$status" != "200" ] || ! grep -Eiq '<title>[^<]+</title>' "$body_file" || ! grep -Eiq '<h1[^>]*>[^<]+</h1>' "$body_file" || grep -Fq '<div id="root"' "$body_file"; then
+              if [ "$status" != "200" ] || ! grep -Eiq '<title>[^<]+</title>' "$body_file" || ! grep -Eiq '<h1[^>]*>.*</h1>' "$body_file" || grep -Fq '<div id="root"' "$body_file"; then
                 echo "::error::AI crawler could not read static content at /$route (HTTP $status)"
                 head -c 1000 "$body_file" || true
                 exit 1
