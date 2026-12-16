@@ -199,7 +199,11 @@ export function analyzeThroughputRuns(runs: number[][], options: ThroughputPatte
   const counts = new Map<ThroughputPatternVerdict, number>()
   for (const result of results) counts.set(result.verdict, (counts.get(result.verdict) ?? 0) + 1)
   const priority: ThroughputPatternVerdict[] = ['stalled', 'wifi_interference', 'isp_shaping', 'flat_ceiling', 'stable']
-  const verdict = priority.find(item => counts.has(item)) ?? results[0].verdict
+  // Use the most frequent run-level result; severity priority breaks ties only.
+  // A single noisy transfer must not override two consistent transfer runs.
+  const verdict = [...counts.entries()].sort((a, b) =>
+    b[1] - a[1] || priority.indexOf(a[0]) - priority.indexOf(b[0]),
+  )[0]?.[0] ?? results[0].verdict
   const matching = results.filter(result => result.verdict === verdict)
   const chosen = matching.sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))[0]
   const metricResults = results.filter(result => result.metrics)
