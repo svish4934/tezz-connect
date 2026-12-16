@@ -849,17 +849,42 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       : null
     const isAppShellRoute = appShellPaths.has(normalizedPath) ||
       (localizedAppPath !== null && appShellPaths.has(localizedAppPath))
+    // Legal-policy pages have maintained static HTML documents. Keep the SPA
+    // shell for normal visitors, but let search crawlers receive those documents.
+    const isPolicyCrawler = /Googlebot|Google-Extended|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(request.headers.get("User-Agent") ?? "")
+    if (isPolicyCrawler &&
+        (pathname === "/privacy-policy" || pathname === "/terms-of-use") &&
+        (request.method === "GET" || request.method === "HEAD")) {
+      const canonicalUrl = new URL(url)
+      canonicalUrl.pathname = pathname + "/"
+      return Response.redirect(canonicalUrl, 301)
+    }
+    const isPolicyDocument = normalizedPath === "/privacy-policy" || normalizedPath === "/terms-of-use"
     // Let the static-assets binding resolve guide directory URLs using the
     // same request path as every other working Knowledge Hub page. Rewriting
     // selected guide URLs to index.html or rebuilding their directory URL here
     // causes Cloudflare's asset router to emit a 307 redirect in production.
     // Only SPA routes need to be rewritten to the application shell.
-    const assetRequest = isAppShellRoute && (request.method === "GET" || request.method === "HEAD")
+    const assetRequest = isAppShellRoute &&
+      !(isPolicyCrawler && isPolicyDocument) &&
+      (request.method === "GET" || request.method === "HEAD")
       ? new Request(new URL("/", url.origin), request)
       : request
     const response = await env.ASSETS.fetch(assetRequest)
 
-    
+    // Static legal documents are public, but keep crawler responses out of shared
+    // caches so policy updates are not masked by stale edge/browser copies.
+    if (isPolicyCrawler && isPolicyDocument && response.status === 200 &&
+        (response.headers.get("Content-Type") ?? "").includes("text/html")) {
+      const headers = new Headers(response.headers)
+      headers.set("Cache-Control", "no-store")
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      })
+    }
+
     // Blog and Knowledge Hub share the homepage consent manager. Load it
     // synchronously before AdSense so consent defaults and CMP callbacks exist
     // before the advertising library starts. Never add a second consent banner.
@@ -981,7 +1006,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         fallback: `<main id="seo-fallback"><header><p>COMMUNITY NETWORK BENCHMARKS</p><h1>Explore regional internet performance signals.</h1><p>Global Network presents aggregate measurements from people who choose to contribute completed TEZZ CONNECT tests.</p></header><section><h2>What the regional view represents</h2><p>Available summaries group participating samples by reported country and region over a recent seven-day window. A region appears only after it reaches the minimum sample threshold.</p><ul><li><strong>Download and upload:</strong> average throughput reported by participating tests.</li><li><strong>Response time and variation:</strong> browser-based HTTP timing measurements to TEZZ CONNECT endpoints.</li><li><strong>Sample count:</strong> the number of contributions included in the aggregate.</li></ul></section><section><h2>Privacy and interpretation</h2><p>Contributions are optional and require explicit consent. The public view is an aggregate, not a live map of every ISP or a guarantee of the performance any individual will receive. Small or unavailable samples may not appear.</p><p>Run your own <a href="/">internet speed test</a> to compare your connection, or use <a href="/internet-doctor">Internet Doctor</a> to investigate issues.</p></section></main>`,
       },
     };
-    const seoPage = seoPages[url.pathname]
+    const seoPage = seoPages[url.pathname] ?? seoPages[url.pathname.replace(/\/+$/, "")]
     if (response.status === 200 &&
         (response.headers.get("Content-Type") ?? "").includes("text/html") &&
         seoPage) {
@@ -989,7 +1014,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       // Keep the crawlable fallback for search crawlers, but do not flash it
       // in normal browsers while the React application is starting.
       const userAgent = request.headers.get("User-Agent") ?? ""
-      const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
+      const isCrawler = /Googlebot|Google-Extended|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
       const fallbackStyles = `
         :root{color-scheme:dark;background:#090f1f}
         html,body{min-height:100%;margin:0;background:#090f1f;color:#edf3ff;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -1192,7 +1217,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         // appended only to crawler responses and uses the locale bundle's own
         // translated labels and page metadata.
         const userAgent = request.headers.get("User-Agent") ?? ""
-        const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
+        const isCrawler = /Googlebot|Google-Extended|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
         if (isCrawler && (request.method === "GET" || request.method === "HEAD")) {
           let localeData: Record<string, unknown> = {}
           try {
