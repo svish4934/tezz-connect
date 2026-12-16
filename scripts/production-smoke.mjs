@@ -198,6 +198,52 @@ await check('Google AdsBot homepage fallback', '/', (r, body) =>
   body.includes('href="https://tezzconnect.online/"'),
   { headers: { 'user-agent': 'AdsBot-Google' } })
 
+const namedAiCrawlerUserAgents = [
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+]
+const aiCrawlerSpaPaths = [
+  '/',
+  '/internet-doctor',
+  '/internet-doctor/',
+  '/about',
+  '/about/',
+  '/contact',
+  '/contact/',
+  '/tools',
+  '/tools/',
+  '/global-network',
+  '/global-network/',
+]
+for (const userAgent of namedAiCrawlerUserAgents) {
+  for (const path of aiCrawlerSpaPaths) {
+    await check(`AI crawler ${userAgent} SPA fallback ${path}`, path, (r, body) =>
+      r.status === 200 &&
+      body.includes('id="seo-fallback"') &&
+      /<h1[^>]*>[^<]+<\\/h1>/i.test(body) &&
+      (r.headers.get('cache-control') ?? '').includes('no-store'),
+      { headers: { 'user-agent': userAgent } })
+  }
+  for (const [path, expectedTitle] of [
+    ['/privacy-policy/', 'Privacy Policy'],
+    ['/terms-of-use/', 'Terms of Use'],
+  ]) {
+    await check(`AI crawler ${userAgent} legal page ${path}`, path, (r, body) =>
+      r.status === 200 &&
+      body.includes(`<title>${expectedTitle} | TEZZ CONNECT</title>`) &&
+      body.includes(`<h1>${expectedTitle}</h1>`) &&
+      body.includes(`href="https://tezzconnect.online${path}"`) &&
+      body.includes('TEZZ CONNECT'),
+      { headers: { 'user-agent': userAgent } })
+  }
+}
+
 for (const [name, path] of [
   ['Home browser fallback hidden', '/'],
   ['About browser fallback hidden', '/about'],
