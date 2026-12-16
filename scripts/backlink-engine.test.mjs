@@ -43,7 +43,7 @@ assert.equal(pageHasNoindexDirective('<meta name="robots" content="index,follow"
 assert.equal(pageHasNoindexDirective('<html></html>',"noindex, nofollow"),true);
 console.log("Backlink noindex directive tests passed.");
 
-import { parseSyndicationFeed } from "../worker/backlink-engine.js";
+import { DEFAULT_DISCOVERY_FEEDS, parseSyndicationFeed } from "../worker/backlink-engine.js";
 const rss = `<?xml version="1.0"?><rss><channel><item><title>Wi-Fi router performance guide</title><link>https://example.com/router-guide</link><pubDate>${new Date().toUTCString()}</pubDate><description>How home internet and wireless networks work</description></item><item><title>Celebrity news</title><link>https://example.com/celebrity</link></item><item><title>Old broadband report</title><link>https://example.com/old</link><pubDate>Mon, 01 Jan 2001 00:00:00 GMT</pubDate></item></channel></rss>`;
 const parsed = parseSyndicationFeed(rss);
 assert.equal(parsed.length,1);
@@ -51,4 +51,29 @@ assert.equal(parsed[0].url,"https://example.com/router-guide");
 const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Broadband connectivity research</title><link rel="alternate" href="https://example.org/broadband"/></entry></feed>`;
 assert.equal(parseSyndicationFeed(atom)[0].url,"https://example.org/broadband");
 assert.equal(parseSyndicationFeed('<rss><item><title>Wi-Fi</title><link>http://example.com/insecure</link></item></rss>').length,0);
+import { isPublicHttpsUrl } from "../worker/backlink-engine.js";
+for (const unsafe of [
+  "https://localhost/",
+  "https://router.local/",
+  "https://service.internal/",
+  "https://127.0.0.1/",
+  "https://2130706433/",
+  "https://0x7f000001/",
+  "https://192.168.1.1/",
+  "https://metadata.google.internal/",
+  "https://printer/",
+  "https://example.test/"
+]) assert.equal(isPublicHttpsUrl(unsafe), false, "Unsafe URL accepted: " + unsafe);
+assert.equal(isPublicHttpsUrl("https://example.com/public-page"), true);
+console.log("Conservative public HTTPS URL validation tests passed.");
 console.log("RSS/Atom public discovery parser tests passed.");
+
+assert.equal(DEFAULT_DISCOVERY_FEEDS.length,12);
+for (const feed of [
+  "https://www.lightreading.com/rss.xml",
+  "https://www.techtarget.com/searchnetworking/rss/Network-management-news-advice-and-technical-information.xml",
+  "https://blog.cloudflare.com/rss/",
+  "https://feeds.bbci.co.uk/news/technology/rss.xml"
+]) assert.ok(DEFAULT_DISCOVERY_FEEDS.includes(feed), "Missing expanded discovery feed: "+feed);
+assert.equal(new Set(DEFAULT_DISCOVERY_FEEDS).size,DEFAULT_DISCOVERY_FEEDS.length);
+console.log("Expanded public discovery source configuration tests passed.");
