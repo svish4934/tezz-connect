@@ -1002,7 +1002,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       // Keep the crawlable fallback for search crawlers, but do not flash it
       // in normal browsers while the React application is starting.
       const userAgent = request.headers.get("User-Agent") ?? ""
-      const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
+      const isCrawler = /Googlebot|Google-Extended|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
       const fallbackStyles = `
         :root{color-scheme:dark;background:#090f1f}
         html,body{min-height:100%;margin:0;background:#090f1f;color:#edf3ff;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -1205,7 +1205,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         // appended only to crawler responses and uses the locale bundle's own
         // translated labels and page metadata.
         const userAgent = request.headers.get("User-Agent") ?? ""
-        const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
+        const isCrawler = /Googlebot|Google-Extended|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
         if (isCrawler && (request.method === "GET" || request.method === "HEAD")) {
           let localeData: Record<string, unknown> = {}
           try {
