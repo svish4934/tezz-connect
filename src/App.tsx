@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import NetworkEdgeMap from './NetworkEdgeMap'
-import { analyzeThroughputRuns, createIntervalThroughputRecorder } from './throughputDiagnostics'
+import { analyzeThroughputPattern, analyzeThroughputRuns, createIntervalThroughputRecorder } from './throughputDiagnostics'
 import {
   Activity, ArrowDown, ArrowUp, CheckCircle2, ClipboardCopy, MonitorPlay, Video, Gamepad2, Globe2,
   History, Monitor, Stethoscope, ArrowLeftRight, Search,
