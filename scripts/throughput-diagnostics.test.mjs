@@ -112,8 +112,6 @@ const zeroWarmup = analyzeThroughputPattern([8, 12, 9, 12, 8, 12, 9, 12], { warm
 assert.equal(zeroWarmup.metrics.sampleCount, 8)
 assert.equal(analyzeThroughputPattern([10, 10, 10, 10, 10, 10, 10, 10], { wifiCvThreshold: -1 }).verdict, 'flat_ceiling')
 
-process.stdout.write('PASS  throughput diagnostics validation, classification, edge cases, confidence and immutability\n')
-
 const independentRuns = analyzeThroughputRuns([
   [100, 10, 10, 10, 10, 10, 10, 10, 10, 10],
   [30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
@@ -121,3 +119,5 @@ const independentRuns = analyzeThroughputRuns([
 assert.equal(independentRuns.verdict, 'isp_shaping')
 assert.match(independentRuns.message, /1 of 2 usable transfer runs/)
 assert.equal(analyzeThroughputRuns([[1, 2], [3, 4]]).verdict, 'insufficient_data')
+
+process.stdout.write('PASS  throughput diagnostics validation, classification, edge cases, confidence and immutability\n')

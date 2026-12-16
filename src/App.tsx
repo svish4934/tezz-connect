@@ -785,8 +785,8 @@ function App() {
   const connectionHealthScore = latestStability ? calculateHealthScore(latestStability) : null
   const loadedLatencyAssessment = useMemo(() => assessLoadedLatency(result), [result])
   const throughputPatternAssessment = useMemo(() => ({
-    download: result?.downloadPatternSamplesMbps ? analyzeThroughputPattern(result.downloadPatternSamplesMbps) : null,
-    upload: result?.uploadPatternSamplesMbps ? analyzeThroughputPattern(result.uploadPatternSamplesMbps) : null,
+    download: result?.downloadPatternRunsMbps ? analyzeThroughputRuns(result.downloadPatternRunsMbps) : result?.downloadPatternSamplesMbps ? analyzeThroughputPattern(result.downloadPatternSamplesMbps) : null,
+    upload: result?.uploadPatternRunsMbps ? analyzeThroughputRuns(result.uploadPatternRunsMbps) : result?.uploadPatternSamplesMbps ? analyzeThroughputPattern(result.uploadPatternSamplesMbps) : null,
   }), [result])
 
   const personalPerformanceBaseline = useMemo(() => {
@@ -1259,8 +1259,8 @@ function App() {
       let upload: number | null = null
       const downloadRuns: number[] = []
       const uploadRuns: number[] = []
-      const downloadPatternSamples: number[] = []
-      const uploadPatternSamples: number[] = []
+      const downloadPatternRuns: number[][] = []
+      const uploadPatternRuns: number[][] = []
 
       setProgress(24)
       setTestPhase('Calibrating download and selecting test size')

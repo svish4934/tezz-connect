@@ -8,6 +8,8 @@ export type TestResult = {
   uploadSamplesMbps?: number[]
   downloadPatternSamplesMbps?: number[]
   uploadPatternSamplesMbps?: number[]
+  downloadPatternRunsMbps?: number[][]
+  uploadPatternRunsMbps?: number[][]
   trace?: number[]
   probeFailures?: number
   probeCount?: number
@@ -40,7 +42,9 @@ export function normalizeTestHistory(value: unknown): TestResult[] {
     uploadPatternSamplesMbps: Array.isArray(item.uploadPatternSamplesMbps)
       ? item.uploadPatternSamplesMbps.filter((sample: unknown): sample is number => typeof sample === 'number' && Number.isFinite(sample) && sample >= 0).slice(-180)
       : undefined,
-    downloadPatternRunsMbps: Array.isArray(item.downloadPatternRunsMbps) ? item.downloadPatternRunsMbps.filter(Array.isArray).slice(0, 3).map((run: unknown[]) => run.filter((sample: unknown): sample is number => typeof sample === 'number' && Number.isFinite(sample) && sample >= 0).slice(-60)) : undefined,\n    uploadPatternRunsMbps: Array.isArray(item.uploadPatternRunsMbps) ? item.uploadPatternRunsMbps.filter(Array.isArray).slice(0, 3).map((run: unknown[]) => run.filter((sample: unknown): sample is number => typeof sample === 'number' && Number.isFinite(sample) && sample >= 0).slice(-60)) : undefined,\n    trace: Array.isArray(item.trace)
+    downloadPatternRunsMbps: Array.isArray(item.downloadPatternRunsMbps) ? item.downloadPatternRunsMbps.filter(Array.isArray).slice(0, 3).map((run: unknown[]) => run.filter((sample: unknown): sample is number => typeof sample === 'number' && Number.isFinite(sample) && sample >= 0).slice(-60)) : undefined,\n    uploadPatternRunsMbps: Array.isArray(item.uploadPatternRunsMbps) ? item.uploadPatternRunsMbps.filter(Array.isArray).slice(0, 3).map((run: unknown[]) => run.filter((sample: unknown): sample is number => typeof sample === 'number' && Number.isFinite(sample) && sample >= 0).slice(-60)) : undefined,\n    downloadPatternRunsMbps: Array.isArray(item.downloadPatternRunsMbps) ? item.downloadPatternRunsMbps.filter(Array.isArray).slice(0, 3).map((run: unknown[]) => run.filter((sample: unknown): sample is number => typeof sample === 'number' && Number.isFinite(sample) && sample >= 0).slice(-60)) : undefined,
+    uploadPatternRunsMbps: Array.isArray(item.uploadPatternRunsMbps) ? item.uploadPatternRunsMbps.filter(Array.isArray).slice(0, 3).map((run: unknown[]) => run.filter((sample: unknown): sample is number => typeof sample === 'number' && Number.isFinite(sample) && sample >= 0).slice(-60)) : undefined,
+    trace: Array.isArray(item.trace)
       ? item.trace.filter((sample: unknown): sample is number => typeof sample === 'number' && Number.isFinite(sample)).slice(-36)
       : [],
   })).slice(0, 50)
