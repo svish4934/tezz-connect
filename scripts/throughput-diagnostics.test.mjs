@@ -119,6 +119,13 @@ const independentRuns = analyzeThroughputRuns([
 ])
 assert.equal(independentRuns.verdict, 'isp_shaping')
 assert.match(independentRuns.message, /1 of 2 usable transfer runs/)
+const repeatedStableRuns = analyzeThroughputRuns([
+  [10, 10, 2, 10, 10, 2, 10, 10, 2, 10, 10, 10],
+  [8, 12, 9, 12, 8, 12, 9, 12, 8, 12, 9, 12],
+  [8, 12, 9, 12, 8, 12, 9, 12, 8, 12, 9, 12],
+])
+assert.equal(repeatedStableRuns.verdict, 'stable')
+assert.match(repeatedStableRuns.message, /2 of 3 usable transfer runs/)
 assert.equal(analyzeThroughputRuns([[1, 2], [3, 4]]).verdict, 'insufficient_data')
 
 process.stdout.write('PASS  throughput diagnostics validation, classification, edge cases, confidence and immutability\n')
