@@ -63,4 +63,29 @@ if (errors.length) {
   process.exit(1)
 }
 
+const categorySlugs = [
+  'broadband-isp-insights',
+  'internet-in-everyday-life',
+  'internet-problems-fixes',
+  'internet-speed-performance',
+  'internet-technology-updates',
+]
+for (const slug of categorySlugs) {
+  const file = join(root, 'category', slug, 'index.html')
+  const html = await readFile(file, 'utf8')
+  const description = html.match(/<meta\\s+name="description"\\s+content="([^"]*)"/i)?.[1] ?? ''
+  const title = html.match(/<title>([^<]+)<\\/title>/i)?.[1] ?? ''
+  const h1Count = (html.match(/<h1\\b/gi) ?? []).length
+  const articleHeading = html.indexOf('<h2>Articles in this category</h2>')
+  const firstCardHeading = html.indexOf('<h3>')
+  if (!title || title.length > 60) errors.push(`Category title missing or too long: ${slug}`)
+  if (description.length < 70 || description.length > 160) errors.push(`Category description length must be 70–160 characters: ${slug} (${description.length})`)
+  if (h1Count !== 1) errors.push(`Expected one H1 on category page: ${slug}`)
+  if (articleHeading < 0 || firstCardHeading < articleHeading) errors.push(`Category article cards need an H2 section heading before H3 card titles: ${slug}`)
+}
+const speedCategory = await readFile(join(root, 'category', 'internet-speed-performance', 'index.html'), 'utf8')
+for (const href of ['/guides/internet-speed-explained/', '/guides/latency-and-jitter/', '/guides/speed-test-methodology/']) {
+  if (!speedCategory.includes(`href="${href}"`)) errors.push(`Speed category is missing related guide link: ${href}`)
+}
+
 console.log(`Blog internal-link validation passed: ${htmlFiles.length} HTML files and ${checkedLinks} local Blog links checked.`)
