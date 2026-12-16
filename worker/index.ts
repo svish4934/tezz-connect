@@ -994,7 +994,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         fallback: `<main id="seo-fallback"><header><p>COMMUNITY NETWORK BENCHMARKS</p><h1>Explore regional internet performance signals.</h1><p>Global Network presents aggregate measurements from people who choose to contribute completed TEZZ CONNECT tests.</p></header><section><h2>What the regional view represents</h2><p>Available summaries group participating samples by reported country and region over a recent seven-day window. A region appears only after it reaches the minimum sample threshold.</p><ul><li><strong>Download and upload:</strong> average throughput reported by participating tests.</li><li><strong>Response time and variation:</strong> browser-based HTTP timing measurements to TEZZ CONNECT endpoints.</li><li><strong>Sample count:</strong> the number of contributions included in the aggregate.</li></ul></section><section><h2>Privacy and interpretation</h2><p>Contributions are optional and require explicit consent. The public view is an aggregate, not a live map of every ISP or a guarantee of the performance any individual will receive. Small or unavailable samples may not appear.</p><p>Run your own <a href="/">internet speed test</a> to compare your connection, or use <a href="/internet-doctor">Internet Doctor</a> to investigate issues.</p></section></main>`,
       },
     };
-    const seoPage = seoPages[url.pathname]
+    const seoPage = seoPages[url.pathname] ?? seoPages[url.pathname.replace(/\/+$/, "")]
     if (response.status === 200 &&
         (response.headers.get("Content-Type") ?? "").includes("text/html") &&
         seoPage) {
