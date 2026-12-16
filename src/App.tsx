@@ -1271,7 +1271,9 @@ function App() {
         const sampleMaxBytes = 8_333_333
         for (let run = 0; run < 3; run++) {
           const transfer = (onTransferComplete?: () => void) => {
-            const runSamples: number[] = []\n            downloadPatternRuns.push(runSamples)\n            const recordInterval = createIntervalThroughputRecorder(runSamples)
+            const runSamples: number[] = []
+            downloadPatternRuns.push(runSamples)
+            const recordInterval = createIntervalThroughputRecorder(runSamples)
             return measureDownload(2500, sampleMaxBytes, (mbps, received) => {
               recordInterval(received)
               setLiveSpeed(Number(mbps.toFixed(1)))
@@ -1312,7 +1314,9 @@ function App() {
         const uploadSampleCount = payloadBytes <= 2_000_000 ? 3 : 2
         for (let run = 0; run < uploadSampleCount; run++) {
           const transfer = (onTransferComplete?: () => void) => {
-            const runSamples: number[] = []\n            uploadPatternRuns.push(runSamples)\n            const recordInterval = createIntervalThroughputRecorder(runSamples)
+            const runSamples: number[] = []
+            uploadPatternRuns.push(runSamples)
+            const recordInterval = createIntervalThroughputRecorder(runSamples)
             return measureUpload(payloadBytes, (sentBytes, mbps) => {
               recordInterval(sentBytes)
               setUploadBytes(sentBytes)
