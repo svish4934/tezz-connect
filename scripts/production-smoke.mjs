@@ -303,6 +303,7 @@ for (const [name, path, heading, canonical] of [
     body.includes(heading) &&
     body.includes('<link rel="canonical" href="' + canonical + '">') &&
     body.includes('<meta name="robots" content="index,follow">') &&
+    (r.headers.get('cache-control') ?? '').includes('no-store') &&
     !body.includes('<div id="root"'),
   { headers: { 'user-agent': 'Googlebot' } })
 }
@@ -318,6 +319,7 @@ for (const userAgent of [
     await check(`${userAgent} receives static ${name}`, path, (r, body) =>
       r.status === 200 && body.includes(heading) &&
       body.includes('name="robots" content="index,follow"') &&
+      (r.headers.get('cache-control') ?? '').includes('no-store') &&
       !body.includes('<div id="root"'),
     { headers: { 'user-agent': userAgent } })
   }
