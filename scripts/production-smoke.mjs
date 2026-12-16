@@ -244,6 +244,30 @@ for (const [name, path] of [
     r.status === 200 && r.headers.get('content-type')?.includes('text/html') &&
     body.includes('<div id="root"') && body.includes('/assets/'))
 }
+
+// Search crawlers must receive the complete static legal documents, not the
+// empty React shell. The no-slash legacy paths canonicalize to the slash URLs.
+for (const [name, path, heading, canonical] of [
+  ['Privacy Policy crawler document', '/privacy-policy/', '<h1>Privacy Policy</h1>', 'https://tezzconnect.online/privacy-policy/'],
+  ['Terms of Use crawler document', '/terms-of-use/', '<h1>Terms of Use</h1>', 'https://tezzconnect.online/terms-of-use/'],
+]) {
+  await check(name, path, (r, body) =>
+    r.status === 200 &&
+    r.headers.get('content-type')?.includes('text/html') &&
+    body.includes(heading) &&
+    body.includes('<link rel="canonical" href="' + canonical + '">') &&
+    body.includes('<meta name="robots" content="index,follow">') &&
+    !body.includes('<div id="root"'))
+  , { headers: { 'user-agent': 'Googlebot' } })
+}
+for (const [name, path, destination] of [
+  ['Privacy Policy crawler canonical redirect', '/privacy-policy', 'https://tezzconnect.online/privacy-policy/'],
+  ['Terms of Use crawler canonical redirect', '/terms-of-use', 'https://tezzconnect.online/terms-of-use/'],
+]) {
+  await check(name, path, r =>
+    r.status === 301 && r.headers.get('location') === destination,
+  { headers: { 'user-agent': 'Googlebot' } })
+}
 for (const [name, path, heading] of [
   ['Cookie Policy', '/cookie-policy/', '<h1>Cookie Policy</h1>'],
   ['Affiliate Disclosure', '/affiliate-disclosure/', '<h1>Affiliate Disclosure</h1>'],
