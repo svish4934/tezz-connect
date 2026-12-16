@@ -211,6 +211,22 @@ jobs:
             done
           done
 
+          # The main SPA routes use a separate crawler fallback from static Blog/Hub pages.
+          # Confirm named AI crawlers receive useful server-rendered content there too.
+          for user_agent in OAI-SearchBot ChatGPT-User ClaudeBot Claude-SearchBot Claude-User PerplexityBot Perplexity-User Google-Extended; do
+            for route in "" internet-doctor/; do
+              body_file="$(mktemp)"
+              status="$(curl --silent --show-error --max-time 30 -A "$user_agent" -o "$body_file" -w '%{http_code}' "$preview_base/$route")"
+              if [ "$status" != "200" ] || ! grep -Fq 'id="seo-fallback"' "$body_file" || ! grep -Eiq '<h1[^>]*>.*</h1>' "$body_file"; then
+                echo "::error::AI crawler could not read SPA content at /$route (HTTP $status)"
+                head -c 1000 "$body_file" || true
+                exit 1
+              fi
+              rm -f "$body_file"
+              echo "PASS AI crawler receives SPA fallback at /$route"
+            done
+          done
+
           # Verify every Knowledge Hub guide affected by the Search Console 404 report.
           # Do not follow redirects: each canonical guide URL must return HTTP 200 directly.
           while IFS='|' read -r route expected_title; do
