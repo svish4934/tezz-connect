@@ -236,7 +236,7 @@ jobs:
             headers_file="$(mktemp)"
             body_file="$(mktemp)"
             echo "Checking canonical guide URL: ${route}"
-            status="$(curl --silent --show-error --max-time 30 -D "$headers_file" -o "$body_file" -w '%{http_code}' "$preview_base$route")"
+            status="$(curl --silent --show-error --max-time 30 --retry 5 --retry-delay 2 --retry-all-errors -D "$headers_file" -o "$body_file" -w '%{http_code}' "$preview_base$route")"
             if [ "$status" != "200" ]; then
               echo "::error::Guide URL ${route} returned HTTP ${status}; expected direct HTTP 200 without redirects"
               tr -d '\r' < "$headers_file" | head -n 12
