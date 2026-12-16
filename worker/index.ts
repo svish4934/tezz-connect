@@ -872,7 +872,19 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       : request
     const response = await env.ASSETS.fetch(assetRequest)
 
-    
+    // Static legal documents are public, but keep crawler responses out of shared
+    // caches so policy updates are not masked by stale edge/browser copies.
+    if (isPolicyCrawler && isPolicyDocument && response.status === 200 &&
+        (response.headers.get("Content-Type") ?? "").includes("text/html")) {
+      const headers = new Headers(response.headers)
+      headers.set("Cache-Control", "no-store")
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      })
+    }
+
     // Blog and Knowledge Hub share the homepage consent manager. Load it
     // synchronously before AdSense so consent defaults and CMP callbacks exist
     // before the advertising library starts. Never add a second consent banner.
