@@ -177,6 +177,25 @@ jobs:
             echo "PASS browser app shell remains unchanged for /$route/"
           done
 
+          # Verify every explicitly named AI crawler receives both static legal documents.
+          for user_agent in OAI-SearchBot ChatGPT-User ClaudeBot Claude-SearchBot Claude-User PerplexityBot Perplexity-User Google-Extended; do
+            for route in privacy-policy terms-of-use; do
+              case "$route" in
+                privacy-policy) heading="Privacy Policy" ;;
+                terms-of-use) heading="Terms of Use" ;;
+              esac
+              body_file="$(mktemp)"
+              status="$(curl --silent --show-error --max-time 30 -A "$user_agent" -o "$body_file" -w '%{http_code}' "$preview_base/$route/")"
+              if [ "$status" != "200" ] || ! grep -Fq "<h1>$heading</h1>" "$body_file" || ! grep -Fq 'name="robots" content="index,follow"' "$body_file" || grep -Fq '<div id="root"' "$body_file"; then
+                echo "::error::AI crawler failed to receive static legal page (HTTP $status)"
+                head -c 1000 "$body_file" || true
+                exit 1
+              fi
+              rm -f "$body_file"
+              echo "PASS AI crawler receives static /$route/"
+            done
+          done
+
           # Verify every Knowledge Hub guide affected by the Search Console 404 report.
           # Do not follow redirects: each canonical guide URL must return HTTP 200 directly.
           while IFS='|' read -r route expected_title; do
