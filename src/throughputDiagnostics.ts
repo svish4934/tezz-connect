@@ -183,3 +183,45 @@ export function createIntervalThroughputRecorder(
     previousAt = currentAt
   }
 }
+
+
+/** Analyse each independent transfer separately so warm-up samples and burst
+ * evidence never leak across transfer boundaries. Verdicts are combined by
+ * strongest repeated signal; metrics are averaged across usable runs.
+ */
+export function analyzeThroughputRuns(runs: number[][], options: ThroughputPatternOptions = {}): ThroughputPatternResult {
+  const results = (Array.isArray(runs) ? runs : [])
+    .map(run => analyzeThroughputPattern(run, options))
+    .filter(result => result.verdict !== 'insufficient_data')
+  if (results.length === 0) {
+    return { verdict: 'insufficient_data', label: 'Not enough data', message: 'Each transfer needs enough interval samples for a separate assessment.' }
+  }
+  const counts = new Map<ThroughputPatternVerdict, number>()
+  for (const result of results) counts.set(result.verdict, (counts.get(result.verdict) ?? 0) + 1)
+  const priority: ThroughputPatternVerdict[] = ['stalled', 'wifi_interference', 'isp_shaping', 'flat_ceiling', 'stable']
+  const verdict = priority.find(item => counts.has(item)) ?? results[0].verdict
+  const matching = results.filter(result => result.verdict === verdict)
+  const chosen = matching.sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))[0]
+  const metricResults = results.filter(result => result.metrics)
+  const average = (key: keyof NonNullable<ThroughputPatternResult['metrics']>) => {
+    const values = metricResults.map(result => result.metrics?.[key]).filter((value): value is number => typeof value === 'number')
+    return values.length ? Number((values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(3)) : 0
+  }
+  const confidence = matching.reduce((sum, result) => sum + (result.confidence ?? 0), 0) / matching.length
+  return {
+    ...chosen,
+    message: results.length > 1 ? `${matching.length} of ${results.length} usable transfer runs showed this pattern. ${chosen.message}` : chosen.message,
+    confidence: Number(confidence.toFixed(2)),
+    metrics: metricResults.length ? {
+      sampleCount: metricResults.reduce((sum, result) => sum + (result.metrics?.sampleCount ?? 0), 0),
+      meanMbps: average('meanMbps'),
+      medianMbps: average('medianMbps'),
+      stdDevMbps: average('stdDevMbps'),
+      coefficientOfVariation: average('coefficientOfVariation'),
+      sharpDips: metricResults.reduce((sum, result) => sum + (result.metrics?.sharpDips ?? 0), 0),
+      recoverySpikes: metricResults.reduce((sum, result) => sum + (result.metrics?.recoverySpikes ?? 0), 0),
+      rhythmicDips: metricResults.some(result => result.metrics?.rhythmicDips),
+      burstRatio: average('burstRatio'),
+    } : undefined,
+  }
+}

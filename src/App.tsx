@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import NetworkEdgeMap from './NetworkEdgeMap'
-import { analyzeThroughputPattern, createIntervalThroughputRecorder } from './throughputDiagnostics'
+import { analyzeThroughputRuns, createIntervalThroughputRecorder } from './throughputDiagnostics'
 import {
   Activity, ArrowDown, ArrowUp, CheckCircle2, ClipboardCopy, MonitorPlay, Video, Gamepad2, Globe2,
   History, Monitor, Stethoscope, ArrowLeftRight, Search,
@@ -1271,7 +1271,7 @@ function App() {
         const sampleMaxBytes = 8_333_333
         for (let run = 0; run < 3; run++) {
           const transfer = (onTransferComplete?: () => void) => {
-            const recordInterval = createIntervalThroughputRecorder(downloadPatternSamples)
+            const runSamples: number[] = []\n            downloadPatternRuns.push(runSamples)\n            const recordInterval = createIntervalThroughputRecorder(runSamples)
             return measureDownload(2500, sampleMaxBytes, (mbps, received) => {
               recordInterval(received)
               setLiveSpeed(Number(mbps.toFixed(1)))
@@ -1312,7 +1312,7 @@ function App() {
         const uploadSampleCount = payloadBytes <= 2_000_000 ? 3 : 2
         for (let run = 0; run < uploadSampleCount; run++) {
           const transfer = (onTransferComplete?: () => void) => {
-            const recordInterval = createIntervalThroughputRecorder(uploadPatternSamples)
+            const runSamples: number[] = []\n            uploadPatternRuns.push(runSamples)\n            const recordInterval = createIntervalThroughputRecorder(runSamples)
             return measureUpload(payloadBytes, (sentBytes, mbps) => {
               recordInterval(sentBytes)
               setUploadBytes(sentBytes)
@@ -1351,7 +1351,7 @@ function App() {
       setServiceResults(checks)
       setServicePhase('complete')
       setProgress(92)
-      const next = { ping: Math.round(latency.ping), download: Number(download.toFixed(1)), upload: Number(upload.toFixed(1)), jitter: Number(latency.jitter.toFixed(1)), downloadSamplesMbps: downloadRuns.map(value => Number(value.toFixed(1))), uploadSamplesMbps: uploadRuns.map(value => Number(value.toFixed(1))), downloadPatternSamplesMbps: downloadPatternSamples, uploadPatternSamplesMbps: uploadPatternSamples, probeFailures: latency.probeFailures, probeCount: latency.probeCount, loadLatency, date: new Date().toISOString(), trace: speedTraceRef.current.slice(-36) }
+      const next = { ping: Math.round(latency.ping), download: Number(download.toFixed(1)), upload: Number(upload.toFixed(1)), jitter: Number(latency.jitter.toFixed(1)), downloadSamplesMbps: downloadRuns.map(value => Number(value.toFixed(1))), uploadSamplesMbps: uploadRuns.map(value => Number(value.toFixed(1))), downloadPatternRunsMbps: downloadPatternRuns, uploadPatternRunsMbps: uploadPatternRuns, probeFailures: latency.probeFailures, probeCount: latency.probeCount, loadLatency, date: new Date().toISOString(), trace: speedTraceRef.current.slice(-36) }
       setResult(next)
       setHistory(current => [next, ...current].slice(0, 50))
       if (benchmarkConsent) void submitBenchmarkContribution(next)
@@ -1740,7 +1740,7 @@ function App() {
               <div className="throughput-pattern-grid">
                 {(['download', 'upload'] as const).map(direction => {
                   const assessment = throughputPatternAssessment[direction]
-                  const sampleCount = direction === 'download' ? result?.downloadPatternSamplesMbps?.length ?? 0 : result?.uploadPatternSamplesMbps?.length ?? 0
+                  const sampleCount = direction === 'download' ? result?.downloadPatternRunsMbps?.reduce((sum, run) => sum + run.length, 0) ?? result?.downloadPatternSamplesMbps?.length ?? 0 : result?.uploadPatternRunsMbps?.reduce((sum, run) => sum + run.length, 0) ?? result?.uploadPatternSamplesMbps?.length ?? 0
                   return <article className="throughput-pattern-card" key={direction}>
                     <span className="section-kicker">{direction.toUpperCase()} DIRECTION</span>
                     <strong>{assessment?.label ?? 'Awaiting throughput samples'}</strong>

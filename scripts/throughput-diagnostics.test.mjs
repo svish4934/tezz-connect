@@ -16,7 +16,7 @@ let analyzeThroughputPattern
 let createIntervalThroughputRecorder
 let normalizeTestHistory
 try {
-  ;({ analyzeThroughputPattern, createIntervalThroughputRecorder } = await import(pathToFileURL(modulePath).href))
+  ;({ analyzeThroughputPattern, analyzeThroughputRuns, createIntervalThroughputRecorder } = await import(pathToFileURL(modulePath).href))
 } finally {
   await rm(tempDir, { recursive: true, force: true })
 }
@@ -113,3 +113,11 @@ assert.equal(zeroWarmup.metrics.sampleCount, 8)
 assert.equal(analyzeThroughputPattern([10, 10, 10, 10, 10, 10, 10, 10], { wifiCvThreshold: -1 }).verdict, 'flat_ceiling')
 
 process.stdout.write('PASS  throughput diagnostics validation, classification, edge cases, confidence and immutability\n')
+
+const independentRuns = analyzeThroughputRuns([
+  [100, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+  [30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+])
+assert.equal(independentRuns.verdict, 'isp_shaping')
+assert.match(independentRuns.message, /1 of 2 usable transfer runs/)
+assert.equal(analyzeThroughputRuns([[1, 2], [3, 4]]).verdict, 'insufficient_data')
