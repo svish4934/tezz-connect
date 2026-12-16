@@ -26,6 +26,9 @@ jobs:
         run: npm install
       - name: Build application
         run: npm run build
+      - name: Audit current production AI crawler responses (read-only)
+        continue-on-error: true
+        run: node scripts/production-ai-crawler-smoke.mjs
       - name: Test Blog category JavaScript rendering
         run: |
           node <<'NODE'
