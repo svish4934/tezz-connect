@@ -57,12 +57,6 @@ for (const file of htmlFiles) {
   }
 }
 
-if (errors.length) {
-  console.error('Blog internal-link validation failed:')
-  for (const error of errors) console.error(' - ' + error)
-  process.exit(1)
-}
-
 const categorySlugs = [
   'broadband-isp-insights',
   'internet-in-everyday-life',
@@ -87,4 +81,10 @@ const speedCategory = await readFile(join(root, 'category', 'internet-speed-perf
 for (const href of ['/guides/internet-speed-explained/', '/guides/latency-and-jitter/', '/guides/speed-test-methodology/']) {
   if (!speedCategory.includes(`href="${href}"`)) errors.push(`Speed category is missing related guide link: ${href}`)
 }
+if (errors.length) {
+  console.error('Blog internal-link and category SEO validation failed:')
+  for (const error of errors) console.error(' - ' + error)
+  process.exit(1)
+}
+
 console.log(`Blog internal-link validation passed: ${htmlFiles.length} HTML files and ${checkedLinks} local Blog links checked.`)
