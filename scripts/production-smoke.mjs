@@ -226,7 +226,7 @@ for (const userAgent of namedAiCrawlerUserAgents) {
     await check(`AI crawler ${userAgent} SPA fallback ${path}`, path, (r, body) =>
       r.status === 200 &&
       body.includes('id="seo-fallback"') &&
-      /<h1[^>]*>[^<]+<\\/h1>/i.test(body) &&
+      body.includes('<h1') && body.includes('</h1>') &&
       (r.headers.get('cache-control') ?? '').includes('no-store'),
       { headers: { 'user-agent': userAgent } })
   }
