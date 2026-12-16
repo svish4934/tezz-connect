@@ -51,6 +51,21 @@ assert.equal(parsed[0].url,"https://example.com/router-guide");
 const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Broadband connectivity research</title><link rel="alternate" href="https://example.org/broadband"/></entry></feed>`;
 assert.equal(parseSyndicationFeed(atom)[0].url,"https://example.org/broadband");
 assert.equal(parseSyndicationFeed('<rss><item><title>Wi-Fi</title><link>http://example.com/insecure</link></item></rss>').length,0);
+import { isPublicHttpsUrl } from "../worker/backlink-engine.js";
+for (const unsafe of [
+  "https://localhost/",
+  "https://router.local/",
+  "https://service.internal/",
+  "https://127.0.0.1/",
+  "https://2130706433/",
+  "https://0x7f000001/",
+  "https://192.168.1.1/",
+  "https://metadata.google.internal/",
+  "https://printer/",
+  "https://example.test/"
+]) assert.equal(isPublicHttpsUrl(unsafe), false, "Unsafe URL accepted: " + unsafe);
+assert.equal(isPublicHttpsUrl("https://example.com/public-page"), true);
+console.log("Conservative public HTTPS URL validation tests passed.");
 console.log("RSS/Atom public discovery parser tests passed.");
 
 assert.equal(DEFAULT_DISCOVERY_FEEDS.length,12);

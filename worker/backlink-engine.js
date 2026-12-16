@@ -12,8 +12,18 @@ function normaliseDomain(value) {
 }
 function isPublicHttpsUrl(value) {
  try {
-  const u=new URL(value),h=u.hostname.toLowerCase();
-  return u.protocol==="https:"&&!u.username&&!u.password&&!!h&&h!=="localhost"&&!h.endsWith(".localhost")&&!h.endsWith(".local")&&!h.endsWith(".internal")&&h!=="metadata.google.internal"&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(h)&&!h.includes(":");
+  const u=new URL(value),h=u.hostname.toLowerCase().replace(/\.$/,"");
+  // Workers cannot pin a DNS resolution to the subsequent fetch. Reject IP literals,
+  // numeric/legacy IP spellings, single-label hosts and reserved local namespaces.
+  // This is a conservative URL-level guard, not a substitute for network egress policy.
+  const labels=h.split(".");
+  const reservedSuffixes=["localhost","local","internal","test","invalid","example","arpa"];
+  const numericHost=/^[0-9.]+$/.test(h)||/^0x[0-9a-f]+$/i.test(h)||/^0[0-7]+$/.test(h);
+  const validDns=labels.length>=2&&labels.every(label=>label.length>0&&label.length<=63&&/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label));
+  return u.protocol==="https:"&&!u.username&&!u.password&&!!h&&validDns&&!numericHost&&
+   !reservedSuffixes.some(suffix=>h===suffix||h.endsWith("."+suffix))&&
+   !/^(?:\d{1,3}\.){3}\d{1,3}$/.test(h)&&!h.includes(":")&&
+   !h.startsWith("metadata.")&&h!=="metadata.google.internal";
  } catch { return false; }
 }
 function scoreValue(v,max) { return Number.isInteger(v)&&v>=0&&v<=max?v:null; }
