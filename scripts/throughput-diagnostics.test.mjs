@@ -13,6 +13,7 @@ const tempDir = await mkdtemp(join(tmpdir(), 'tezz-throughput-test-'))
 const modulePath = join(tempDir, 'throughputDiagnostics.mjs')
 await writeFile(modulePath, compiled)
 let analyzeThroughputPattern
+let analyzeThroughputRuns
 let createIntervalThroughputRecorder
 let normalizeTestHistory
 try {
