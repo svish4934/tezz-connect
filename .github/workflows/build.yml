@@ -48,6 +48,8 @@ jobs:
         run: npm run test:ai-discovery
       - name: Validate Blog internal links
         run: npm run test:blog-links
+      - name: Validate Blog structured data
+        run: npm run test:blog-schema
       - name: Validate English homepage SEO and content parity
         run: npm run test:seo-homepage
       - name: Validate consent implementation
