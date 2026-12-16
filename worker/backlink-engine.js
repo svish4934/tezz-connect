@@ -10,7 +10,7 @@ const MAX_PAGE_BYTES = 1000000;
 function normaliseDomain(value) {
  return String(value||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").split("/")[0].split(":")[0].replace(/\.$/,"");
 }
-function isPublicHttpsUrl(value) {
+export function isPublicHttpsUrl(value) {
  try {
   const u=new URL(value),h=u.hostname.toLowerCase().replace(/\.$/,"");
   // Workers cannot pin a DNS resolution to the subsequent fetch. Reject IP literals,
