@@ -260,6 +260,23 @@ for (const [name, path, heading, canonical] of [
     !body.includes('<div id="root"'),
   { headers: { 'user-agent': 'Googlebot' } })
 }
+// Verify named AI crawlers receive the same complete static legal documents.
+for (const userAgent of [
+  'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot',
+  'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended',
+]) {
+  for (const [name, path, heading] of [
+    ['Privacy Policy', '/privacy-policy/', '<h1>Privacy Policy</h1>'],
+    ['Terms of Use', '/terms-of-use/', '<h1>Terms of Use</h1>'],
+  ]) {
+    await check(`${userAgent} receives static ${name}`, path, (r, body) =>
+      r.status === 200 && body.includes(heading) &&
+      body.includes('name="robots" content="index,follow"') &&
+      !body.includes('<div id="root"'),
+    { headers: { 'user-agent': userAgent } })
+  }
+}
+
 for (const [name, path, destination] of [
   ['Privacy Policy crawler canonical redirect', '/privacy-policy', 'https://tezzconnect.online/privacy-policy/'],
   ['Terms of Use crawler canonical redirect', '/terms-of-use', 'https://tezzconnect.online/terms-of-use/'],
