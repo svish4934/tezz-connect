@@ -849,12 +849,25 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       : null
     const isAppShellRoute = appShellPaths.has(normalizedPath) ||
       (localizedAppPath !== null && appShellPaths.has(localizedAppPath))
+    // Legal-policy pages have maintained static HTML documents. Keep the SPA
+    // shell for normal visitors, but let search crawlers receive those documents.
+    const isPolicyCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(request.headers.get("User-Agent") ?? "")
+    if (isPolicyCrawler &&
+        (pathname === "/privacy-policy" || pathname === "/terms-of-use") &&
+        (request.method === "GET" || request.method === "HEAD")) {
+      const canonicalUrl = new URL(url)
+      canonicalUrl.pathname = pathname + "/"
+      return Response.redirect(canonicalUrl, 301)
+    }
+    const isPolicyDocument = normalizedPath === "/privacy-policy" || normalizedPath === "/terms-of-use"
     // Let the static-assets binding resolve guide directory URLs using the
     // same request path as every other working Knowledge Hub page. Rewriting
     // selected guide URLs to index.html or rebuilding their directory URL here
     // causes Cloudflare's asset router to emit a 307 redirect in production.
     // Only SPA routes need to be rewritten to the application shell.
-    const assetRequest = isAppShellRoute && (request.method === "GET" || request.method === "HEAD")
+    const assetRequest = isAppShellRoute &&
+      !(isPolicyCrawler && isPolicyDocument) &&
+      (request.method === "GET" || request.method === "HEAD")
       ? new Request(new URL("/", url.origin), request)
       : request
     const response = await env.ASSETS.fetch(assetRequest)
