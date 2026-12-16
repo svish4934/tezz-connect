@@ -257,8 +257,8 @@ for (const [name, path, heading, canonical] of [
     body.includes(heading) &&
     body.includes('<link rel="canonical" href="' + canonical + '">') &&
     body.includes('<meta name="robots" content="index,follow">') &&
-    !body.includes('<div id="root"'))
-  , { headers: { 'user-agent': 'Googlebot' } })
+    !body.includes('<div id="root"'),
+  { headers: { 'user-agent': 'Googlebot' } })
 }
 for (const [name, path, destination] of [
   ['Privacy Policy crawler canonical redirect', '/privacy-policy', 'https://tezzconnect.online/privacy-policy/'],
