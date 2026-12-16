@@ -851,7 +851,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       (localizedAppPath !== null && appShellPaths.has(localizedAppPath))
     // Legal-policy pages have maintained static HTML documents. Keep the SPA
     // shell for normal visitors, but let search crawlers receive those documents.
-    const isPolicyCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(request.headers.get("User-Agent") ?? "")
+    const isPolicyCrawler = /Googlebot|Google-Extended|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(request.headers.get("User-Agent") ?? "")
     if (isPolicyCrawler &&
         (pathname === "/privacy-policy" || pathname === "/terms-of-use") &&
         (request.method === "GET" || request.method === "HEAD")) {
