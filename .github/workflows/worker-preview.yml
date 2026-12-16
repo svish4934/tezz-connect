@@ -142,6 +142,41 @@ jobs:
           /blog/category/internet-technology-updates/|Internet Technology & Updates|47|what-is-nfc-how-contactless-communication-works
           ROUTES
 
+          # Search crawlers must receive the complete static legal documents while
+          # normal visitors continue to receive the React application shell.
+          for route in privacy-policy terms-of-use; do
+            case "$route" in
+              privacy-policy) heading="Privacy Policy" ;;
+              terms-of-use) heading="Terms of Use" ;;
+            esac
+            headers_file="$(mktemp)"
+            body_file="$(mktemp)"
+            status="$(curl --silent --show-error --max-time 30 -A 'Googlebot' -D "$headers_file" -o "$body_file" -w '%{http_code}' "$preview_base/$route/")"
+            if [ "$status" != "200" ] || ! grep -Fq "<h1>$heading</h1>" "$body_file" || ! grep -Fq "href=\"https://tezzconnect.online/$route/\"" "$body_file" || ! grep -Fq 'name="robots" content="index,follow"' "$body_file"; then
+              echo "::error::Crawler policy route /$route/ did not return its complete canonical static document (HTTP $status)"
+              head -c 1000 "$body_file" || true
+              exit 1
+            fi
+            echo "PASS Googlebot receives the complete /$route/ document"
+            rm -f "$headers_file" "$body_file"
+
+            headers_file="$(mktemp)"
+            status="$(curl --silent --show-error --max-time 30 -A 'Googlebot' -D "$headers_file" -o /dev/null -w '%{http_code}' "$preview_base/$route")"
+            if [ "$status" != "301" ] || ! tr -d '\\r' < "$headers_file" | grep -Fqi "location: $preview_base/$route/"; then
+              echo "::error::Crawler legacy route /$route did not redirect to its canonical slash URL (HTTP $status)"
+              tr -d '\\r' < "$headers_file" | head -n 12
+              exit 1
+            fi
+            echo "PASS Googlebot /$route redirects to /$route/"
+            rm -f "$headers_file"
+
+            browser_body="$(mktemp)"
+            curl --fail --silent --show-error --max-time 30 -A 'Mozilla/5.0' "$preview_base/$route/" -o "$browser_body"
+            grep -Fq '<div id="root"' "$browser_body" || { echo "::error::Browser app shell changed for /$route/"; exit 1; }
+            rm -f "$browser_body"
+            echo "PASS browser app shell remains unchanged for /$route/"
+          done
+
           # Verify every Knowledge Hub guide affected by the Search Console 404 report.
           # Do not follow redirects: each canonical guide URL must return HTTP 200 directly.
           while IFS='|' read -r route expected_title; do
