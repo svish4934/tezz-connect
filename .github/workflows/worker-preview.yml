@@ -214,7 +214,7 @@ jobs:
           # The main SPA routes use a separate crawler fallback from static Blog/Hub pages.
           # Confirm named AI crawlers receive useful server-rendered content there too.
           for user_agent in OAI-SearchBot ChatGPT-User ClaudeBot Claude-SearchBot Claude-User PerplexityBot Perplexity-User Google-Extended; do
-            for route in "" internet-doctor/; do
+            for route in "" internet-doctor/ about/ contact/ tools/ global-network/; do
               body_file="$(mktemp)"
               status="$(curl --silent --show-error --max-time 30 -A "$user_agent" -o "$body_file" -w '%{http_code}' "$preview_base/$route")"
               if [ "$status" != "200" ] || ! grep -Fq 'id="seo-fallback"' "$body_file" || ! grep -Eiq '<h1[^>]*>.*</h1>' "$body_file"; then
