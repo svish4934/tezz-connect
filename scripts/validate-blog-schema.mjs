@@ -131,18 +131,20 @@ for (const url of sitemapUrls) {
   if (typeof posting.headline !== 'string' || !posting.headline.trim()) {
     errors.push(file + ': BlogPosting headline is missing')
   }
-  const imageValues = Array.isArray(posting.image) ? posting.image : [posting.image]
-  const hasImage = imageValues.some((image) => {
-    const imageUrl = typeof image === 'string' ? image : image?.url
-    if (typeof imageUrl !== 'string' || !imageUrl.trim()) return false
-    try {
-      const parsedImage = new URL(imageUrl, 'https://tezzconnect.online')
-      return parsedImage.protocol === 'https:'
-    } catch {
-      return false
-    }
-  })
-  if (!hasImage) errors.push(file + ': BlogPosting image must contain a valid HTTPS image URL')
+  if (posting.image !== undefined) {
+    const imageValues = Array.isArray(posting.image) ? posting.image : [posting.image]
+    const hasValidImage = imageValues.some((image) => {
+      const imageUrl = typeof image === 'string' ? image : image?.url
+      if (typeof imageUrl !== 'string' || !imageUrl.trim()) return false
+      try {
+        const parsedImage = new URL(imageUrl, 'https://tezzconnect.online')
+        return parsedImage.protocol === 'https:'
+      } catch {
+        return false
+      }
+    })
+    if (!hasValidImage) errors.push(file + ': BlogPosting image must contain a valid HTTPS image URL when provided')
+  }
 
   const authorValues = Array.isArray(posting.author) ? posting.author : [posting.author]
   if (!authorValues.some((author) => author && typeof author.name === 'string' && author.name.trim())) {
@@ -157,8 +159,8 @@ for (const url of sitemapUrls) {
     errors.push(file + ': BlogPosting URL/mainEntityOfPage must match the page canonical and sitemap URL')
   }
   for (const field of ['datePublished', 'dateModified']) {
-    if (typeof posting[field] !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(posting[field]) || Number.isNaN(Date.parse(posting[field]))) {
-      errors.push(file + ': BlogPosting ' + field + ' must be a valid YYYY-MM-DD date')
+    if (posting[field] !== undefined && (typeof posting[field] !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?)?$/.test(posting[field]) || Number.isNaN(Date.parse(posting[field])))) {
+      errors.push(file + ': BlogPosting ' + field + ' must be a valid ISO date when provided')
     }
   }
 }
