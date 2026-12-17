@@ -6993,3 +6993,14 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
     width: calc(100% + 32px) !important;
   }
 }
+
+
+/* Realistic 3D depth for the existing live gauge.
+   Neutral shadows only: preserve every existing dial colour, gradient,
+   geometry, typography, label, reading, and animation. */
+.tezz-main .tezz-hero .signature-live-meter::before,
+.tezz-main .tezz-hero .signature-live-meter::after{
+  filter:
+    drop-shadow(0 2px 2px rgba(24,24,27,.12))
+    drop-shadow(0 7px 7px rgba(24,24,27,.10))!important;
+}
