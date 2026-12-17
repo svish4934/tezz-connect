@@ -85,7 +85,7 @@ for (const page of requiredPages) {
 
 
 const sitemap = await readFile(join(blogRoot, 'sitemap.xml'), 'utf8')
-const sitemapUrls = [...sitemap.matchAll(/<loc>\\s*([^<]+)\\s*<\\/loc>/gi)].map((match) => match[1].trim())
+const sitemapUrls = [...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map((match) => match[1].trim())
 const nonArticlePaths = new Set([
   '/blog/',
   '/blog/about/',
@@ -106,7 +106,7 @@ for (const url of sitemapUrls) {
   if (parsed.origin !== 'https://tezzconnect.online' || !parsed.pathname.startsWith('/blog/')) continue
   if (nonArticlePaths.has(parsed.pathname) || parsed.pathname.startsWith('/blog/category/')) continue
 
-  const relative = decodeURIComponent(parsed.pathname).replace(/^\\/+/, '')
+  const relative = decodeURIComponent(parsed.pathname).replace(/^\/+/, '')
   const file = join(resolve('public'), relative, 'index.html')
   let html
   try {
@@ -117,7 +117,7 @@ for (const url of sitemapUrls) {
   }
 
   articlePagesChecked += 1
-  const canonical = html.match(/<link\\b(?=[^>]*\\brel=["']canonical["'])(?=[^>]*\\bhref=["']([^"']+)["'])[^>]*>/i)?.[1]
+  const canonical = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>/i)?.[1]
   const entities = flatten(getJsonLd(html, file))
   const posting = entities.find((entity) => {
     const types = Array.isArray(entity['@type']) ? entity['@type'] : [entity['@type']]
@@ -142,7 +142,7 @@ for (const url of sitemapUrls) {
       return false
     }
   })
-  if (!hasImage) errors.push(file + ': BlogPosting image must contain a valid TEZZ CONNECT image URL')
+  if (!hasImage) errors.push(file + ': BlogPosting image must contain a valid HTTPS image URL')
 
   const authorValues = Array.isArray(posting.author) ? posting.author : [posting.author]
   if (!authorValues.some((author) => author && typeof author.name === 'string' && author.name.trim())) {
@@ -157,7 +157,7 @@ for (const url of sitemapUrls) {
     errors.push(file + ': BlogPosting URL/mainEntityOfPage must match the page canonical and sitemap URL')
   }
   for (const field of ['datePublished', 'dateModified']) {
-    if (typeof posting[field] !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?)?$/.test(posting[field]) || Number.isNaN(Date.parse(posting[field]))) {
+    if (typeof posting[field] !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(posting[field]) || Number.isNaN(Date.parse(posting[field]))) {
       errors.push(file + ': BlogPosting ' + field + ' must be a valid YYYY-MM-DD date')
     }
   }
@@ -169,4 +169,4 @@ if (errors.length) {
   process.exit(1)
 }
 
-console.log('Blog structured-data validation passed: ' + allFiles.length + ' HTML files scanned, ' + totalBlocks + ' JSON-LD blocks parsed, and ' + requiredPages.length + ' publication pages checked.')
+console.log('Blog structured-data validation passed: ' + allFiles.length + ' HTML files scanned, ' + totalBlocks + ' JSON-LD blocks parsed, ' + requiredPages.length + ' publication pages checked, and ' + articlePagesChecked + ' sitemap articles checked.')
