@@ -54,7 +54,7 @@ const titleMap = new Map()
 const descriptionMap = new Map()
 const directoryEntries = await readdir(root, { withFileTypes: true })
 const articleDirectories = new Set(directoryEntries.filter(entry =>
-  entry.isDirectory() && !['category', 'author', 'images', 'assets'].includes(entry.name)
+  entry.isDirectory() && !['category', 'author', 'images', 'assets', 'about', 'editorial-policy', 'disclaimer'].includes(entry.name)
 ).map(entry => entry.name))
 const sitemapSlugs = new Set(articleUrls.map(url => new URL(url).pathname.split('/').filter(Boolean).at(-1)))
 for (const slug of articleDirectories) {
