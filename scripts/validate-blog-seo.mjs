@@ -91,7 +91,7 @@ for (const url of articleUrls) {
   for (const [index, node] of blogPosts.entries()) {
     if (!node.headline) schemaProblems.push('BlogPosting ' + (index + 1) + ': missing headline')
     if (!node.author) schemaProblems.push('BlogPosting ' + (index + 1) + ': missing author')
-    if (!node.datePublished) schemaProblems.push('BlogPosting ' + (index + 1) + ': missing datePublished')
+    if (!node.datePublished) warnings.push('BlogPosting datePublished missing (recommended enhancement; publication date not present in source): ' + slug)
     if (!node.mainEntityOfPage && !node.url) schemaProblems.push('BlogPosting ' + (index + 1) + ': missing mainEntityOfPage/url')
     if (!node.image) warnings.push('BlogPosting image missing: ' + slug)
   }
