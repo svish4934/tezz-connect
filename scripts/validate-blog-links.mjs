@@ -72,6 +72,7 @@ const sitemapPath = join(root, 'sitemap.xml')
 const sitemap = await readFile(sitemapPath, 'utf8')
 const sitemapUrls = [...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map((match) => match[1].trim())
 const seenUrls = new Set()
+const seenTitles = new Map()
 if (sitemapUrls.length === 0) errors.push('Blog sitemap contains no URL entries')
 for (const url of sitemapUrls) {
   let parsed
@@ -98,6 +99,11 @@ for (const url of sitemapUrls) {
   else if (canonicals[0][1] !== url) errors.push(`Canonical does not match sitemap URL in ${file}: ${canonicals[0][1]}`)
   const title = html.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim() ?? ''
   if (!title) errors.push(`Missing page title: ${file}`)
+  else {
+    const titleKey = title.replace(/\s+/g, ' ').toLowerCase()
+    if (seenTitles.has(titleKey)) errors.push(`Duplicate page title in sitemap: ${file} duplicates ${seenTitles.get(titleKey)} (${title})`)
+    else seenTitles.set(titleKey, file)
+  }
   const h1Count = (html.match(/<h1\b/gi) ?? []).length
   if (h1Count !== 1) errors.push(`Expected exactly one H1 in sitemap page: ${file} (found ${h1Count})`)
   if (/<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)[^>]*>/i.test(html)) {
