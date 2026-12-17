@@ -1536,9 +1536,9 @@ function App() {
             <section className="homepage-hero-intro" aria-labelledby="homepage-hero-title">
               <div className="homepage-hero-intro-copy">
                 <span className="section-kicker">{speedText(language, 'INTERNET SPEED TEST')}</span>
-                <h1 id="homepage-hero-title">{speedText(language, 'Free Internet ')}<em>{speedText(language, 'Speed Test')}</em></h1>
+                <h1 id="homepage-hero-title">Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency</h1>
                 {language === 'en'
-                  ? <p>See how your internet connection performs. Measure download and upload speeds, check how quickly our test endpoint responds, and understand how consistent the results are.</p>
+                  ? <p>TEZZ CONNECT is an online internet speed test that measures download speed, upload speed, HTTP latency and response variation. Check how your connection performs on Wi-Fi, mobile data or broadband, and understand your results in seconds.</p>
                   : <p>{speedText(language, 'Check download, upload, HTTP latency and response variation in seconds.')}</p>}
               </div>
 
