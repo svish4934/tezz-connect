@@ -83,6 +83,85 @@ for (const page of requiredPages) {
   }
 }
 
+
+const sitemap = await readFile(join(blogRoot, 'sitemap.xml'), 'utf8')
+const sitemapUrls = [...sitemap.matchAll(/<loc>\\s*([^<]+)\\s*<\\/loc>/gi)].map((match) => match[1].trim())
+const nonArticlePaths = new Set([
+  '/blog/',
+  '/blog/about/',
+  '/blog/editorial-policy/',
+  '/blog/disclaimer/',
+  '/blog/author/suraj-vishwakarma/',
+])
+let articlePagesChecked = 0
+
+for (const url of sitemapUrls) {
+  let parsed
+  try {
+    parsed = new URL(url)
+  } catch {
+    errors.push('Invalid URL in Blog sitemap during article schema validation: ' + url)
+    continue
+  }
+  if (parsed.origin !== 'https://tezzconnect.online' || !parsed.pathname.startsWith('/blog/')) continue
+  if (nonArticlePaths.has(parsed.pathname) || parsed.pathname.startsWith('/blog/category/')) continue
+
+  const relative = decodeURIComponent(parsed.pathname).replace(/^\\/+/, '')
+  const file = join(resolve('public'), relative, 'index.html')
+  let html
+  try {
+    html = await readFile(file, 'utf8')
+  } catch {
+    errors.push('Blog sitemap article has no readable HTML file: ' + url)
+    continue
+  }
+
+  articlePagesChecked += 1
+  const canonical = html.match(/<link\\b(?=[^>]*\\brel=["']canonical["'])(?=[^>]*\\bhref=["']([^"']+)["'])[^>]*>/i)?.[1]
+  const entities = flatten(getJsonLd(html, file))
+  const posting = entities.find((entity) => {
+    const types = Array.isArray(entity['@type']) ? entity['@type'] : [entity['@type']]
+    return types.includes('BlogPosting')
+  })
+
+  if (!posting) {
+    errors.push(file + ': missing BlogPosting structured data')
+    continue
+  }
+  if (typeof posting.headline !== 'string' || !posting.headline.trim()) {
+    errors.push(file + ': BlogPosting headline is missing')
+  }
+  const imageValues = Array.isArray(posting.image) ? posting.image : [posting.image]
+  const hasImage = imageValues.some((image) => {
+    const imageUrl = typeof image === 'string' ? image : image?.url
+    if (typeof imageUrl !== 'string' || !imageUrl.trim()) return false
+    try {
+      return new URL(imageUrl, 'https://tezzconnect.online').origin === 'https://tezzconnect.online'
+    } catch {
+      return false
+    }
+  })
+  if (!hasImage) errors.push(file + ': BlogPosting image must contain a valid TEZZ CONNECT image URL')
+
+  const authorValues = Array.isArray(posting.author) ? posting.author : [posting.author]
+  if (!authorValues.some((author) => author && typeof author.name === 'string' && author.name.trim())) {
+    errors.push(file + ': BlogPosting author name is missing')
+  }
+
+  const pageIds = [
+    posting.url,
+    typeof posting.mainEntityOfPage === 'string' ? posting.mainEntityOfPage : posting.mainEntityOfPage?.['@id'],
+  ].filter(Boolean)
+  if (!canonical || canonical !== url || !pageIds.includes(url)) {
+    errors.push(file + ': BlogPosting URL/mainEntityOfPage must match the page canonical and sitemap URL')
+  }
+  for (const field of ['datePublished', 'dateModified']) {
+    if (typeof posting[field] !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(posting[field]) || Number.isNaN(Date.parse(posting[field]))) {
+      errors.push(file + ': BlogPosting ' + field + ' must be a valid YYYY-MM-DD date')
+    }
+  }
+}
+
 if (errors.length) {
   console.error('Blog structured-data validation failed:')
   for (const error of errors) console.error(' - ' + error)
