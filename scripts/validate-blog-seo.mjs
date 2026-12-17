@@ -9,7 +9,7 @@ const report = { generatedAt: new Date().toISOString(), articleCount: 0, checks:
 
 function attribute(tag, name) {
   const match = tag.match(new RegExp("\\b" + name + "\\s*=\\s*\"([^\"]*)\"", "i"))
-  return match?.[2]?.trim() ?? ''
+  return match?.[1]?.trim() ?? ''
 }
 function clean(value) {
   return value.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
