@@ -8,8 +8,8 @@ const warnings = []
 const report = { generatedAt: new Date().toISOString(), articleCount: 0, checks: {}, articles: [] }
 
 function attribute(tag, name) {
-  const match = tag.match(new RegExp("\\b" + name + "\\s*=\\s*\"([^\"]*)\"", "i"))
-  return match?.[1]?.trim() ?? ''
+  const match = tag.match(new RegExp("\\b" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i"))
+  return (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim()
 }
 function clean(value) {
   return value.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
@@ -32,8 +32,9 @@ function hasType(node, expected) {
   return types.includes(expected)
 }
 function canonicalOf(html) {
-  return tags(html, 'link').filter(tag => /\brel\s*=\s*(["'])canonical\1/i.test(tag))
-    .map(tag => attribute(tag, 'href'))
+  return tags(html, 'link').filter(tag =>
+    attribute(tag, 'rel').toLowerCase().split(/\\s+/).includes('canonical')
+  ).map(tag => attribute(tag, 'href'))
 }
 function metaContent(html, name) {
   return tags(html, 'meta').filter(tag => attribute(tag, 'name').toLowerCase() === name.toLowerCase())
