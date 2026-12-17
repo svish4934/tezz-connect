@@ -8,7 +8,7 @@ const warnings = []
 const report = { generatedAt: new Date().toISOString(), articleCount: 0, checks: {}, articles: [] }
 
 function attribute(tag, name) {
-  const match = tag.match(new RegExp('\\b' + name + '\\s*=\\s*(["\\'])(.*?)\\1', 'i'))
+  const match = tag.match(new RegExp("\\b" + name + "\\s*=\\s*\"([^\"]*)\"", "i"))
   return match?.[2]?.trim() ?? ''
 }
 function clean(value) {
