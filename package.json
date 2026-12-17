@@ -19,7 +19,9 @@
     "test:ai-discovery": "node scripts/validate-ai-discovery.mjs",
     "test:blog-links": "node scripts/validate-blog-links.mjs",
     "test:throughput-diagnostics": "node scripts/throughput-diagnostics.test.mjs",
-    "test:backlink-engine": "node scripts/backlink-engine.test.mjs"
+    "test:backlink-engine": "node scripts/backlink-engine.test.mjs",
+    "audit:blog-seo": "node scripts/validate-blog-seo.mjs",
+    "test:blog-seo": "node scripts/validate-blog-seo.mjs --strict"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
