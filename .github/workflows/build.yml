@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, audit/blog-seo-metadata-schema]
 
 permissions:
   contents: read
@@ -48,6 +48,8 @@ jobs:
         run: npm run test:ai-discovery
       - name: Validate Blog internal links
         run: npm run test:blog-links
+      - name: Audit Blog metadata, canonicals and structured data
+        run: npm run test:blog-seo
       - name: Validate English homepage SEO and content parity
         run: npm run test:seo-homepage
       - name: Validate consent implementation
