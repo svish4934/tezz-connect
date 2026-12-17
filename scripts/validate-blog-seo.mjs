@@ -2,23 +2,22 @@ import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const root = 'public/blog'
-const sitemapPath = join(root, 'sitemap.xml')
 const strict = process.argv.includes('--strict')
 const errors = []
 const warnings = []
 const report = { generatedAt: new Date().toISOString(), articleCount: 0, checks: {}, articles: [] }
 
 function attribute(tag, name) {
-  const match = tag.match(new RegExp('\\\\b' + name + '\\\\s*=\\\\s*(["\\\\'])(.*?)\\\\1', 'i'))
+  const match = tag.match(new RegExp('\\b' + name + '\\s*=\\s*(["\\'])(.*?)\\1', 'i'))
   return match?.[2]?.trim() ?? ''
 }
 function clean(value) {
   return value.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>').replace(/\\s+/g, ' ').trim()
+    .replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim()
 }
 function tags(html, tagName) {
-  return [...html.matchAll(new RegExp('<' + tagName + '\\\\b[^>]*>', 'gi'))].map(match => match[0])
+  return [...html.matchAll(new RegExp('<' + tagName + '\\b[^>]*>', 'gi'))].map(match => match[0])
 }
 function jsonLdObjects(value, output = []) {
   if (Array.isArray(value)) value.forEach(item => jsonLdObjects(item, output))
@@ -33,23 +32,20 @@ function hasType(node, expected) {
   return types.includes(expected)
 }
 function canonicalOf(html) {
-  return tags(html, 'link').filter(tag => /\\brel\\s*=\\s*(["'])canonical\\1/i.test(tag))
+  return tags(html, 'link').filter(tag => /\brel\s*=\s*(["'])canonical\1/i.test(tag))
     .map(tag => attribute(tag, 'href'))
 }
 function metaContent(html, name) {
-  return tags(html, 'meta').filter(tag => {
-    const key = attribute(tag, 'name')
-    return key.toLowerCase() === name.toLowerCase()
-  }).map(tag => attribute(tag, 'content'))
+  return tags(html, 'meta').filter(tag => attribute(tag, 'name').toLowerCase() === name.toLowerCase())
+    .map(tag => attribute(tag, 'content'))
 }
 
-const sitemap = await readFile(sitemapPath, 'utf8')
-const sitemapUrls = [...sitemap.matchAll(/<loc>\\s*(https:\\/\\/tezzconnect\\.online\\/blog\\/[^<]+)\\s*<\\/loc>/gi)]
+const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8')
+const sitemapUrls = [...sitemap.matchAll(/<loc>\s*(https:\/\/tezzconnect\.online\/blog\/[^<]+)\s*<\/loc>/gi)]
   .map(match => match[1].trim())
 const articleUrls = sitemapUrls.filter(url => {
-  const path = new URL(url).pathname.replace(/\\/$/, '')
-  const parts = path.split('/').filter(Boolean)
-  return parts.length === 2 && !['about', 'editorial-policy', 'disclaimer'].includes(parts[1]) && parts[1] !== 'author'
+  const parts = new URL(url).pathname.split('/').filter(Boolean)
+  return parts.length === 2 && !['about', 'editorial-policy', 'disclaimer'].includes(parts[1])
 })
 const duplicateSitemapUrls = [...new Set(sitemapUrls.filter((url, index) => sitemapUrls.indexOf(url) !== index))]
 if (duplicateSitemapUrls.length) errors.push('Duplicate Blog sitemap URLs: ' + duplicateSitemapUrls.join(', '))
@@ -57,10 +53,12 @@ if (duplicateSitemapUrls.length) errors.push('Duplicate Blog sitemap URLs: ' + d
 const titleMap = new Map()
 const descriptionMap = new Map()
 const directoryEntries = await readdir(root, { withFileTypes: true })
-const articleDirectories = new Set(directoryEntries.filter(entry => entry.isDirectory() && !['category', 'author', 'images', 'assets'].includes(entry.name)).map(entry => entry.name))
+const articleDirectories = new Set(directoryEntries.filter(entry =>
+  entry.isDirectory() && !['category', 'author', 'images', 'assets'].includes(entry.name)
+).map(entry => entry.name))
 const sitemapSlugs = new Set(articleUrls.map(url => new URL(url).pathname.split('/').filter(Boolean).at(-1)))
 for (const slug of articleDirectories) {
-  if (!sitemapSlugs.has(slug)) warnings.push(`Article directory is not listed in Blog sitemap: ${slug}`)
+  if (!sitemapSlugs.has(slug)) warnings.push('Article directory is not listed in Blog sitemap: ' + slug)
 }
 
 for (const url of articleUrls) {
@@ -68,17 +66,17 @@ for (const url of articleUrls) {
   const file = join(root, slug, 'index.html')
   let html
   try { html = await readFile(file, 'utf8') } catch {
-    errors.push(`Sitemap article has no local HTML file: ${url}`)
+    errors.push('Sitemap article has no local HTML file: ' + url)
     continue
   }
 
-  const titleMatches = [...html.matchAll(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/gi)]
+  const titleMatches = [...html.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)]
   const title = titleMatches.length === 1 ? clean(titleMatches[0][1]) : ''
   const descriptionTags = metaContent(html, 'description')
   const description = descriptionTags.length === 1 ? descriptionTags[0] : ''
   const canonicals = canonicalOf(html)
   const canonical = canonicals.length === 1 ? canonicals[0] : ''
-  const ldScripts = [...html.matchAll(/<script\\b[^>]*type\\s*=\\s*(["'])application\\/ld\\+json\\1[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const ldScripts = [...html.matchAll(/<script\b[^>]*type\s*=\s*(["'])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi)]
   const schemaNodes = []
   const invalidSchemaBlocks = []
   for (let i = 0; i < ldScripts.length; i++) {
@@ -91,27 +89,29 @@ for (const url of articleUrls) {
   if (invalidSchemaBlocks.length) schemaProblems.push('Invalid JSON-LD block(s): ' + invalidSchemaBlocks.join(', '))
   if (blogPosts.length === 0) schemaProblems.push('Missing BlogPosting/Article schema')
   for (const [index, node] of blogPosts.entries()) {
-    if (!node.headline) schemaProblems.push(`BlogPosting ${index + 1}: missing headline`)
-    if (!node.author) schemaProblems.push(`BlogPosting ${index + 1}: missing author`)
-    if (!node.datePublished) schemaProblems.push(`BlogPosting ${index + 1}: missing datePublished`)
-    if (!node.mainEntityOfPage && !node.url) schemaProblems.push(`BlogPosting ${index + 1}: missing mainEntityOfPage/url`)
-    if (!node.image) warnings.push(`BlogPosting image missing: ${slug}`)
+    if (!node.headline) schemaProblems.push('BlogPosting ' + (index + 1) + ': missing headline')
+    if (!node.author) schemaProblems.push('BlogPosting ' + (index + 1) + ': missing author')
+    if (!node.datePublished) schemaProblems.push('BlogPosting ' + (index + 1) + ': missing datePublished')
+    if (!node.mainEntityOfPage && !node.url) schemaProblems.push('BlogPosting ' + (index + 1) + ': missing mainEntityOfPage/url')
+    if (!node.image) warnings.push('BlogPosting image missing: ' + slug)
   }
 
-  if (!title) errors.push(`Missing or multiple title tags: ${slug}`)
+  if (!title) errors.push('Missing or multiple title tags: ' + slug)
   else {
     const key = title.toLocaleLowerCase()
     titleMap.set(key, [...(titleMap.get(key) ?? []), slug])
-    if (title.length < 30 || title.length > 60) warnings.push(`Title length ${title.length} (recommended 30–60): ${slug} — ${title}`)
+    if (title.length < 30 || title.length > 60) warnings.push('Title length ' + title.length + ' (recommended 30–60): ' + slug + ' — ' + title)
   }
-  if (descriptionTags.length !== 1 || !description) errors.push(`Missing, empty or multiple meta descriptions: ${slug}`)
+  if (descriptionTags.length !== 1 || !description) errors.push('Missing, empty or multiple meta descriptions: ' + slug)
   else {
-    const key = description.toLocaleLowerCase().replace(/\\s+/g, ' ')
+    const key = description.toLocaleLowerCase().replace(/\s+/g, ' ')
     descriptionMap.set(key, [...(descriptionMap.get(key) ?? []), slug])
-    if (description.length < 70 || description.length > 160) warnings.push(`Meta description length ${description.length} (recommended 70–160): ${slug}`)
+    if (description.length < 70 || description.length > 160) warnings.push('Meta description length ' + description.length + ' (recommended 70–160): ' + slug)
   }
-  if (canonicals.length !== 1 || canonical !== url) errors.push(`Canonical mismatch or duplicate canonical tags: ${slug} — found ${canonicals.join(', ') || 'none'}; expected ${url}`)
-  for (const problem of schemaProblems) errors.push(`Structured data: ${slug} — ${problem}`)
+  if (canonicals.length !== 1 || canonical !== url) {
+    errors.push('Canonical mismatch or duplicate canonical tags: ' + slug + ' — found ' + (canonicals.join(', ') || 'none') + '; expected ' + url)
+  }
+  for (const problem of schemaProblems) errors.push('Structured data: ' + slug + ' — ' + problem)
 
   report.articles.push({
     slug, url, title, titleLength: title.length, description, descriptionLength: description.length,
@@ -120,8 +120,12 @@ for (const url of articleUrls) {
   })
 }
 
-for (const [title, slugs] of titleMap) if (slugs.length > 1) errors.push(`Duplicate title: ${slugs.join(', ')} — ${title}`)
-for (const [description, slugs] of descriptionMap) if (slugs.length > 1) errors.push(`Duplicate meta description: ${slugs.join(', ')} — ${description}`)
+for (const [title, slugs] of titleMap) {
+  if (slugs.length > 1) errors.push('Duplicate title: ' + slugs.join(', ') + ' — ' + title)
+}
+for (const [description, slugs] of descriptionMap) {
+  if (slugs.length > 1) errors.push('Duplicate meta description: ' + slugs.join(', ') + ' — ' + description)
+}
 
 report.articleCount = report.articles.length
 report.checks = {
@@ -138,9 +142,9 @@ report.checks = {
 }
 
 await mkdir('reports', { recursive: true })
-await writeFile('reports/blog-seo-audit.json', JSON.stringify({ ...report, errors, warnings }, null, 2) + '\\n')
+await writeFile('reports/blog-seo-audit.json', JSON.stringify({ ...report, errors, warnings }, null, 2) + '\n')
 
-console.log(`Blog SEO audit: ${report.articleCount} sitemap articles checked.`)
+console.log('Blog SEO audit: ' + report.articleCount + ' sitemap articles checked.')
 console.log(JSON.stringify(report.checks, null, 2))
 for (const item of errors) console.error('ERROR: ' + item)
 for (const item of warnings) console.warn('WARNING: ' + item)
