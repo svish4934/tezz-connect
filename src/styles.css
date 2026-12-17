@@ -7061,3 +7061,28 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
     font-size:clamp(18px,5vw,23px)!important;
   }
 }
+
+
+/* Keep speed units fully visible in the enlarged metric cards. */
+.tezz-main .tezz-hero .tezz-stat>strong{
+  display:flex!important;
+  align-items:baseline!important;
+  flex-wrap:nowrap!important;
+  white-space:nowrap!important;
+  gap:.38em!important;
+  font-size:clamp(18px,1.7vw,23px)!important;
+  letter-spacing:-.035em!important;
+}
+.tezz-main .tezz-hero .tezz-stat>strong small{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  font-size:.58em!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+}
+@media(max-width:767px){
+  .tezz-main .tezz-hero .tezz-stat>strong{
+    font-size:clamp(17px,4.4vw,21px)!important;
+    gap:.32em!important;
+  }
+}
