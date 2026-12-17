@@ -159,7 +159,7 @@ for (const url of sitemapUrls) {
     errors.push(file + ': BlogPosting URL/mainEntityOfPage must match the page canonical and sitemap URL')
   }
   for (const field of ['datePublished', 'dateModified']) {
-    if (posting[field] !== undefined && (typeof posting[field] !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?)?$/.test(posting[field]) || Number.isNaN(Date.parse(posting[field])))) {
+    if (posting[field] !== undefined && (typeof posting[field] !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(posting[field]) || Number.isNaN(Date.parse(posting[field])))) {
       errors.push(file + ': BlogPosting ' + field + ' must be a valid ISO date when provided')
     }
   }
