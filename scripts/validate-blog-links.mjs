@@ -20,7 +20,7 @@ function targetExists(pathname) {
   } catch {
     return false
   }
-  const relative = decoded.replace(/^\\/+/, '')
+  const relative = decoded.replace(/^\/+/, '')
   const candidates = decoded.endsWith('/')
     ? [resolve('public', relative, 'index.html')]
     : [
@@ -34,7 +34,7 @@ function targetExists(pathname) {
 }
 
 function pageFile(pathname) {
-  const relative = decodeURIComponent(pathname).replace(/^\\/+/, '')
+  const relative = decodeURIComponent(pathname).replace(/^\/+/, '')
   const candidates = pathname.endsWith('/')
     ? [resolve('public', relative, 'index.html')]
     : [resolve('public', relative), resolve('public', relative, 'index.html'), resolve('public', relative + '.html')]
@@ -50,7 +50,7 @@ let checkedLinks = 0
 
 for (const file of htmlFiles) {
   const html = await readFile(file, 'utf8')
-  for (const match of html.matchAll(/\\bhref\\s*=\\s*["']([^"']+)["']/gi)) {
+  for (const match of html.matchAll(/\bhref\s*=\s*["']([^"']+)["']/gi)) {
     const href = match[1]
     if (!href.startsWith('/blog/')) continue
     let pathname
@@ -62,7 +62,7 @@ for (const file of htmlFiles) {
     }
     checkedLinks += 1
     if (!targetExists(pathname)) {
-      const line = html.slice(0, match.index).split('\\n').length
+      const line = html.slice(0, match.index).split('\n').length
       errors.push(`${file}:${line} links to missing Blog resource: ${href}`)
     }
   }
@@ -70,7 +70,7 @@ for (const file of htmlFiles) {
 
 const sitemapPath = join(root, 'sitemap.xml')
 const sitemap = await readFile(sitemapPath, 'utf8')
-const sitemapUrls = [...sitemap.matchAll(/<loc>\\s*([^<]+)\\s*<\\/loc>/gi)].map((match) => match[1].trim())
+const sitemapUrls = [...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map((match) => match[1].trim())
 const seenUrls = new Set()
 if (sitemapUrls.length === 0) errors.push('Blog sitemap contains no URL entries')
 for (const url of sitemapUrls) {
@@ -93,14 +93,14 @@ for (const url of sitemapUrls) {
     continue
   }
   const html = await readFile(file, 'utf8')
-  const canonicals = [...html.matchAll(/<link\\b(?=[^>]*\\brel=["']canonical["'])(?=[^>]*\\bhref=["']([^"']+)["'])[^>]*>/gi)]
+  const canonicals = [...html.matchAll(/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>/gi)]
   if (canonicals.length !== 1) errors.push(`Expected exactly one canonical link: ${file} (found ${canonicals.length})`)
   else if (canonicals[0][1] !== url) errors.push(`Canonical does not match sitemap URL in ${file}: ${canonicals[0][1]}`)
-  const title = html.match(/<title>([^<]+)<\\/title>/i)?.[1]?.trim() ?? ''
+  const title = html.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim() ?? ''
   if (!title) errors.push(`Missing page title: ${file}`)
-  const h1Count = (html.match(/<h1\\b/gi) ?? []).length
+  const h1Count = (html.match(/<h1\b/gi) ?? []).length
   if (h1Count !== 1) errors.push(`Expected exactly one H1 in sitemap page: ${file} (found ${h1Count})`)
-  if (/<meta\\b(?=[^>]*\\bname=["']robots["'])(?=[^>]*\\bcontent=["'][^"']*\\bnoindex\\b)[^>]*>/i.test(html)) {
+  if (/<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)[^>]*>/i.test(html)) {
     errors.push(`Sitemap page is marked noindex: ${file}`)
   }
 }
@@ -115,9 +115,9 @@ const categorySlugs = [
 for (const slug of categorySlugs) {
   const file = join(root, 'category', slug, 'index.html')
   const html = await readFile(file, 'utf8')
-  const description = html.match(/<meta\\s+name="description"\\s+content="([^"]*)"/i)?.[1] ?? ''
-  const title = html.match(/<title>([^<]+)<\\/title>/i)?.[1] ?? ''
-  const h1Count = (html.match(/<h1\\b/gi) ?? []).length
+  const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] ?? ''
+  const title = html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? ''
+  const h1Count = (html.match(/<h1\b/gi) ?? []).length
   const articleHeading = html.indexOf('<h2>Articles in this category</h2>')
   const firstCardHeading = html.indexOf('<h3>')
   if (!title || title.length > 60) errors.push(`Category title missing or too long: ${slug}`)
