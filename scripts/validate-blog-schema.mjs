@@ -42,6 +42,55 @@ function flatten(value, output = []) {
   return output
 }
 
+function visibleText(value) {
+  return value
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;|&#34;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function normalizeFaqText(value) {
+  return visibleText(value)
+    .replace(/^\s*\d+[.)]\s*/, '')
+    .toLocaleLowerCase('en')
+    .replace(/[“”]/g, '"')
+    .replace(/[’]/g, "'")
+    .replace(/[?.!,;:]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function getVisibleFaqPairs(html) {
+  const detailsPairs = [...html.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi)]
+    .map((match) => ({
+      question: visibleText(match[1]),
+      answer: visibleText(match[2].match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? ''),
+    }))
+    .filter((pair) => pair.question && pair.answer)
+  if (detailsPairs.length) return detailsPairs
+
+  const faqSection = html.match(/<section\b[^>]*>\s*<h[23]\b[^>]*>[^<]*(?:frequently asked questions|\bFAQs?\b|quick answers)[^<]*<\/h[23]>([\s\S]*?)<\/section>/i)?.[1]
+  if (!faqSection) return []
+  const headingPairs = [...faqSection.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>\s*<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+    .map((match) => ({ question: visibleText(match[1]), answer: visibleText(match[2]) }))
+    .filter((pair) => pair.question && pair.answer)
+  if (headingPairs.length) return headingPairs
+
+  // Some Blog articles render compact FAQs as a bold question followed by
+  // its answer in the same paragraph (for example, the "Quick answers" section).
+  return [...faqSection.matchAll(/<p\b[^>]*>\s*<strong\b[^>]*>([\s\S]*?)<\/strong>\s*([\s\S]*?)<\/p>/gi)]
+    .map((match) => ({ question: visibleText(match[1]), answer: visibleText(match[2]) }))
+    .filter((pair) => pair.question && pair.answer)
+
+}
+
 const allFiles = await collectHtml(blogRoot)
 let totalBlocks = 0
 for (const file of allFiles) {
@@ -119,6 +168,46 @@ for (const url of sitemapUrls) {
   articlePagesChecked += 1
   const canonical = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>/i)?.[1]
   const entities = flatten(getJsonLd(html, file))
+  const faqPage = entities.find((entity) => entity['@type'] === 'FAQPage')
+  const visibleFaqPairs = getVisibleFaqPairs(html)
+  if (visibleFaqPairs.length && !faqPage) {
+    errors.push(file + ': visible FAQ section is missing FAQPage structured data')
+  }
+  if (faqPage && !visibleFaqPairs.length) {
+    errors.push(file + ': FAQPage structured data exists without a visible FAQ section')
+  }
+  if (faqPage && visibleFaqPairs.length) {
+    const schemaFaqPairs = Array.isArray(faqPage.mainEntity) ? faqPage.mainEntity : []
+    const schemaQuestions = new Set(schemaFaqPairs.map((item) => normalizeFaqText(item?.name ?? '')))
+    const visibleQuestions = new Set(visibleFaqPairs.map((item) => normalizeFaqText(item.question)))
+    if (schemaFaqPairs.length !== visibleFaqPairs.length) {
+      errors.push(file + ': FAQPage entry count does not match the visible FAQ section')
+    }
+    if (schemaQuestions.size !== schemaFaqPairs.length) {
+      errors.push(file + ': FAQPage contains duplicate question entries')
+    }
+    if (visibleQuestions.size !== visibleFaqPairs.length) {
+      errors.push(file + ': visible FAQ section contains duplicate questions')
+    }
+    for (const pair of visibleFaqPairs) {
+      const schemaItem = schemaFaqPairs.find((item) =>
+        normalizeFaqText(item?.name ?? '') === normalizeFaqText(pair.question)
+      )
+      if (!schemaItem) {
+        errors.push(file + ': visible FAQ question is missing from FAQPage structured data: ' + pair.question)
+      } else if (normalizeFaqText(schemaItem.acceptedAnswer?.text ?? '') !== normalizeFaqText(pair.answer)) {
+        errors.push(file + ': FAQPage answer does not match the visible answer for: ' + pair.question)
+      }
+    }
+    for (const item of schemaFaqPairs) {
+      if (!visibleQuestions.has(normalizeFaqText(item?.name ?? ''))) {
+        errors.push(file + ': FAQPage contains a question not shown in the visible FAQ section: ' + (item?.name ?? '(unnamed)'))
+      }
+    }
+    if (schemaQuestions.size !== visibleQuestions.size) {
+      errors.push(file + ': FAQPage question count does not match the visible FAQ section')
+    }
+  }
   const posting = entities.find((entity) => {
     const types = Array.isArray(entity['@type']) ? entity['@type'] : [entity['@type']]
     return types.includes('BlogPosting')
@@ -130,6 +219,10 @@ for (const url of sitemapUrls) {
   }
   if (typeof posting.headline !== 'string' || !posting.headline.trim()) {
     errors.push(file + ': BlogPosting headline is missing')
+  }
+
+  if (typeof posting.description !== 'string' || !posting.description.trim()) {
+    errors.push(file + ': BlogPosting description is missing')
   }
   if (posting.image !== undefined) {
     const imageValues = Array.isArray(posting.image) ? posting.image : [posting.image]
