@@ -354,3 +354,45 @@ await check('IP geolocation rejects unsupported methods', '/api/v1/geolocation',
 await check('IP geolocation HEAD response', '/api/v1/geolocation', r =>
   r.status === 200 && r.headers.get('x-api-version') === 'v1' &&
   (r.headers.get('cache-control') ?? '').includes('no-store'), { method: 'HEAD' })
+
+
+// Legal policy pages must serve their complete static documents to crawlers,
+// while ordinary visitors continue to receive the SPA shell.
+for (const [name, path, heading, canonical] of [
+  ['Privacy Policy crawler document', '/privacy-policy/', '<h1>Privacy Policy</h1>', 'https://tezzconnect.online/privacy-policy/'],
+  ['Terms of Use crawler document', '/terms-of-use/', '<h1>Terms of Use</h1>', 'https://tezzconnect.online/terms-of-use/'],
+]) {
+  await check(name, path, (r, body) =>
+    r.status === 200 &&
+    r.headers.get('content-type')?.includes('text/html') &&
+    body.includes(heading) &&
+    body.includes('<link rel="canonical" href="' + canonical + '">') &&
+    body.includes('<meta name="robots" content="index,follow">') &&
+    (r.headers.get('cache-control') ?? '').includes('no-store') &&
+    !body.includes('<div id="root"'),
+  { headers: { 'user-agent': 'Googlebot' } })
+}
+for (const userAgent of [
+  'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot',
+  'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended',
+]) {
+  for (const [name, path, heading] of [
+    ['Privacy Policy', '/privacy-policy/', '<h1>Privacy Policy</h1>'],
+    ['Terms of Use', '/terms-of-use/', '<h1>Terms of Use</h1>'],
+  ]) {
+    await check(userAgent + ' receives static ' + name, path, (r, body) =>
+      r.status === 200 && body.includes(heading) &&
+      body.includes('name="robots" content="index,follow"') &&
+      (r.headers.get('cache-control') ?? '').includes('no-store') &&
+      !body.includes('<div id="root"'),
+    { headers: { 'user-agent': userAgent } })
+  }
+}
+for (const [name, path, destination] of [
+  ['Privacy Policy crawler canonical redirect', '/privacy-policy', 'https://tezzconnect.online/privacy-policy/'],
+  ['Terms of Use crawler canonical redirect', '/terms-of-use', 'https://tezzconnect.online/terms-of-use/'],
+]) {
+  await check(name, path, r =>
+    r.status === 301 && r.headers.get('location') === destination,
+  { headers: { 'user-agent': 'Googlebot' } })
+}
