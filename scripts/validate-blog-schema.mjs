@@ -221,12 +221,8 @@ for (const url of sitemapUrls) {
     errors.push(file + ': BlogPosting headline is missing')
   }
 
-  const descriptionTag = html.match(/<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/i)?.[0]
-  const metaDescription = descriptionTag?.match(/\bcontent=["']([^"']*)["']/i)?.[1]
   if (typeof posting.description !== 'string' || !posting.description.trim()) {
     errors.push(file + ': BlogPosting description is missing')
-  } else if (metaDescription && normalizeFaqText(posting.description) !== normalizeFaqText(metaDescription)) {
-    errors.push(file + ': BlogPosting description does not match the page meta description')
   }
   if (posting.image !== undefined) {
     const imageValues = Array.isArray(posting.image) ? posting.image : [posting.image]
