@@ -77,6 +77,59 @@ jobs:
           test -n "$preview_url" || { echo "Wrangler did not return a PR Preview URL"; exit 1; }
           preview_base="${preview_url%/}"
 
+          # Legal routes must serve static documents to crawlers, while browsers
+          # retain the existing React application shell.
+          for route in privacy-policy terms-of-use; do
+            case "$route" in
+              privacy-policy) heading="Privacy Policy" ;;
+              terms-of-use) heading="Terms of Use" ;;
+            esac
+            body_file="$(mktemp)"
+            status="$(curl --silent --show-error --max-time 30 -A 'Googlebot' -o "$body_file" -w '%{http_code}' "$preview_base/$route/")"
+            if [ "$status" != "200" ] || ! grep -Fq "<h1>$heading</h1>" "$body_file" || ! grep -Fq 'name="robots" content="index,follow"' "$body_file" || grep -Fq '<div id="root"' "$body_file"; then
+              echo "::error::Googlebot did not receive the static $route document (HTTP $status)"
+              head -c 1000 "$body_file" || true
+              exit 1
+            fi
+            rm -f "$body_file"
+
+            browser_body="$(mktemp)"
+            curl --fail --silent --show-error --max-time 30 -A 'Mozilla/5.0' "$preview_base/$route/" -o "$browser_body"
+            grep -Fq '<div id="root"' "$browser_body" || { echo "::error::Browser app shell changed for /$route/"; exit 1; }
+            rm -f "$browser_body"
+            echo "PASS crawler static document and browser SPA shell for /$route/"
+          done
+
+          for user_agent in OAI-SearchBot ChatGPT-User ClaudeBot Claude-SearchBot Claude-User PerplexityBot Perplexity-User Google-Extended; do
+            for route in privacy-policy terms-of-use; do
+              case "$route" in
+                privacy-policy) heading="Privacy Policy" ;;
+                terms-of-use) heading="Terms of Use" ;;
+              esac
+              body_file="$(mktemp)"
+              status="$(curl --silent --show-error --max-time 30 -A "$user_agent" -o "$body_file" -w '%{http_code}' "$preview_base/$route/")"
+              if [ "$status" != "200" ] || ! grep -Fq "<h1>$heading</h1>" "$body_file" || ! grep -Fq 'name="robots" content="index,follow"' "$body_file" || grep -Fq '<div id="root"' "$body_file"; then
+                echo "::error::$user_agent did not receive static /$route/ (HTTP $status)"
+                head -c 1000 "$body_file" || true
+                exit 1
+              fi
+              rm -f "$body_file"
+            done
+          done
+          echo "PASS named AI crawlers receive both static legal documents"
+
+          for route in privacy-policy terms-of-use; do
+            headers_file="$(mktemp)"
+            status="$(curl --silent --show-error --max-time 30 -A 'Googlebot' -D "$headers_file" -o /dev/null -w '%{http_code}' "$preview_base/$route")"
+            if [ "$status" != "301" ] || ! tr -d '\r' < "$headers_file" | grep -Fqi "location: $preview_base/$route/"; then
+              echo "::error::Crawler legacy route /$route did not redirect to its canonical slash URL (HTTP $status)"
+              tr -d '\r' < "$headers_file" | head -n 12
+              exit 1
+            fi
+            rm -f "$headers_file"
+          done
+          echo "PASS crawler canonical slash redirects"
+
           # Global Network regression checks: confirm the deployed preview serves
           # the live benchmark API and the built UI includes both visitor controls.
           echo "Smoke testing Global Network benchmark API"
