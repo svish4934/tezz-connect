@@ -80,7 +80,7 @@ console.log("Expanded public discovery source configuration tests passed.");
 
 import { resolvePublicHttpsRedirect } from "../worker/backlink-engine.js";
 assert.equal(
-  resolvePublicHttpsRedirect("https://feeds.example.com/start","301","/v2/feed",0),
+  resolvePublicHttpsRedirect("https://feeds.example.com/start",301,"/v2/feed",0),
   "https://feeds.example.com/v2/feed"
 );
 for (const [status,location] of [
