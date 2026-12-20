@@ -50,6 +50,8 @@ jobs:
         run: npm run test:blog-links
       - name: Audit Blog metadata, canonicals and structured data
         run: npm run test:blog-seo
+      - name: Validate Blog structured data
+        run: npm run test:blog-schema
       - name: Upload Blog SEO audit report
         if: always()
         uses: actions/upload-artifact@v7.0.2
