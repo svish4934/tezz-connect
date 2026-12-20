@@ -77,3 +77,32 @@ for (const feed of [
 ]) assert.ok(DEFAULT_DISCOVERY_FEEDS.includes(feed), "Missing expanded discovery feed: "+feed);
 assert.equal(new Set(DEFAULT_DISCOVERY_FEEDS).size,DEFAULT_DISCOVERY_FEEDS.length);
 console.log("Expanded public discovery source configuration tests passed.");
+
+import { resolvePublicHttpsRedirect } from "../worker/backlink-engine.js";
+assert.equal(
+  resolvePublicHttpsRedirect("https://feeds.example.com/start","301","/v2/feed",0),
+  "https://feeds.example.com/v2/feed"
+);
+for (const [status,location] of [
+  [301,"http://feeds.example.com/insecure"],
+  [302,"https://127.0.0.1/private"],
+  [307,"https://service.internal/feed"],
+  [308,"https://example.test/feed"]
+]) {
+  assert.throws(
+    () => resolvePublicHttpsRedirect("https://feeds.example.com/start",status,location,0),
+    /unsafe_feed_redirect/
+  );
+}
+assert.throws(
+  () => resolvePublicHttpsRedirect("https://feeds.example.com/start",301,null,0),
+  /feed_redirect_limit/
+);
+assert.throws(
+  () => resolvePublicHttpsRedirect("https://feeds.example.com/start",302,"/too-many",3),
+  /feed_redirect_limit/
+);
+for (const status of [300,304,200,404]) {
+  assert.equal(resolvePublicHttpsRedirect("https://feeds.example.com/start",status,"/ignored",0),null);
+}
+console.log("Public feed redirect validation tests passed.");
