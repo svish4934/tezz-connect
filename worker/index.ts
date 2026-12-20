@@ -849,17 +849,40 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       : null
     const isAppShellRoute = appShellPaths.has(normalizedPath) ||
       (localizedAppPath !== null && appShellPaths.has(localizedAppPath))
+    // Serve maintained static legal documents to crawlers instead of the SPA shell.
+    const isPolicyCrawler = /Googlebot|Google-Extended|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(request.headers.get("User-Agent") ?? "")
+    const isPolicyDocument = normalizedPath === "/privacy-policy" || normalizedPath === "/terms-of-use"
+    if (isPolicyCrawler && isPolicyDocument &&
+        (request.method === "GET" || request.method === "HEAD") &&
+        (url.pathname === "/privacy-policy" || url.pathname === "/terms-of-use")) {
+      const canonicalUrl = new URL(url)
+      canonicalUrl.pathname = normalizedPath + "/"
+      return Response.redirect(canonicalUrl, 301)
+    }
     // Let the static-assets binding resolve guide directory URLs using the
     // same request path as every other working Knowledge Hub page. Rewriting
     // selected guide URLs to index.html or rebuilding their directory URL here
     // causes Cloudflare's asset router to emit a 307 redirect in production.
     // Only SPA routes need to be rewritten to the application shell.
-    const assetRequest = isAppShellRoute && (request.method === "GET" || request.method === "HEAD")
+    const assetRequest = isAppShellRoute &&
+      !(isPolicyCrawler && isPolicyDocument) &&
+      (request.method === "GET" || request.method === "HEAD")
       ? new Request(new URL("/", url.origin), request)
       : request
     const response = await env.ASSETS.fetch(assetRequest)
 
-    
+    // Prevent shared caches from masking updated public legal documents for crawlers.
+    if (isPolicyCrawler && isPolicyDocument && response.status === 200 &&
+        (response.headers.get("Content-Type") ?? "").includes("text/html")) {
+      const headers = new Headers(response.headers)
+      headers.set("Cache-Control", "no-store")
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      })
+    }
+
     // Blog and Knowledge Hub share the homepage consent manager. Load it
     // synchronously before AdSense so consent defaults and CMP callbacks exist
     // before the advertising library starts. Never add a second consent banner.
