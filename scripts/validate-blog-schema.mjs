@@ -76,11 +76,19 @@ function getVisibleFaqPairs(html) {
     .filter((pair) => pair.question && pair.answer)
   if (detailsPairs.length) return detailsPairs
 
-  const faqSection = html.match(/<section\b[^>]*>\s*<h[23]\b[^>]*>[^<]*(?:frequently asked questions|\bFAQs?\b)[^<]*<\/h[23]>([\s\S]*?)<\/section>/i)?.[1]
+  const faqSection = html.match(/<section\b[^>]*>\s*<h[23]\b[^>]*>[^<]*(?:frequently asked questions|\bFAQs?\b|quick answers)[^<]*<\/h[23]>([\s\S]*?)<\/section>/i)?.[1]
   if (!faqSection) return []
-  return [...faqSection.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>\s*<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+  const headingPairs = [...faqSection.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>\s*<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
     .map((match) => ({ question: visibleText(match[1]), answer: visibleText(match[2]) }))
     .filter((pair) => pair.question && pair.answer)
+  if (headingPairs.length) return headingPairs
+
+  // Some Blog articles render compact FAQs as a bold question followed by
+  // its answer in the same paragraph (for example, the "Quick answers" section).
+  return [...faqSection.matchAll(/<p\b[^>]*>\s*<strong\b[^>]*>([\s\S]*?)<\/strong>\s*([\s\S]*?)<\/p>/gi)]
+    .map((match) => ({ question: visibleText(match[1]), answer: visibleText(match[2]) }))
+    .filter((pair) => pair.question && pair.answer)
+
 }
 
 const allFiles = await collectHtml(blogRoot)
