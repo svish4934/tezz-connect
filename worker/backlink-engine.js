@@ -26,6 +26,15 @@ export function isPublicHttpsUrl(value) {
    !h.startsWith("metadata.")&&h!=="metadata.google.internal";
  } catch { return false; }
 }
+export function resolvePublicHttpsRedirect(currentUrl,status,location,redirectsFollowed=0) {
+ const redirectStatuses=new Set([301,302,303,307,308]);
+ if(!redirectStatuses.has(status))return null;
+ if(!location||redirectsFollowed>=3)throw new Error("feed_redirect_limit");
+ let destination;
+ try{destination=new URL(location,currentUrl).toString();}catch{throw new Error("invalid_feed_redirect");}
+ if(!isPublicHttpsUrl(destination))throw new Error("unsafe_feed_redirect");
+ return destination;
+}
 function scoreValue(v,max) { return Number.isInteger(v)&&v>=0&&v<=max?v:null; }
 export function scoreBacklinkEvidence(e) {
  if(!e||typeof e!=="object") return {score:0,complete:false,breakdown:{},evidenceUrls:[]};
@@ -141,11 +150,9 @@ async function fetchFeed(feedUrl) {
  let current=feedUrl,response;
  for(let redirects=0;redirects<=3;redirects++){
   response=await fetch(current,{redirect:"manual",headers:{"User-Agent":"TEZZ-Backlink-Discovery/1.0 (+https://tezzconnect.online/about)","Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},signal:AbortSignal.timeout(7000)});
-  if(![301,302,303,307,308].includes(response.status))break;
-  const location=response.headers.get("location");
-  if(!location||redirects===3)throw new Error("feed_redirect_limit");
-  current=new URL(location,current).toString();
-  if(!isPublicHttpsUrl(current))throw new Error("unsafe_feed_redirect");
+  const redirect=resolvePublicHttpsRedirect(current,response.status,response.headers.get("location"),redirects);
+  if(!redirect)break;
+  current=redirect;
  }
  if(!response||response.status!==200)throw new Error("feed_http_"+(response?.status??"unknown"));
  return parseSyndicationFeed(await boundedText(response,MAX_PAGE_BYTES),12);
