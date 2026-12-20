@@ -11,7 +11,7 @@ const [html, app, worker, methodology, sitemap] = await Promise.all([
 
 const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? ''
 const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? ''
-assert.match(title, /^Free Internet Speed Test/i, 'Homepage title must lead with the primary search intent')
+assert.match(title, /^Internet Speed Test/i, 'Homepage title must lead with the primary search intent')
 assert.ok(description.length >= 120 && description.length <= 170, `Homepage description length should be 120–170 characters; found ${description.length}`)
 assert.match(html, /rel="canonical" href="https:\/\/tezzconnect\.online\/" /)
 assert.match(html, /"@type": "FAQPage"/, 'Homepage should expose FAQ structured data')
