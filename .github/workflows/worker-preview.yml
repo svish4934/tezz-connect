@@ -123,7 +123,7 @@ jobs:
             status="$(curl --silent --show-error --max-time 30 -A 'Googlebot' -D "$headers_file" -o /dev/null -w '%{http_code}' "$preview_base/$route")"
             if [ "$status" != "301" ] || ! tr -d '\r' < "$headers_file" | grep -Fqi "location: $preview_base/$route/"; then
               echo "::error::Crawler legacy route /$route did not redirect to its canonical slash URL (HTTP $status)"
-              tr -d '\r' < "$headers_file' | head -n 12
+              tr -d '\r' < "$headers_file" | head -n 12
               exit 1
             fi
             rm -f "$headers_file"
