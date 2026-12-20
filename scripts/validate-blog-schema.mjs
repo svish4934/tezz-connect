@@ -162,10 +162,25 @@ for (const url of sitemapUrls) {
   const entities = flatten(getJsonLd(html, file))
   const faqPage = entities.find((entity) => entity['@type'] === 'FAQPage')
   const visibleFaqPairs = getVisibleFaqPairs(html)
+  if (visibleFaqPairs.length && !faqPage) {
+    errors.push(file + ': visible FAQ section is missing FAQPage structured data')
+  }
+  if (faqPage && !visibleFaqPairs.length) {
+    errors.push(file + ': FAQPage structured data exists without a visible FAQ section')
+  }
   if (faqPage && visibleFaqPairs.length) {
     const schemaFaqPairs = Array.isArray(faqPage.mainEntity) ? faqPage.mainEntity : []
     const schemaQuestions = new Set(schemaFaqPairs.map((item) => normalizeFaqText(item?.name ?? '')))
     const visibleQuestions = new Set(visibleFaqPairs.map((item) => normalizeFaqText(item.question)))
+    if (schemaFaqPairs.length !== visibleFaqPairs.length) {
+      errors.push(file + ': FAQPage entry count does not match the visible FAQ section')
+    }
+    if (schemaQuestions.size !== schemaFaqPairs.length) {
+      errors.push(file + ': FAQPage contains duplicate question entries')
+    }
+    if (visibleQuestions.size !== visibleFaqPairs.length) {
+      errors.push(file + ': visible FAQ section contains duplicate questions')
+    }
     for (const pair of visibleFaqPairs) {
       const schemaItem = schemaFaqPairs.find((item) =>
         normalizeFaqText(item?.name ?? '') === normalizeFaqText(pair.question)
