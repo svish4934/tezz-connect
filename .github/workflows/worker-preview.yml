@@ -16,11 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout pull request
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 22.12.0
       - name: Install dependencies
@@ -253,7 +253,7 @@ jobs:
           echo "PASS Worker preview serves AI discovery files and content pages load cross-site links"
 
       - name: Comment Preview URL on pull request
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9.0.0
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
         with:
@@ -278,7 +278,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Delete isolated Cloudflare Worker Preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
