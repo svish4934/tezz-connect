@@ -186,6 +186,22 @@ for (const [name, path, expected, title, canonical, description] of [
   }, { headers: { 'user-agent': 'Googlebot' } })
 }
 
+await check('Contact crawler fallback includes useful support and privacy guidance', '/contact', (r, body) =>
+  r.status === 200 && body.includes('id="seo-fallback"') &&
+  body.includes('steps that reproduce the issue') &&
+  body.includes('does not submit information directly to a TEZZ CONNECT server') &&
+  body.includes('Please do not send passwords') &&
+  body.includes('href="/guides/"'),
+  { headers: { 'user-agent': 'Googlebot' } })
+await check('Global Network crawler fallback explains benchmark methodology', '/global-network', (r, body) =>
+  r.status === 200 && body.includes('id="seo-fallback"') &&
+  body.includes('at least 30 contributions') &&
+  body.includes('previous seven days') &&
+  body.includes('not the number of unique people or devices') &&
+  body.includes('precise GPS coordinates') &&
+  body.includes('personal performance baseline'),
+  { headers: { 'user-agent': 'Googlebot' } })
+
 
 await check('AdSense publisher crawler homepage fallback', '/', (r, body) =>
   r.status === 200 && body.includes('id="seo-fallback"') &&
