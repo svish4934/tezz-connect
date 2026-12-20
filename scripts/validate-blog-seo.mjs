@@ -129,6 +129,21 @@ for (const [description, slugs] of descriptionMap) {
 }
 
 report.articleCount = report.articles.length
+const warningBreakdown = {
+  missingDatePublished: warnings.filter(item => item.startsWith('BlogPosting datePublished missing')).length,
+  missingBlogPostingImage: warnings.filter(item => item.startsWith('BlogPosting image missing')).length,
+  titleLength: warnings.filter(item => item.startsWith('Title length ')).length,
+  metaDescriptionLength: warnings.filter(item => item.startsWith('Meta description length ')).length,
+  articleDirectoriesNotInSitemap: warnings.filter(item => item.startsWith('Article directory is not listed in Blog sitemap: ')).length,
+  other: warnings.filter(item =>
+    !item.startsWith('BlogPosting datePublished missing') &&
+    !item.startsWith('BlogPosting image missing') &&
+    !item.startsWith('Title length ') &&
+    !item.startsWith('Meta description length ') &&
+    !item.startsWith('Article directory is not listed in Blog sitemap: ')
+  ).length
+}
+
 report.checks = {
   sitemapArticleUrls: articleUrls.length,
   duplicateSitemapUrls: duplicateSitemapUrls.length,
@@ -138,6 +153,7 @@ report.checks = {
   duplicateDescriptions: errors.filter(item => item.startsWith('Duplicate meta description:')).length,
   canonicalIssues: errors.filter(item => item.startsWith('Canonical mismatch')).length,
   structuredDataIssues: errors.filter(item => item.startsWith('Structured data:')).length,
+  warningBreakdown,
   warnings: warnings.length,
   errors: errors.length
 }
