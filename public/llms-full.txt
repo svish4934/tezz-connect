@@ -121,6 +121,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [How Does a Website Load? From DNS to Browser Rendering](https://tezzconnect.online/blog/how-a-website-loads-dns-browser-rendering/): Follow a website request from URL and DNS through connection, TLS, CDN, HTTP, HTML parsing, CSS, JavaScript and browser rendering.
 
+- [Bluetooth Low Energy (BLE) Explained: Advertising, GATT and IoT](https://tezzconnect.online/blog/bluetooth-low-energy-ble-advertising-gatt-iot-guide/): Learn how Bluetooth Low Energy works, from advertising and scanning to connections, GATT services, characteristics, pairing, security, power use and IoT applications.
+
 - [What Is Li-Fi? How Visible Light Communication Works](https://tezzconnect.online/blog/what-is-lifi-visible-light-communication/): Learn how Li-Fi sends data through modulated light, how it differs from Wi-Fi and VLC, its standards, benefits, limitations, indoor uses and future.
 
 - [What Is UWB? Ultra-Wideband Positioning, Ranging and Digital Keys](https://tezzconnect.online/blog/what-is-ultra-wideband-uwb-precise-ranging/): Understand Ultra-Wideband (UWB), time-of-flight ranging, precise device finding, digital car keys, indoor positioning, security, compatibility and limitations.
