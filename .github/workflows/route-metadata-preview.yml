@@ -1,0 +1,136 @@
+name: Route metadata and structured data preview
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/App.tsx"
+      - ".github/workflows/route-metadata-preview.yml"
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: route-metadata-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  route-metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout proposed changes
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22.12.0
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build application
+        run: npm run build
+      - name: Install Playwright
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Start isolated local Worker
+        run: |
+          set -euo pipefail
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 --show-interactive-dev-session=false > worker-preview.log 2>&1 &
+          echo $! > worker-preview.pid
+          for attempt in $(seq 1 45); do
+            if curl --silent --fail http://127.0.0.1:8787/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat worker-preview.log
+          exit 1
+      - name: Verify route metadata and JSON-LD in Chromium
+        run: |
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({ headless: true });
+          const routes = [
+            { path: '/', homepage: true },
+            { path: '/internet-doctor', homepage: false },
+            { path: '/tools', homepage: false },
+            { path: '/global-network', homepage: false },
+            { path: '/about', homepage: false },
+            { path: '/contact', homepage: false },
+            { path: '/history', homepage: false },
+            { path: '/report', homepage: false },
+          ];
+          let failed = false;
+          try {
+            const page = await browser.newPage({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
+            page.on('pageerror', error => { failed = true; console.error('Browser error:', error.message); });
+            for (const route of routes) {
+              const response = await page.goto('http://127.0.0.1:8787' + route.path, { waitUntil: 'domcontentloaded', timeout: 15000 });
+              await page.waitForFunction((path) => {
+                const canonical = document.querySelector('link[rel="canonical"]')?.href;
+                const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+                const hasWebPage = scripts.some(script => {
+                  try {
+                    const data = JSON.parse(script.textContent || '{}');
+                    const nodes = Array.isArray(data['@graph']) ? data['@graph'] : [data];
+                    return nodes.some(node => node['@type'] === 'WebPage');
+                  } catch { return false; }
+                });
+                return !!document.title && !!canonical && (path === '/' || hasWebPage);
+              }, route.path, { timeout: 10000 });
+              const result = await page.evaluate(() => {
+                const canonical = document.querySelector('link[rel="canonical"]')?.href;
+                const description = document.querySelector('meta[name="description"]')?.content;
+                const ogUrl = document.querySelector('meta[property="og:url"]')?.content;
+                const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+                const graph = scripts.flatMap(script => {
+                  try {
+                    const data = JSON.parse(script.textContent || '{}');
+                    return Array.isArray(data['@graph']) ? data['@graph'] : (data['@type'] ? [data] : []);
+                  } catch (error) {
+                    console.error('Invalid JSON-LD:', error.message);
+                    return [];
+                  }
+                });
+                return {
+                  title: document.title,
+                  description,
+                  canonical,
+                  ogUrl,
+                  types: graph.map(item => item['@type']),
+                  webpage: graph.find(item => item['@type'] === 'WebPage'),
+                };
+              });
+              const expectedPath = route.path.replace(/\/$/, '') || '/';
+              console.log(`${route.path} observed metadata: ${JSON.stringify(result)}`);
+              const checks = [
+                ['HTTP 200', response?.status() === 200],
+                ['title present', !!result.title],
+                ['description present', !!result.description],
+                ['canonical matches route path', !!result.canonical && new URL(result.canonical).pathname === expectedPath],
+                ['Open Graph URL matches canonical', result.ogUrl === result.canonical],
+                ['homepage FAQPage retained correctly', route.homepage ? result.types.includes('FAQPage') : !result.types.includes('FAQPage')],
+                ['homepage WebApplication retained correctly', route.homepage ? result.types.includes('WebApplication') : !result.types.includes('WebApplication')],
+                ['route WebPage schema present only off homepage', route.homepage ? !result.types.includes('WebPage') : !!result.webpage && result.webpage.url === result.canonical],
+              ];
+              for (const [label, ok] of checks) {
+                console.log(`${route.path}: ${ok ? 'PASS' : 'FAIL'} — ${label}`);
+                if (!ok) failed = true;
+              }
+              if (!route.homepage && result.webpage?.description !== result.description) failed = true;
+            }
+          } finally {
+            await browser.close();
+          }
+          if (failed) process.exit(1);
+          NODE
+      - name: Upload Worker logs
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: route-metadata-worker-log
+          path: worker-preview.log
+          if-no-files-found: warn
+          retention-days: 7
