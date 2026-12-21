@@ -793,6 +793,38 @@ function App() {
     const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]')
     if (ogUrl) ogUrl.content = canonicalUrl
 
+    // Keep structured data aligned with the active SPA route. The static HTML
+    // shell contains homepage-only FAQPage and WebApplication entities; do not
+    // expose those entities as if they described every tool or information page.
+    const structuredDataScript = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"]')
+    if (structuredDataScript) {
+      try {
+        if (!structuredDataScript.dataset.tezzOriginalJson) {
+          structuredDataScript.dataset.tezzOriginalJson = structuredDataScript.textContent || ''
+        }
+        const originalGraph = JSON.parse(structuredDataScript.dataset.tezzOriginalJson || '{}')
+        const graph = Array.isArray(originalGraph['@graph']) ? originalGraph['@graph'] : []
+        const isHomepage = canonicalPath === '/'
+        const routeGraph = graph.filter((entity: Record<string, unknown>) =>
+          isHomepage || (entity['@type'] !== 'FAQPage' && entity['@type'] !== 'WebApplication')
+        )
+        if (!isHomepage) {
+          routeGraph.push({
+            '@type': 'WebPage',
+            '@id': `${canonicalUrl}#webpage`,
+            url: canonicalUrl,
+            name: document.title,
+            description: description || document.title,
+            isPartOf: { '@id': 'https://tezzconnect.online/#website' },
+            about: { '@id': 'https://tezzconnect.online/#organization' },
+          })
+        }
+        structuredDataScript.textContent = JSON.stringify({ ...originalGraph, '@graph': routeGraph })
+      } catch {
+        // Leave the original structured data intact if parsing unexpectedly fails.
+      }
+    }
+
     document.querySelectorAll('link[data-tezz-hreflang]').forEach(link => link.remove())
     const alternateLocales: UiLanguage[] = [...LOCALE_CODES]
     alternateLocales.forEach(locale => {
