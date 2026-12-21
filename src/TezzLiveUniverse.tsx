@@ -22,6 +22,7 @@ const styles = `
 export default function TezzLiveUniverse() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [paused, setPaused] = useState(false)
+  const [resetCounter, setResetCounter] = useState(0)
   const [selected, setSelected] = useState(0)
   const [responseMs, setResponseMs] = useState<number | null>(null)
   const [measureState, setMeasureState] = useState<'ready' | 'measuring' | 'observed' | 'unavailable'>('ready')
@@ -101,7 +102,7 @@ export default function TezzLiveUniverse() {
       })
       context.save(); context.translate(cx, cy); context.rotate(-.22); context.beginPath(); context.ellipse(0, 0, radius * 1.38, radius * .34, 0, 0, Math.PI * 2)
       context.strokeStyle = '#5bcfff'; context.globalAlpha = .17; context.lineWidth = 1; context.stroke(); context.restore(); context.globalAlpha = 1
-      frame = window.requestAnimationFrame(draw)
+      if (!paused) frame = window.requestAnimationFrame(draw)
     }
     const pointerDown = (event: PointerEvent) => { drag = { x: event.clientX, y: event.clientY, rotation, tilt: tiltRef.current }; canvas.setPointerCapture(event.pointerId) }
     const pointerMove = (event: PointerEvent) => {
@@ -123,7 +124,7 @@ export default function TezzLiveUniverse() {
     canvas.addEventListener('pointerdown', pointerDown); canvas.addEventListener('pointermove', pointerMove); canvas.addEventListener('pointerup', pointerUp); canvas.addEventListener('pointercancel', pointerUp)
     frame = window.requestAnimationFrame(draw)
     return () => { window.cancelAnimationFrame(frame); window.removeEventListener('resize', resize); canvas.removeEventListener('pointerdown', pointerDown); canvas.removeEventListener('pointermove', pointerMove); canvas.removeEventListener('pointerup', pointerUp); canvas.removeEventListener('pointercancel', pointerUp) }
-  }, [paused])
+  }, [paused, resetCounter])
 
   useEffect(() => {
     const connection = (navigator as NavigatorWithConnection).connection || (navigator as NavigatorWithConnection).mozConnection || (navigator as NavigatorWithConnection).webkitConnection
@@ -161,7 +162,7 @@ export default function TezzLiveUniverse() {
       <article className="tu-card"><div className="tu-card-head"><span>BROWSER NETWORK HINT</span><span>DEVICE API</span></div><div className="tu-metric">{networkType}</div><div className="tu-sub">{networkCaption}</div></article>
       <article className="tu-card"><div className="tu-card-head"><span>UNIVERSE MODEL</span><span>LOCAL RENDER</span></div><div className="tu-metric">24<small> nodes</small></div><div className="tu-sub">Illustrative model nodes and arcs, not a live global traffic map.</div></article>
     </div>
-    <div className="tu-actions"><button className="tu-btn" type="button" disabled={measureState === 'measuring'} onClick={measureConnection}>{measureState === 'measuring' ? '◌ MEASURING…' : '↻ MEASURE LIVE CONNECTION'}</button><button className="tu-btn secondary" type="button" onClick={() => setPaused(value => !value)}>{paused ? '▶ RESUME MOTION' : 'Ⅱ PAUSE MOTION'}</button><button className="tu-btn secondary" type="button" onClick={() => { rotationRef.current = 0; tiltRef.current = -.12; selectedRef.current = 0; setSelected(0) }}>↺ RESET VIEW</button></div>
+    <div className="tu-actions"><button className="tu-btn" type="button" disabled={measureState === 'measuring'} onClick={measureConnection}>{measureState === 'measuring' ? '◌ MEASURING…' : '↻ MEASURE LIVE CONNECTION'}</button><button className="tu-btn secondary" type="button" onClick={() => setPaused(value => !value)}>{paused ? '▶ RESUME MOTION' : 'Ⅱ PAUSE MOTION'}</button><button className="tu-btn secondary" type="button" onClick={() => { rotationRef.current = 0; tiltRef.current = -.12; selectedRef.current = 0; setSelected(0); setResetCounter(value => value + 1) }}>↺ RESET VIEW</button></div>
     {notice && <p role="status" className="tu-note">{notice}</p>}
     <p className="tu-note"><strong>TEZZ FUTURE LAB · PROTOTYPE</strong> Planet, nodes and pathways are illustrative simulations. Only edge response timing and browser network hints are observed live. No third-party analytics, location access or persistent tracking.</p>
   </section>
