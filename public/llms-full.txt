@@ -139,6 +139,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [What Are WebSockets? How Real-Time Internet Communication Works](https://tezzconnect.online/blog/what-are-websockets-real-time-communication/): Learn how WebSockets create persistent two-way connections for live chat, dashboards and games. Compare WebSockets with polling and SSE, and explore security, scaling and troubleshooting.
 - [What Is TLS? HTTPS, Certificates and the TLS Handshake Explained](https://tezzconnect.online/blog/what-is-tls-https-certificates-handshake/): Understand TLS, HTTPS, digital certificates, certificate authorities, encryption, the TLS 1.3 handshake, browser trust and common certificate errors in this practical guide.
 
+- [HTTP/3 Explained: How QUIC Makes Web Connections Work](https://tezzconnect.online/blog/http-3-explained-quic-how-it-works/): Understand HTTP/3, QUIC, TLS 1.3, multiplexed streams, connection migration, packet loss, UDP and why the latest web protocol does not make every connection faster.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
