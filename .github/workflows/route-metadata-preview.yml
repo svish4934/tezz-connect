@@ -67,8 +67,19 @@ jobs:
             const page = await browser.newPage({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
             page.on('pageerror', error => { failed = true; console.error('Browser error:', error.message); });
             for (const route of routes) {
-              const response = await page.goto('http://127.0.0.1:8787' + route.path, { waitUntil: 'networkidle' });
-              await page.waitForTimeout(250);
+              const response = await page.goto('http://127.0.0.1:8787' + route.path, { waitUntil: 'domcontentloaded', timeout: 15000 });
+              await page.waitForFunction((path) => {
+                const canonical = document.querySelector('link[rel="canonical"]')?.href;
+                const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+                const hasWebPage = scripts.some(script => {
+                  try {
+                    const data = JSON.parse(script.textContent || '{}');
+                    const nodes = Array.isArray(data['@graph']) ? data['@graph'] : [data];
+                    return nodes.some(node => node['@type'] === 'WebPage');
+                  } catch { return false; }
+                });
+                return !!document.title && !!canonical && (path === '/' || hasWebPage);
+              }, route.path, { timeout: 10000 });
               const result = await page.evaluate(() => {
                 const canonical = document.querySelector('link[rel="canonical"]')?.href;
                 const description = document.querySelector('meta[name="description"]')?.content;
