@@ -46,7 +46,7 @@
   ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
   // Natural Earth 1:110m public-domain country geometry; only geographic outlines are drawn.
   ctx.beginPath();for(const ring of landRings){let previous=null,open=false;for(const point of ring){const lon=point[0],lat=point[1];if(previous&&Math.abs(lon-previous[0])>180){open=false}const p=project(lat,lon);if(p.z<-.2){open=false;previous=point;continue}if(!open){ctx.moveTo(p.x,p.y);open=true}else ctx.lineTo(p.x,p.y);previous=point}}
-  ctx.fillStyle='rgba(71,164,145,.28)';ctx.strokeStyle='rgba(119,220,205,.48)';ctx.lineWidth=.65;ctx.fill('evenodd');ctx.stroke();
+  ctx.strokeStyle='rgba(119,220,205,.62)';ctx.lineWidth=.8;ctx.stroke();
   for(let lat=-80;lat<=80;lat+=20){ctx.beginPath();let first=true;for(let lon=-180;lon<=180;lon+=2){const p=project(lat,lon);if(first){ctx.moveTo(p.x,p.y);first=false}else ctx.lineTo(p.x,p.y)}ctx.strokeStyle='#6dc9ee';ctx.globalAlpha=.2;ctx.lineWidth=.7;ctx.stroke()}
   for(let lon=-180;lon<180;lon+=20){ctx.beginPath();let first=true;for(let lat=-88;lat<=88;lat+=2){const p=project(lat,lon);if(first){ctx.moveTo(p.x,p.y);first=false}else ctx.lineTo(p.x,p.y)}ctx.strokeStyle='#6dc9ee';ctx.globalAlpha=.18;ctx.lineWidth=.7;ctx.stroke()}ctx.globalAlpha=1;
   if(edgePop&&edgePop.coordinates){const p=project(edgePop.coordinates.lat,edgePop.coordinates.lon);if(p.z>0){ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fillStyle='#ffe19a';ctx.shadowColor='#ffe19a';ctx.shadowBlur=20;ctx.fill();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(p.x,p.y,13+Math.sin(t*.004)*2,0,Math.PI*2);ctx.strokeStyle='#ffe19a';ctx.globalAlpha=.8;ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=1}}
