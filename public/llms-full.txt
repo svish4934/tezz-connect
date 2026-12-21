@@ -134,6 +134,7 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [How ARP Works: IP-to-MAC Address Resolution, ARP Cache and Spoofing](https://tezzconnect.online/blog/how-arp-works-ip-to-mac-address-resolution-cache-spoofing/): Learn how ARP maps IPv4 addresses to Ethernet MAC addresses, how requests, replies and caches work, and how to troubleshoot gateways and spoofing.
 - [How DHCP Works: DORA, IP Leases, Reservations, Relay and Security](https://tezzconnect.online/blog/how-dhcp-works-dora-leases-relay-reservations-security/): Learn how DHCP assigns IP addresses, how DORA works, how leases and reservations differ, and how relay agents, DHCPv6 and security controls fit together.
 - [Network Access Control Explained: 802.1X, RADIUS, EAP and NAC](https://tezzconnect.online/blog/network-access-control-8021x-radius-eap-nac-guide/): Learn how network access control works with IEEE 802.1X, RADIUS and EAP, including certificates, guest access, VLAN assignment, security and troubleshooting.
+- [What Is MQTT? How IoT Messaging and Publish-Subscribe Work](https://tezzconnect.online/blog/what-is-mqtt-iot-messaging-publish-subscribe/): Learn how MQTT connects IoT devices using brokers, topics, publish-subscribe messaging and QoS. Explore MQTT 5.0, retained messages, security and deployment.
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
