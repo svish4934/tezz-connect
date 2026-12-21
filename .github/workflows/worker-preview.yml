@@ -179,6 +179,11 @@ jobs:
               printf '%s\n' "$body" | head -c 1200
               exit 1
             fi
+            if [ "$expected_count" = "AUTO" ]; then
+              category_slug="${route%/}"
+              category_slug="${category_slug##*/}"
+              expected_count="$(node -e 'const fs=require("node:fs");const vm=require("node:vm");const window={};vm.runInNewContext(fs.readFileSync("public/blog/blog-data.js","utf8"),{window});const category=process.argv[1];process.stdout.write(String(window.TC_BLOG_ARTICLES.filter(article=>article.categorySlug===category).length));' "$category_slug")"
+            fi
             actual_count="$(printf '%s' "$body" | grep -o 'class="tb-card"' | wc -l | tr -d ' ')"
             if [ "$actual_count" -ne "$expected_count" ]; then
               echo "::error::Preview route ${route} returned ${actual_count} static article cards; expected ${expected_count}"
@@ -194,7 +199,7 @@ jobs:
           /blog/category/internet-in-everyday-life/|Internet in Everyday Life|6|video-calls-lag-good-internet-speed
           /blog/category/internet-problems-fixes/|Internet Problems & Fixes|6|strong-wifi-signal-slow-internet
           /blog/category/internet-speed-performance/|Internet Speed & Performance|1|different-speed-test-results
-          /blog/category/internet-technology-updates/|Internet Technology & Updates|57|what-is-tls-https-certificates-handshake
+          /blog/category/internet-technology-updates/|Internet Technology & Updates|AUTO|what-is-tls-https-certificates-handshake
           ROUTES
 
           # Verify every Knowledge Hub guide affected by the Search Console 404 report.
