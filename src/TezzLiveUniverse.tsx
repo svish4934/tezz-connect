@@ -19,7 +19,10 @@ const styles = `
 @media(max-width:390px){.tu-stage{height:340px}.tu-d{bottom:8%}}
 `
 
-export default function TezzLiveUniverse() {
+type EdgeObservation = { colo: string; country: string; region: string; asn: number | null; organization: string; fetchedAt: string }
+type Props = { edgeInfo: EdgeObservation | null; edgeLoading: boolean; edgeError: string; onRefreshEdge: () => void }
+
+export default function TezzLiveUniverse({ edgeInfo, edgeLoading, edgeError, onRefreshEdge }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [paused, setPaused] = useState(false)
   const [resetCounter, setResetCounter] = useState(0)
@@ -160,7 +163,7 @@ export default function TezzLiveUniverse() {
     <div className="tu-metrics">
       <article className="tu-card"><div className="tu-card-head"><span>EDGE RESPONSE TIME</span><span className="tu-live">{measureState.toUpperCase()}</span></div><div className="tu-metric">{responseMs === null ? '—' : responseMs}<small> ms</small></div><div className="tu-sub">{measureState === 'observed' ? 'Median of three same-origin Cloudflare trace request timings.' : 'On-demand browser request/response timing; not ICMP ping.'}</div></article>
       <article className="tu-card"><div className="tu-card-head"><span>BROWSER NETWORK HINT</span><span>DEVICE API</span></div><div className="tu-metric">{networkType}</div><div className="tu-sub">{networkCaption}</div></article>
-      <article className="tu-card"><div className="tu-card-head"><span>UNIVERSE MODEL</span><span>LOCAL RENDER</span></div><div className="tu-metric">24<small> nodes</small></div><div className="tu-sub">Illustrative model nodes and arcs, not a live global traffic map.</div></article>
+      <article className="tu-card"><div className="tu-card-head"><span>REAL TEZZ EDGE</span><span>{edgeLoading ? "REFRESHING" : edgeInfo ? "OBSERVED" : "NOT LOADED"}</span></div><div className="tu-metric">{edgeInfo?.colo || "—"}<small> colo</small></div><div className="tu-sub">{edgeInfo ? [edgeInfo.country, edgeInfo.region, edgeInfo.organization, edgeInfo.asn ? "AS" + edgeInfo.asn : ""].filter(Boolean).join(" · ") : edgeError || "Cloudflare edge metadata has not been retrieved."}</div><button className="tu-btn secondary" type="button" onClick={onRefreshEdge} disabled={edgeLoading}>↻ REFRESH EDGE</button></article>
     </div>
     <div className="tu-actions"><button className="tu-btn" type="button" disabled={measureState === 'measuring'} onClick={measureConnection}>{measureState === 'measuring' ? '◌ MEASURING…' : '↻ MEASURE LIVE CONNECTION'}</button><button className="tu-btn secondary" type="button" onClick={() => setPaused(value => !value)}>{paused ? '▶ RESUME MOTION' : 'Ⅱ PAUSE MOTION'}</button><button className="tu-btn secondary" type="button" onClick={() => { rotationRef.current = 0; tiltRef.current = -.12; selectedRef.current = 0; setSelected(0); setResetCounter(value => value + 1) }}>↺ RESET VIEW</button></div>
     {notice && <p role="status" className="tu-note">{notice}</p>}
