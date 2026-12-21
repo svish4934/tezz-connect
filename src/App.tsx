@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import NetworkEdgeMap from './NetworkEdgeMap'
-import TezzLiveUniverse from './TezzLiveUniverse'
 import {
   Activity, ArrowDown, ArrowUp, CheckCircle2, ClipboardCopy, MonitorPlay, Video, Gamepad2, Globe2,
   History, Monitor, Stethoscope, ArrowLeftRight, Search,
@@ -625,8 +624,6 @@ function App() {
     '/internet-doctor': 'Internet Doctor',
     '/tools': 'Network',
     '/global-network': 'Global Network',
-    '/live-universe': 'Universe',
-    '/live-universe/': 'Universe',
     '/history': 'History',
     '/report': 'Report',
     '/about': 'About',
@@ -1201,7 +1198,7 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    if (activeTab === 'Global Network' || activeTab === 'Overview' || activeTab === 'Universe') void refreshEdgeInfo()
+    if (activeTab === 'Global Network' || activeTab === 'Overview') void refreshEdgeInfo()
   }, [activeTab, refreshEdgeInfo])
 
   async function runLatencyCheck() {
@@ -1496,9 +1493,7 @@ function App() {
                 <a href="/terms-of-use" onClick={event => { event.preventDefault(); navigateTo('Terms') }}>Terms &amp; Disclaimer</a>
               </div>
             </details>
-            <a className={activeTab === 'Universe' ? 'selected' : ''} href="/live-universe" onClick={event => { event.preventDefault(); navigateTo('Universe') }}>Live Universe</a>
-            <a className={activeTab === 'Universe' ? 'selected' : ''} href="/live-universe" onClick={event => { event.preventDefault(); navigateTo('Universe'); setMobileMenuOpen(false) }}>Live Universe</a>
-          <a href="/blog/">Blog</a>
+            <a href="/blog/">Blog</a>
           </nav>
           <div className="tezz-header-actions"><button type="button" className="tezz-header-search" aria-label="Search TEZZ CONNECT" title="Search TEZZ CONNECT" aria-haspopup="dialog" aria-expanded={searchOpen} onClick={() => { setSearchOpen(true); setSearchQuery('') }}><Search size={18}/><span className="tezz-search-label">Search</span></button><button className="tezz-menu" type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} title={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen} aria-controls="tezz-mobile-nav" onClick={() => setMobileMenuOpen(open => !open)}><span aria-hidden="true" className="tezz-hamburger-lines"><i/><i/></span></button></div>
         </header>
@@ -1537,7 +1532,6 @@ function App() {
           <h2>Happy Christmas! Wishing you a cozy, joyful December</h2>
         </aside>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
-          {activeTab === 'Universe' && <TezzLiveUniverse edgeInfo={edgeInfo} edgeLoading={edgeLoading} edgeError={edgeError} onRefreshEdge={() => void refreshEdgeInfo()} />}
           {activeTab === 'Overview' && <>
             <section className="homepage-hero-intro" aria-labelledby="homepage-hero-title">
               <div className="homepage-hero-intro-copy">
