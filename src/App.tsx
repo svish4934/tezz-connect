@@ -754,7 +754,7 @@ function App() {
     document.title = language !== 'en' ? (localizedMeta.pageTitles?.[activeTab] ?? (activeTab === 'Overview' ? localizedMeta.title : undefined) ?? titles[activeTab] ?? 'TEZZ CONNECT | Internet Performance Tools') : (titles[activeTab] ?? 'TEZZ CONNECT | Internet Performance Tools')
 
     const descriptions: Record<string, string> = {
-      Overview: 'Check your internet speed with TEZZ CONNECT. Measure download speed, upload speed, ping and latency to understand your Wi-Fi, mobile data or broadband performance.',
+      Overview: 'Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.',
       'Internet Doctor': 'Investigate slow or unstable internet with practical connection checks. Review speed, response time, Wi-Fi and stability signals, then follow clear troubleshooting steps.',
       Network: 'Free IP address lookup, DNS record checker, Wi-Fi troubleshooting and browser-based network diagnostics from TEZZ CONNECT.',
       'Global Network': 'Explore aggregate regional internet performance benchmarks from participating TEZZ CONNECT tests. See how opt-in samples are grouped and understand their limits.',
