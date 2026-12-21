@@ -79,12 +79,21 @@ if (!blogDataMatch) {
   const localBlogArticles = JSON.parse(blogDataMatch[1]).filter(article =>
     typeof article.image === 'string' && article.image.startsWith('/blog/'))
   for (const article of localBlogArticles) {
-    await check(`Blog thumbnail: ${article.slug}`, article.image, (r, body) =>
-      r.status === 200 &&
-      (r.headers.get('content-type') ?? '').toLowerCase().includes('image/webp') &&
-      body instanceof ArrayBuffer && body.byteLength > 1000 &&
-      new Uint8Array(body, 0, 4).every((byte, index) => byte === [0x52, 0x49, 0x46, 0x46][index]) &&
-      new Uint8Array(body, 8, 4).every((byte, index) => byte === [0x57, 0x45, 0x42, 0x50][index]))
+    await check(`Blog thumbnail: ${article.slug}`, article.image, (r, body) => {
+      const contentType = (r.headers.get('content-type') ?? '').toLowerCase()
+      if (article.image.toLowerCase().endsWith('.svg')) {
+        return r.status === 200 &&
+          contentType.includes('image/svg+xml') &&
+          typeof body === 'string' &&
+          /<svg(?:\\s|>)/i.test(body) &&
+          /<\\/svg>/i.test(body)
+      }
+      return r.status === 200 &&
+        contentType.includes('image/webp') &&
+        body instanceof ArrayBuffer && body.byteLength > 1000 &&
+        new Uint8Array(body, 0, 4).every((byte, index) => byte === [0x52, 0x49, 0x46, 0x46][index]) &&
+        new Uint8Array(body, 8, 4).every((byte, index) => byte === [0x57, 0x45, 0x42, 0x50][index])
+    })
   }
 }
 
