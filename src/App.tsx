@@ -1537,6 +1537,7 @@ function App() {
           <h2>Happy Christmas! Wishing you a cozy, joyful December</h2>
         </aside>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
+          {activeTab === 'Universe' && <TezzLiveUniverse />}
           {activeTab === 'Overview' && <>
             <section className="homepage-hero-intro" aria-labelledby="homepage-hero-title">
               <div className="homepage-hero-intro-copy">
