@@ -30,7 +30,6 @@ TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet 
 ## Blog articles
 - [What Is TLS? HTTPS, Certificates and the TLS Handshake Explained](https://tezzconnect.online/blog/what-is-tls-https-certificates-handshake/): Understand TLS, HTTPS, digital certificates, certificate authorities, encryption, the TLS 1.3 handshake, browser trust and common certificate errors in this practical guide.
 
-## Blog articles
 - [What Is a Web Application Firewall (WAF)? How It Protects Websites](https://tezzconnect.online/blog/what-is-web-application-firewall-waf/): Learn how a Web Application Firewall (WAF) protects websites and APIs by inspecting HTTP requests, applying managed and custom rules, limiting abusive traffic and reducing common application-layer attacks.
 
 ## Measurement methodology and limitations
