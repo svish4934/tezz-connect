@@ -86,6 +86,7 @@ jobs:
                 };
               });
               const expectedCanonical = 'http://127.0.0.1:8787' + route.path.replace(/\/$/, '') + (route.path === '/' ? '' : '');
+              console.log(`${route.path} observed metadata: ${JSON.stringify(result)}`);
               const checks = [
                 ['HTTP 200', response?.status() === 200],
                 ['title present', !!result.title],
