@@ -97,7 +97,7 @@ company.example.  MX  20  mail2.company.example.</code></pre>
 <section><h2>Why messages go to spam or are rejected</h2>
 <p>Successful SMTP transfer does not guarantee inbox placement. The receiving provider evaluates whether the message is wanted and whether the sender appears trustworthy. It may consider domain and IP reputation, SPF and DKIM results, DMARC alignment, complaint rates, recipient engagement, message volume, content patterns, URLs, attachments and historical behaviour.</p>
 <p>Authentication is one important part of this evaluation. SPF identifies authorised sending infrastructure, DKIM provides a cryptographic signature, and DMARC checks alignment with the visible From domain and publishes a policy. These mechanisms help receivers assess domain identity, but they do not prove that a message is harmless or that a recipient consented to receive it.</p>
-<p>For an overview of those standards, see the <a href="/blog/spf-dkim-dmarc-email-authentication-guide/">SPF, DKIM and DMARC email authentication guide</a>. A sender should also maintain accurate recipient lists, honour unsubscribe requests, avoid deceptive subjects, secure sending accounts and monitor bounces and complaints.</p></section>
+<p>For an overview of those standards, review the current SPF, DKIM and DMARC specifications and your mail provider’s domain-authentication guidance. A sender should also maintain accurate recipient lists, honour unsubscribe requests, avoid deceptive subjects, secure sending accounts and monitor bounces and complaints.</p></section>
 <section><h2>Common email setup problems</h2>
 <p><strong>Can receive but cannot send:</strong> Check the outgoing SMTP hostname, port, encryption mode, authentication method and account credentials. Some providers require an app password or modern authentication rather than the normal account password.</p>
 <p><strong>Can send but cannot receive:</strong> Check MX records, mailbox status, storage quota, spam filtering and the provider's inbound routing. If the domain was recently moved, verify that the old and new MX records are not conflicting with the migration plan.</p>
@@ -130,7 +130,7 @@ company.example.  MX  20  mail2.company.example.</code></pre>
 <li><a href="https://www.rfc-editor.org/rfc/rfc5322.html" target="_blank" rel="noopener noreferrer">IETF RFC 5322: Internet Message Format</a></li>
 <li><a href="https://www.rfc-editor.org/rfc/rfc2045.html" target="_blank" rel="noopener noreferrer">IETF RFC 2045: MIME Part One</a></li>
 </ul></section>
-<p><strong>Related reading:</strong> <a href="/blog/spf-dkim-dmarc-email-authentication-guide/">SPF, DKIM and DMARC email authentication</a> · <a href="/blog/what-is-tls-https-certificates-handshake/">TLS, HTTPS and digital certificates</a> · <a href="/blog/why-is-dns-slow/">Why DNS resolution can be slow</a></p>
+<p><strong>Related reading:</strong> <a href="/blog/encrypted-dns-doh-dot-doq-privacy-setup-guide/">Encrypted DNS explained</a> · <a href="/blog/how-a-website-loads-dns-browser-rendering/">How a website loads: DNS to browser rendering</a> · <a href="/blog/dns-caching-ttl-negative-caching-serve-stale-resolver-guide/">How DNS caching works</a></p>
 </article></main>
 <footer class="tb-footer"><a href="/blog/">TEZZ CONNECT Blog</a> · <a href="/">Internet Speed Test</a></footer>
 </body></html>
