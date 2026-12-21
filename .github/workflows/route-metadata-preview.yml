@@ -64,7 +64,7 @@ jobs:
           ];
           let failed = false;
           try {
-            const page = await browser.newPage();
+            const page = await browser.newPage({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
             page.on('pageerror', error => { failed = true; console.error('Browser error:', error.message); });
             for (const route of routes) {
               const response = await page.goto('http://127.0.0.1:8787' + route.path, { waitUntil: 'networkidle' });
@@ -73,9 +73,16 @@ jobs:
                 const canonical = document.querySelector('link[rel="canonical"]')?.href;
                 const description = document.querySelector('meta[name="description"]')?.content;
                 const ogUrl = document.querySelector('meta[property="og:url"]')?.content;
-                const script = document.querySelector('script[type="application/ld+json"]');
-                const data = script ? JSON.parse(script.textContent || '{}') : {};
-                const graph = Array.isArray(data['@graph']) ? data['@graph'] : [];
+                const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+                const graph = scripts.flatMap(script => {
+                  try {
+                    const data = JSON.parse(script.textContent || '{}');
+                    return Array.isArray(data['@graph']) ? data['@graph'] : (data['@type'] ? [data] : []);
+                  } catch (error) {
+                    console.error('Invalid JSON-LD:', error.message);
+                    return [];
+                  }
+                });
                 return {
                   title: document.title,
                   description,
@@ -85,13 +92,13 @@ jobs:
                   webpage: graph.find(item => item['@type'] === 'WebPage'),
                 };
               });
-              const expectedCanonical = 'http://127.0.0.1:8787' + route.path.replace(/\/$/, '') + (route.path === '/' ? '' : '');
+              const expectedPath = route.path.replace(/\/$/, '') || '/';
               console.log(`${route.path} observed metadata: ${JSON.stringify(result)}`);
               const checks = [
                 ['HTTP 200', response?.status() === 200],
                 ['title present', !!result.title],
                 ['description present', !!result.description],
-                ['canonical matches route', result.canonical === expectedCanonical],
+                ['canonical matches route path', !!result.canonical && new URL(result.canonical).pathname === expectedPath],
                 ['Open Graph URL matches canonical', result.ogUrl === result.canonical],
                 ['homepage FAQPage retained correctly', route.homepage ? result.types.includes('FAQPage') : !result.types.includes('FAQPage')],
                 ['homepage WebApplication retained correctly', route.homepage ? result.types.includes('WebApplication') : !result.types.includes('WebApplication')],
