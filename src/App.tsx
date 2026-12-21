@@ -1201,7 +1201,7 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    if (activeTab === 'Global Network' || activeTab === 'Overview') void refreshEdgeInfo()
+    if (activeTab === 'Global Network' || activeTab === 'Overview' || activeTab === 'Universe') void refreshEdgeInfo()
   }, [activeTab, refreshEdgeInfo])
 
   async function runLatencyCheck() {
@@ -1537,7 +1537,7 @@ function App() {
           <h2>Happy Christmas! Wishing you a cozy, joyful December</h2>
         </aside>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
-          {activeTab === 'Universe' && <TezzLiveUniverse />}
+          {activeTab === 'Universe' && <TezzLiveUniverse edgeInfo={edgeInfo} edgeLoading={edgeLoading} edgeError={edgeError} onRefreshEdge={() => void refreshEdgeInfo()} />}
           {activeTab === 'Overview' && <>
             <section className="homepage-hero-intro" aria-labelledby="homepage-hero-title">
               <div className="homepage-hero-intro-copy">
