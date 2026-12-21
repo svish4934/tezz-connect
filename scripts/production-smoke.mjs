@@ -85,8 +85,8 @@ if (!blogDataMatch) {
         return r.status === 200 &&
           contentType.includes('image/svg+xml') &&
           typeof body === 'string' &&
-          /<svg(?:\\s|>)/i.test(body) &&
-          /<\\/svg>/i.test(body)
+          body.includes('<svg') &&
+          body.includes('</svg>')
       }
       return r.status === 200 &&
         contentType.includes('image/webp') &&
