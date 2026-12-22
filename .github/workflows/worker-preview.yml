@@ -35,7 +35,7 @@ jobs:
           const expected = [
             ['broadband-isp-insights', 4, 'what-to-check-before-buying-broadband-plan'],
             ['internet-in-everyday-life', 6, 'video-calls-lag-good-internet-speed'],
-            ['internet-problems-fixes', 6, 'strong-wifi-signal-slow-internet'],
+            ['internet-problems-fixes', 7, 'mesh-wifi-vs-extender-access-point'],
             ['internet-speed-performance', 1, 'different-speed-test-results'],
             ['internet-technology-updates', 58, 'what-is-web-application-firewall-waf']
           ];
@@ -216,7 +216,7 @@ jobs:
           done <<'ROUTES'
           /blog/category/broadband-isp-insights/|Broadband & ISP Insights|4|what-to-check-before-buying-broadband-plan
           /blog/category/internet-in-everyday-life/|Internet in Everyday Life|6|video-calls-lag-good-internet-speed
-          /blog/category/internet-problems-fixes/|Internet Problems & Fixes|6|strong-wifi-signal-slow-internet
+          /blog/category/internet-problems-fixes/|Internet Problems & Fixes|7|mesh-wifi-vs-extender-access-point
           /blog/category/internet-speed-performance/|Internet Speed & Performance|1|different-speed-test-results
           /blog/category/internet-technology-updates/|Internet Technology & Updates|58|what-is-web-application-firewall-waf
           ROUTES
