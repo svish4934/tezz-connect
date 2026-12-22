@@ -550,7 +550,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
           ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,published_at,category FROM news_items WHERE category=? AND published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
           : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,published_at,category FROM news_items WHERE published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
         const latest = await env.BENCHMARKS_DB.prepare("SELECT MAX(fetched_at) AS updated_at FROM news_items").all<{updated_at:string|null}>()
-        return new Response(JSON.stringify({ ok: true, items: rows.results, updatedAt: latest.results[0]?.updated_at ?? null, refreshIntervalSeconds: 60 }), {
+        return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: latest.results[0]?.updated_at ?? null, refreshIntervalSeconds: 60 }), {
           status: 200,
           headers: { ...noStore, "Cache-Control": "public, max-age=60, stale-while-revalidate=120", "Content-Type": "application/json; charset=utf-8", "X-API-Version": "v1" },
         })
@@ -1188,6 +1188,19 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         statusText: transformed.statusText,
         headers,
       })
+    }
+
+    if ((url.pathname === "/news" || url.pathname === "/news/") && response.status === 200 &&
+        (response.headers.get("Content-Type") ?? "").includes("text/html")) {
+      const newsResponse = new HTMLRewriter()
+        .on("title", { element(element) { element.setInnerContent("Live Internet News Worldwide | TEZZ CONNECT") } })
+        .on('meta[name="description"]', { element(element) { element.setAttribute("content", "Follow the latest internet, telecom, cybersecurity, Wi-Fi and connectivity headlines from trusted publishers around the world.") } })
+        .on('link[rel="canonical"]', { element(element) { element.setAttribute("href", "https://tezzconnect.online/news") } })
+        .on('meta[property="og:title"]', { element(element) { element.setAttribute("content", "Live Internet News Worldwide | TEZZ CONNECT") } })
+        .on('meta[property="og:description"]', { element(element) { element.setAttribute("content", "Latest internet and connectivity headlines from trusted publishers worldwide.") } })
+        .on('meta[property="og:url"]', { element(element) { element.setAttribute("content", "https://tezzconnect.online/news") } })
+        .transform(response)
+      return newsResponse
     }
 
     // The About route is a client-rendered SPA view. Set its SEO metadata at
