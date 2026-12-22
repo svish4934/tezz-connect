@@ -1013,7 +1013,8 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       // Keep the crawlable fallback for search crawlers, but do not flash it
       // in normal browsers while the React application is starting.
       const userAgent = request.headers.get("User-Agent") ?? ""
-      // Lighthouse and PageSpeed are real browser audits, not search crawlers. They must receive the same React app as visitors so performance results measure the actual homepage.\n      const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider/i.test(userAgent)
+      // Lighthouse and PageSpeed are real browser audits, not search crawlers. They must receive the same React app as visitors so performance results measure the actual homepage.
+      const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider/i.test(userAgent)
       const fallbackStyles = `
         :root{color-scheme:dark;background:#090f1f}
         html,body{min-height:100%;margin:0;background:#090f1f;color:#edf3ff;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
