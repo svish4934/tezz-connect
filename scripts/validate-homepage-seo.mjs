@@ -18,6 +18,7 @@ assert.match(html, /"@type": "FAQPage"/, 'Homepage should expose FAQ structured 
 assert.ok(html.includes('<meta property="og:site_name" content="TEZZ CONNECT" />'), 'Open Graph must use the full TEZZ CONNECT brand name')
 assert.ok(html.includes('"@type": "Organization"') && html.includes('"alternateName": "TEZZ CONNECT Internet Performance Platform"'), 'Organization structured data must identify the distinct TEZZ CONNECT platform')
 assert.ok(html.includes('"@type": "WebSite"') && html.includes('"alternateName": ["TEZZ CONNECT Internet Speed Test", "tezzconnect.online"]'), 'WebSite structured data must provide distinctive site-name alternatives')
+assert.ok(html.includes('"@type": "Offer"') && html.includes('"price": "0"') && html.includes('"priceCurrency": "INR"'), 'Free WebApplication must declare a zero-price Offer')
 assert.ok(worker.includes('TEZZ CONNECT is an independent internet performance and networking education platform'), 'Crawler About content must clearly identify the platform purpose')
 assert.ok(app.includes('TEZZ CONNECT is an independent internet performance and networking education platform'), 'Visible About content must clearly identify the platform purpose')
 
