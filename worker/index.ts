@@ -32,7 +32,7 @@ const NEWS_FEEDS = [
   "https://feeds.arstechnica.com/arstechnica/technology-lab",
   "https://www.bleepingcomputer.com/feed/",
   "https://blog.cloudflare.com/rss/",
-  "https://www.cisa.gov/news-events/cybersecurity-advisories.xml",
+  "https://www.cisa.gov/cybersecurity-advisories/all.xml",
 ]
 const NEWS_TERMS = /\b(internet|broadband|fiber|fibre|5g|6g|telecom|telecommunications|cyber.?security|data breach|network|outage|router|wi-?fi|wireless|satellite|starlink|cloudflare|dns|ipv6|undersea cable|submarine cable|data cent(er|re)|cloud infrastructure|mobile network|internet service provider)\b/i
 function decodeNewsEntities(value: string): string {
