@@ -943,7 +943,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
     const seoPages: Record<string, { title: string; description: string; canonical: string; fallback: string }> = {
       "/": {
         title: "Internet Speed Test – TEZZ CONNECT",
-        description: "Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.",
+        description: "Test your internet speed with TEZZ CONNECT. Measure download, upload, HTTP latency and response variation on Wi-Fi, broadband or mobile data.",
         canonical: "https://tezzconnect.online/",
         fallback: `<main id="seo-fallback">
           <header><p>INTERNET SPEED TEST</p><h1>Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency</h1><p>TEZZ CONNECT is an online internet speed test that measures download speed, upload speed, HTTP latency and response variation. Check how your connection performs on Wi-Fi, mobile data or broadband, and understand your results in seconds.</p></header>
