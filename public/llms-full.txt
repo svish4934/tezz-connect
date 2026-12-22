@@ -141,6 +141,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [What Is a Web Application Firewall (WAF)? How It Protects Websites](https://tezzconnect.online/blog/what-is-web-application-firewall-waf/): Learn how a Web Application Firewall (WAF) protects websites and APIs by inspecting HTTP requests, applying managed and custom rules, limiting abusive traffic and reducing common application-layer attacks.
 
+- [What Internet Speed Do You Need? A Practical Guide for Every Home](https://tezzconnect.online/blog/what-internet-speed-do-you-need/): Estimate household internet needs from simultaneous activity, compare download and upload requirements, and assess Wi-Fi, latency and provider terms before upgrading.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
