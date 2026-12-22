@@ -174,7 +174,7 @@ await check('Arabic locale bundle and RTL metadata', '/locales/ar/common.json', 
 })
 
 for (const [name, path, expected, title, canonical, description] of [
-  ['Home crawler SEO fallback', '/', 'Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency', 'Internet Speed Test – TEZZ CONNECT', 'https://tezzconnect.online/', 'Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.'],
+  ['Home crawler SEO fallback', '/', 'Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency', 'Internet Speed Test – TEZZ CONNECT', 'https://tezzconnect.online/', 'Test your internet speed with TEZZ CONNECT. Measure download, upload, HTTP latency and response variation on Wi-Fi, broadband or mobile data.'],
   ['About crawler SEO fallback', '/about', 'Understand your connection.', 'About TEZZ CONNECT | Internet Performance Tools', 'https://tezzconnect.online/about'],
   ['Internet Doctor crawler SEO fallback', '/internet-doctor', 'Find out why your internet feels slow or unstable.', 'Internet Doctor: Fix Slow Internet | TEZZ CONNECT', 'https://tezzconnect.online/internet-doctor'],
   ['Network tools crawler SEO fallback', '/tools', 'Practical network tools to understand your connection.', 'Free Network Tools & Diagnostics | TEZZ CONNECT', 'https://tezzconnect.online/tools'],
