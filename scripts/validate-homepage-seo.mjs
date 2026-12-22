@@ -48,7 +48,7 @@ assert.ok(sitemap.includes('https://tezzconnect.online/measurement-methodology/'
 
 // The crawler fallback must describe the same homepage proposition as the visible React hero.
 // Lighthouse/PageSpeed user agents are browser audits and must not enter the crawler branch.
-const homepageTitle = html.match(/<title>([^<]+)<\\/title>/)?.[1] ?? ''
+const homepageTitle = html.split('<title>')[1]?.split('</title>')[0] ?? ''
 const homepageDescription = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? ''
 assert.ok(worker.includes(`title: "${homepageTitle}",`), 'Worker crawler title must match the visible homepage title')
 assert.ok(worker.includes(`description: "${homepageDescription}",`), 'Worker crawler description must match the initial homepage description')
