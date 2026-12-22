@@ -141,6 +141,8 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 
 - [What Is a Web Application Firewall (WAF)? How It Protects Websites](https://tezzconnect.online/blog/what-is-web-application-firewall-waf/): Learn how a Web Application Firewall (WAF) protects websites and APIs by inspecting HTTP requests, applying managed and custom rules, limiting abusive traffic and reducing common application-layer attacks.
 
+- [What Is Packet Loss? Causes, Tests and How to Fix It](https://tezzconnect.online/blog/what-is-packet-loss/): Understand packet loss, its impact on gaming and video calls, how to test it carefully, and how to isolate Wi-Fi, router, device and ISP causes.
+
 ## Editorial and author pages
 - [About the Blog](https://tezzconnect.online/blog/about/)
 - [Author: Suraj Vishwakarma](https://tezzconnect.online/blog/author/suraj-vishwakarma/)
