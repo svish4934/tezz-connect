@@ -39,16 +39,28 @@
             "logo": "https://tezzconnect.online/tezz-connect-logo.webp",
             "description": "TEZZ CONNECT offers a free browser-based internet speed test and practical tools for understanding download, upload, HTTP response time, Wi-Fi and connection stability.",
             "email": "support@tezzconnect.online",
-            "knowsAbout": ["Internet performance measurement", "Download and upload throughput", "HTTP response time", "Wi-Fi", "Home networking", "Internet troubleshooting"]
+            "knowsAbout": [
+              "Internet performance measurement",
+              "Download and upload throughput",
+              "HTTP response time",
+              "Wi-Fi",
+              "Home networking",
+              "Internet troubleshooting"
+            ]
           },
           {
             "@type": "WebSite",
             "@id": "https://tezzconnect.online/#website",
             "url": "https://tezzconnect.online/",
             "name": "TEZZ CONNECT",
-            "alternateName": ["TEZZ CONNECT Internet Speed Test", "tezzconnect.online"],
+            "alternateName": [
+              "TEZZ CONNECT Internet Speed Test",
+              "tezzconnect.online"
+            ],
             "description": "Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.",
-            "publisher": { "@id": "https://tezzconnect.online/#organization" },
+            "publisher": {
+              "@id": "https://tezzconnect.online/#organization"
+            },
             "inLanguage": "en"
           },
           {
@@ -59,8 +71,16 @@
             "applicationCategory": "UtilitiesApplication",
             "operatingSystem": "Any",
             "isAccessibleForFree": true,
-            "publisher": { "@id": "https://tezzconnect.online/#organization" },
-            "description": "Free browser-based internet speed test measuring download and upload throughput and browser-based HTTP response timing to TEZZ CONNECT network endpoints."
+            "publisher": {
+              "@id": "https://tezzconnect.online/#organization"
+            },
+            "description": "Free browser-based internet speed test measuring download and upload throughput and browser-based HTTP response timing to TEZZ CONNECT network endpoints.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR",
+              "url": "https://tezzconnect.online/"
+            }
           },
           {
             "@type": "FAQPage",
@@ -69,32 +89,50 @@
               {
                 "@type": "Question",
                 "name": "What does an internet speed test measure?",
-                "acceptedAnswer": { "@type": "Answer", "text": "An internet speed test estimates how quickly data moves between your device and a test endpoint. Download measures data received, upload measures data sent, and response-time checks show how quickly that endpoint responds." }
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "An internet speed test estimates how quickly data moves between your device and a test endpoint. Download measures data received, upload measures data sent, and response-time checks show how quickly that endpoint responds."
+                }
               },
               {
                 "@type": "Question",
                 "name": "Why is my internet slow when the speed test looks good?",
-                "acceptedAnswer": { "@type": "Answer", "text": "A good result to one test endpoint does not guarantee that every app or website will feel fast. Wi-Fi interference, device limits, busy networks, upload activity and the route to a particular service can all affect the experience." }
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A good result to one test endpoint does not guarantee that every app or website will feel fast. Wi-Fi interference, device limits, busy networks, upload activity and the route to a particular service can all affect the experience."
+                }
               },
               {
                 "@type": "Question",
                 "name": "What is the difference between download and upload speed?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Download speed describes how quickly your device receives data. Upload speed describes how quickly it sends data." }
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Download speed describes how quickly your device receives data. Upload speed describes how quickly it sends data."
+                }
               },
               {
                 "@type": "Question",
                 "name": "Is TEZZ CONNECT latency the same as a traditional ping test?",
-                "acceptedAnswer": { "@type": "Answer", "text": "No. TEZZ CONNECT measures browser HTTP request-and-response time to its own network edge. It does not send ICMP ping packets and does not measure the complete route to your ISP, a game server or every website." }
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. TEZZ CONNECT measures browser HTTP request-and-response time to its own network edge. It does not send ICMP ping packets and does not measure the complete route to your ISP, a game server or every website."
+                }
               },
               {
                 "@type": "Question",
                 "name": "Can an internet speed test measure my Wi-Fi signal strength?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Not directly. Standard browser APIs do not provide a webpage with the router's Wi-Fi radio signal strength. You can compare test results in different locations, then use Wi-Fi troubleshooting guidance to investigate possible coverage or interference issues." }
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Not directly. Standard browser APIs do not provide a webpage with the router's Wi-Fi radio signal strength. You can compare test results in different locations, then use Wi-Fi troubleshooting guidance to investigate possible coverage or interference issues."
+                }
               },
               {
                 "@type": "Question",
                 "name": "Why do I get different results each time I test?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Results are snapshots. Device activity, Wi-Fi conditions, other users, network congestion, routing and test-endpoint conditions can change between runs. Compare tests taken under similar conditions to look for a pattern." }
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Results are snapshots. Device activity, Wi-Fi conditions, other users, network congestion, routing and test-endpoint conditions can change between runs. Compare tests taken under similar conditions to look for a pattern."
+                }
               }
             ]
           }
