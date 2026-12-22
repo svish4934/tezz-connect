@@ -13,6 +13,11 @@ const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? ''
 const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? ''
 assert.match(title, /^Internet Speed Test/i, 'Homepage title must lead with the primary search intent')
 assert.ok(description.length >= 120 && description.length <= 170, `Homepage description length should be 120–170 characters; found ${description.length}`)
+assert.ok(description.includes('HTTP latency and response variation'), 'Homepage metadata must describe the actual browser HTTP measurements')
+assert.ok(!/\bping\b|connection stability/i.test(description), 'Homepage metadata must not imply ICMP ping or a general stability measurement')
+assert.ok(html.includes(`<meta property="og:description" content="${description}" />`), 'Open Graph description must match the homepage description')
+assert.ok(html.includes(`<meta name="twitter:description" content="${description}" />`), 'Twitter description must match the homepage description')
+assert.ok(html.includes(`"description": "${description}"`), 'WebSite structured-data description must match the homepage description')
 assert.match(html, /rel="canonical" href="https:\/\/tezzconnect\.online\/" /)
 assert.match(html, /"@type": "FAQPage"/, 'Homepage should expose FAQ structured data')
 assert.ok(html.includes('<meta property="og:site_name" content="TEZZ CONNECT" />'), 'Open Graph must use the full TEZZ CONNECT brand name')
