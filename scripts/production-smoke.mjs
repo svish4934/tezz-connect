@@ -174,7 +174,7 @@ await check('Arabic locale bundle and RTL metadata', '/locales/ar/common.json', 
 })
 
 for (const [name, path, expected, title, canonical, description] of [
-  ['Home crawler SEO fallback', '/', 'Internet Speed Test</em> – Check Download, Upload &amp; Latency', 'Internet Speed Test – TEZZ CONNECT', 'https://tezzconnect.online/', 'Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.'],
+  ['Home crawler SEO fallback', '/', 'Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency', 'Internet Speed Test – TEZZ CONNECT', 'https://tezzconnect.online/', 'Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.'],
   ['About crawler SEO fallback', '/about', 'Understand your connection.', 'About TEZZ CONNECT | Internet Performance Tools', 'https://tezzconnect.online/about'],
   ['Internet Doctor crawler SEO fallback', '/internet-doctor', 'Find out why your internet feels slow or unstable.', 'Internet Doctor: Fix Slow Internet | TEZZ CONNECT', 'https://tezzconnect.online/internet-doctor'],
   ['Network tools crawler SEO fallback', '/tools', 'Practical network tools to understand your connection.', 'Free Network Tools & Diagnostics | TEZZ CONNECT', 'https://tezzconnect.online/tools'],
@@ -226,12 +226,12 @@ for (const [name, userAgent] of [
 
 await check('AdSense publisher crawler homepage fallback', '/', (r, body) =>
   r.status === 200 && body.includes('id="seo-fallback"') &&
-  body.includes('Internet Speed Test</em> – Check Download, Upload &amp; Latency') &&
+  body.includes('Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency') &&
   body.includes('href="https://tezzconnect.online/"'),
   { headers: { 'user-agent': 'Mediapartners-Google' } })
 await check('Google AdsBot homepage fallback', '/', (r, body) =>
   r.status === 200 && body.includes('id="seo-fallback"') &&
-  body.includes('Internet Speed Test</em> – Check Download, Upload &amp; Latency') &&
+  body.includes('Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency') &&
   body.includes('href="https://tezzconnect.online/"'),
   { headers: { 'user-agent': 'AdsBot-Google' } })
 
