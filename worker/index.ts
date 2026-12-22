@@ -1415,17 +1415,19 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
 
 export default {
   async scheduled(controller: ScheduledController, env: Env, _context: ExecutionContext): Promise<void> {
-    // Keep the existing daily maintenance sequence intact. The 15-minute
-    // trigger only refreshes the technology headlines.
-    if (controller.cron === "17 3 * * *") {
+    // Preserve the original daily maintenance path. The 15-minute trigger
+    // refreshes headlines only; unknown/manual test invocations do not refresh feeds.
+    if (controller.cron !== "*/15 * * * *") {
       await env.BENCHMARKS_DB.prepare(
         "DELETE FROM benchmark_hourly WHERE bucket_start < ?"
       ).bind(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).run()
     }
-    try {
-      await runNewsRefresh(env)
-    } catch (error) {
-      console.error(JSON.stringify({ event: "news_refresh_error", error: error instanceof Error ? error.message : "unknown" }))
+    if (controller.cron === "*/15 * * * *" || controller.cron === "17 3 * * *") {
+      try {
+        await runNewsRefresh(env)
+      } catch (error) {
+        console.error(JSON.stringify({ event: "news_refresh_error", error: error instanceof Error ? error.message : "unknown" }))
+      }
     }
     if (controller.cron !== "17 3 * * *") return
     try {
