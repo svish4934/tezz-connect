@@ -32,6 +32,8 @@ TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet 
 
 - [What Is a Web Application Firewall (WAF)? How It Protects Websites](https://tezzconnect.online/blog/what-is-web-application-firewall-waf/): Learn how a Web Application Firewall (WAF) protects websites and APIs by inspecting HTTP requests, applying managed and custom rules, limiting abusive traffic and reducing common application-layer attacks.
 
+- [What Is a CDN? How Content Delivery Networks Make Websites Faster](https://tezzconnect.online/blog/what-is-a-cdn-how-content-delivery-networks-work/): Learn how content delivery networks work, including edge servers, points of presence, cache hits and misses, origin shielding, cache invalidation, anycast routing and CDN security.
+
 ## Measurement methodology and limitations
 - Download and upload measurements run in the visitor's browser against TEZZ CONNECT endpoints. They estimate throughput between that browser/device and the TEZZ CONNECT network edge; they are not a guaranteed measurement of every route or service on the public internet.
 - Latency and jitter figures use browser-based HTTP request-and-response timing to the TEZZ CONNECT network edge. They are not ICMP ping measurements.
