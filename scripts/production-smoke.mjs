@@ -174,7 +174,7 @@ await check('Arabic locale bundle and RTL metadata', '/locales/ar/common.json', 
 })
 
 for (const [name, path, expected, title, canonical, description] of [
-  ['Home crawler SEO fallback', '/', 'Free Internet Speed Test', 'Free Internet Speed Test – Download, Upload & Response Time | TEZZ CONNECT', 'https://tezzconnect.online/', 'Check your internet speed for free. Measure download and upload throughput, browser-based response time and variation, then get clear guidance for your connection.'],
+  ['Home crawler SEO fallback', '/', 'Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency', 'Internet Speed Test – TEZZ CONNECT', 'https://tezzconnect.online/', 'Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.'],
   ['About crawler SEO fallback', '/about', 'Understand your connection.', 'About TEZZ CONNECT | Internet Performance Tools', 'https://tezzconnect.online/about'],
   ['Internet Doctor crawler SEO fallback', '/internet-doctor', 'Find out why your internet feels slow or unstable.', 'Internet Doctor: Fix Slow Internet | TEZZ CONNECT', 'https://tezzconnect.online/internet-doctor'],
   ['Network tools crawler SEO fallback', '/tools', 'Practical network tools to understand your connection.', 'Free Network Tools & Diagnostics | TEZZ CONNECT', 'https://tezzconnect.online/tools'],
@@ -212,14 +212,26 @@ await check('Global Network crawler fallback explains benchmark methodology', '/
   { headers: { 'user-agent': 'Googlebot' } })
 
 
+// Browser-based audits must not be classified as crawlers or receive the SEO-only HTML fallback.
+for (const [name, userAgent] of [
+  ['Lighthouse browser app shell', 'Mozilla/5.0 Chrome-Lighthouse'],
+  ['PageSpeed browser app shell', 'Mozilla/5.0 PageSpeed'],
+  ['Headless Chrome browser app shell', 'Mozilla/5.0 HeadlessChrome'],
+]) {
+  await check(name, '/', (r, body) =>
+    r.status === 200 && body.includes('<div id="root"') &&
+    body.includes('/assets/') && !body.includes('id="seo-fallback"'),
+    { headers: { 'user-agent': userAgent } })
+}
+
 await check('AdSense publisher crawler homepage fallback', '/', (r, body) =>
   r.status === 200 && body.includes('id="seo-fallback"') &&
-  body.includes('Free Internet Speed Test') &&
+  body.includes('Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency') &&
   body.includes('href="https://tezzconnect.online/"'),
   { headers: { 'user-agent': 'Mediapartners-Google' } })
 await check('Google AdsBot homepage fallback', '/', (r, body) =>
   r.status === 200 && body.includes('id="seo-fallback"') &&
-  body.includes('Free Internet Speed Test') &&
+  body.includes('Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency') &&
   body.includes('href="https://tezzconnect.online/"'),
   { headers: { 'user-agent': 'AdsBot-Google' } })
 
