@@ -1532,7 +1532,6 @@ function App() {
                 <a href="/terms-of-use" onClick={event => { event.preventDefault(); navigateTo('Terms') }}>Terms &amp; Disclaimer</a>
               </div>
             </details>
-            <a className={activeTab === 'News' ? 'selected' : ''} href="/news" onClick={event => { event.preventDefault(); navigateTo('News'); setMobileMenuOpen(false) }}>Live News</a>
           <a href="/blog/">Blog</a>
           </nav>
           <div className="tezz-header-actions"><button type="button" className="tezz-header-search" aria-label="Search TEZZ CONNECT" title="Search TEZZ CONNECT" aria-haspopup="dialog" aria-expanded={searchOpen} onClick={() => { setSearchOpen(true); setSearchQuery('') }}><Search size={18}/><span className="tezz-search-label">Search</span></button><button className="tezz-menu" type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} title={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen} aria-controls="tezz-mobile-nav" onClick={() => setMobileMenuOpen(open => !open)}><span aria-hidden="true" className="tezz-hamburger-lines"><i/><i/></span></button></div>
