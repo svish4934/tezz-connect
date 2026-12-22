@@ -288,6 +288,30 @@ jobs:
         env:
           TEZZ_BASE_URL: ${{ steps.preview.outputs.url }}
         run: npm run smoke:production
+      - name: Compare production and preview homepage responses (read-only)
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+          PRODUCTION_URL: https://tezzconnect.online
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          for user_agent in 'Mozilla/5.0 Chrome-Lighthouse' 'Mozilla/5.0 PageSpeed' 'Mozilla/5.0 HeadlessChrome' 'Mozilla/5.0'; do
+            label="$(printf '%s' "$user_agent" | tr -cd '[:alnum:]')"
+            for target in production preview; do
+              if [ "$target" = production ]; then base="$PRODUCTION_URL"; else base="$PREVIEW_URL"; fi
+              headers="$tmp/$label-$target.headers"
+              body="$tmp/$label-$target.html"
+              status="$(curl --silent --show-error --max-time 30 -A "$user_agent" -D "$headers" -o "$body" -w '%{http_code}' "${base%/}/")"
+              printf '\n%s | %s | HTTP %s\n' "$user_agent" "$target" "$status"
+              tr -d '\r' < "$headers" | grep -iE '^(HTTP/|content-type:|cache-control:|cf-cache-status:|age:)' || true
+              printf 'body_sha256='; sha256sum "$body" | cut -d ' ' -f 1
+              for marker in '<div id="root"' '/assets/' 'id="seo-fallback"'; do
+                if grep -Fq "$marker" "$body"; then printf 'marker_present=%s\n' "$marker"; else printf 'marker_missing=%s\n' "$marker"; fi
+              done
+              printf 'body_start='; head -c 240 "$body" | tr '\n' ' '; printf '\n'
+            done
+          done
       - name: Verify backlink admin assets require an authenticated session
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
