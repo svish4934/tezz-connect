@@ -218,10 +218,19 @@ for (const [name, userAgent] of [
   ['PageSpeed browser app shell', 'Mozilla/5.0 PageSpeed'],
   ['Headless Chrome browser app shell', 'Mozilla/5.0 HeadlessChrome'],
 ]) {
-  await check(name, '/', (r, body) =>
-    r.status === 200 && body.includes('<div id="root"') &&
-    body.includes('/assets/') && !body.includes('id="seo-fallback"'),
-    { headers: { 'user-agent': userAgent } })
+  await check(name, '/', (r, body) => {
+    const missing = []
+    if (r.status !== 200) missing.push(`status=${r.status}`)
+    if (typeof body !== 'string') missing.push('body is not text')
+    else {
+      if (!body.includes('<div id="root"')) missing.push('React root marker missing')
+      if (!body.includes('/assets/')) missing.push('asset reference missing')
+      if (body.includes('id="seo-fallback"')) missing.push('SEO fallback unexpectedly present')
+    }
+    return missing.length
+      ? `${missing.join(', ')}; content-type=${r.headers.get('content-type')}; cache-control=${r.headers.get('cache-control')}; body-start=${String(body).slice(0, 500).replace(/\\s+/g, ' ')}`
+      : true
+  }, { headers: { 'user-agent': userAgent } })
 }
 
 await check('AdSense publisher crawler homepage fallback', '/', (r, body) =>
