@@ -120,4 +120,9 @@
 <url><loc>https://tezzconnect.online/terms-of-use/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 <url><loc>https://tezzconnect.online/cookie-policy/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 <url><loc>https://tezzconnect.online/affiliate-disclosure/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url>
+    <loc>https://tezzconnect.online/blog/public-wifi-security-safe-hotspot-guide/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
