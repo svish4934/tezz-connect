@@ -942,11 +942,11 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
     // the React app shell, preventing the old SEO fallback flash.
     const seoPages: Record<string, { title: string; description: string; canonical: string; fallback: string }> = {
       "/": {
-        title: "Free Internet Speed Test – Download, Upload & Response Time | TEZZ CONNECT",
-        description: "Check your internet speed for free. Measure download and upload throughput, browser-based response time and variation, then get clear guidance for your connection.",
+        title: "Internet Speed Test – TEZZ CONNECT",
+        description: "Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.",
         canonical: "https://tezzconnect.online/",
         fallback: `<main id="seo-fallback">
-          <header><p>FREE INTERNET SPEED TEST</p><h1>Free Internet Speed Test</h1><p>Check how your internet connection performs. Measure download and upload speeds, review browser-based response time and variation, and get clear guidance on what your results mean.</p></header>
+          <header><p>INTERNET SPEED TEST</p><h1>Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency</h1><p>TEZZ CONNECT is an online internet speed test that measures download speed, upload speed, HTTP latency and response variation. Check how your connection performs on Wi-Fi, mobile data or broadband, and understand your results in seconds.</p></header>
           <section><h2>What does each speed test result mean?</h2><ul><li><strong>Download speed:</strong> how quickly data travels from the TEZZ CONNECT test endpoint to your device.</li><li><strong>Upload speed:</strong> how quickly your device sends data to the test endpoint.</li><li><strong>HTTP response time:</strong> how long a browser request takes to receive a response from TEZZ CONNECT.</li><li><strong>Response variation:</strong> how much successive HTTP response-time samples differ during the test.</li></ul></section>
           <section><h2>Why can your internet speed change?</h2><p>Results are snapshots, not permanent ratings. Router distance, walls, wireless interference, other devices, background downloads, device performance, browser activity, network congestion and ISP routing can all affect a test.</p></section>
           <section><h2>What should you check next?</h2><p>Use the result as a starting point. <a href="/internet-doctor">Internet Doctor</a> helps investigate common connection problems. <a href="/tools">Network tools</a> provide browser-accessible checks. The <a href="/guides/improve-wifi-speed/">Wi-Fi guide</a> covers router placement and interference, while the <a href="/guides/latency-and-jitter/">latency guide</a> explains response time and variation.</p></section>
@@ -1013,7 +1013,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       // Keep the crawlable fallback for search crawlers, but do not flash it
       // in normal browsers while the React application is starting.
       const userAgent = request.headers.get("User-Agent") ?? ""
-      const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
+      // Lighthouse and PageSpeed are real browser audits, not search crawlers. They must receive the same React app as visitors so performance results measure the actual homepage.\n      const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Google-Display-Ads-Bot|Bingbot|DuckDuckBot|Baiduspider|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot|OpenSEO|SEO.?crawler|crawler|spider/i.test(userAgent)
       const fallbackStyles = `
         :root{color-scheme:dark;background:#090f1f}
         html,body{min-height:100%;margin:0;background:#090f1f;color:#edf3ff;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
