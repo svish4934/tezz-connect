@@ -226,12 +226,12 @@ for (const [name, userAgent] of [
 
 await check('AdSense publisher crawler homepage fallback', '/', (r, body) =>
   r.status === 200 && body.includes('id="seo-fallback"') &&
-  body.includes('Free Internet Speed Test') &&
+  body.includes('Internet Speed Test</em> – Check Download, Upload &amp; Latency') &&
   body.includes('href="https://tezzconnect.online/"'),
   { headers: { 'user-agent': 'Mediapartners-Google' } })
 await check('Google AdsBot homepage fallback', '/', (r, body) =>
   r.status === 200 && body.includes('id="seo-fallback"') &&
-  body.includes('Free Internet Speed Test') &&
+  body.includes('Internet Speed Test</em> – Check Download, Upload &amp; Latency') &&
   body.includes('href="https://tezzconnect.online/"'),
   { headers: { 'user-agent': 'AdsBot-Google' } })
 
