@@ -45,3 +45,5 @@ TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet 
 - [XML sitemap](https://tezzconnect.online/sitemap.xml)
 - [Robots policy](https://tezzconnect.online/robots.txt)
 - [About and privacy information](https://tezzconnect.online/about)
+
+- [Internet Latency, Ping and Jitter Explained: What Makes a Connection Feel Slow?](https://tezzconnect.online/blog/internet-latency-ping-jitter-explained/): Understand internet latency, ping, jitter and packet loss, how they affect gaming, calls and browsing, how to measure them, and what you can do to improve connection responsiveness.
