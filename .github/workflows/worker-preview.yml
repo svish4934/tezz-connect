@@ -61,6 +61,17 @@ jobs:
             console.log('PASS ' + category + ': ' + cards.length + ' dynamically rendered cards');
           }
           NODE
+      - name: Apply D1 migrations to isolated Preview database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret"; exit 1; }
+          # --preview targets only the isolated D1 binding in [previews], never production.
+          npx wrangler d1 migrations apply BENCHMARKS_DB --remote --preview --force
+
       - name: Create isolated Cloudflare Worker Preview
         id: preview
         env:
@@ -76,6 +87,24 @@ jobs:
           preview_url="$(printf '%s\\n' "$output" | grep -Eo 'https://pr-[^"]+[.]workers[.]dev' | head -n 1)"
           test -n "$preview_url" || { echo "Wrangler did not return a PR Preview URL"; exit 1; }
           preview_base="${preview_url%/}"
+
+          # The news API must be backed by the isolated Preview D1 schema.
+          news_file="$(mktemp)"
+          news_status="$(curl --silent --show-error --max-time 30 -o "$news_file" -w '%{http_code}' "$preview_base/api/v1/news?limit=5")"
+          if [ "$news_status" != "200" ]; then
+            echo "::error::News API returned HTTP $news_status in Worker Preview; expected 200 after Preview migrations"
+            cat "$news_file"
+            exit 1
+          fi
+          node - "$news_file" <<'NODE'
+          const fs = require('node:fs');
+          const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (payload.ok !== true || !Array.isArray(payload.items)) {
+            throw new Error('News API response does not match the expected contract');
+          }
+          console.log('PASS news API schema and JSON contract (' + payload.items.length + ' headlines currently stored)');
+          NODE
+          rm -f "$news_file"
 
           # Browser audit agents must receive the real React app shell, never the crawler-only SEO fallback.
           for user_agent in 'Mozilla/5.0 Chrome-Lighthouse' 'Mozilla/5.0 PageSpeed' 'Mozilla/5.0 HeadlessChrome' 'Mozilla/5.0'; do
