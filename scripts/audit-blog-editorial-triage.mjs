@@ -112,7 +112,7 @@ for (const url of articleUrls) {
   const canonical = attr((html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i) ?? [''])[0], 'href')
   const datePublished = posting?.datePublished ?? null
   const dateModified = posting?.dateModified ?? null
-  const authorPresent = Boolean(posting?.author) && /Suraj Vishwakarma/i.test(body)
+  const authorPresent = Boolean(posting?.author) && /Suraj Vishwakarma/i.test(html)
   const faqSchema = schema.some(node => hasType(node, 'FAQPage'))
   const paragraphUniqueness = paragraphs.length ? uniqueParagraphs.size / paragraphs.length : 1
 
