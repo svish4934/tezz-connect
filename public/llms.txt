@@ -41,6 +41,8 @@ TEZZ CONNECT is a free, browser-based internet performance toolkit and Internet 
 - Benchmark data describes participating TEZZ CONNECT tests. It is not a census of all users, ISPs or networks and does not guarantee an individual's service quality.
 - TEZZ CONNECT does not expose a public MCP or autonomous-agent execution API.
 
+- [Wi-Fi 7 Explained: Features, Compatibility, Real-World Speed and Upgrade Advice](https://tezzconnect.online/blog/wifi-7-explained-features-compatibility-upgrade/): Learn what Wi-Fi 7 changes, how Multi-Link Operation and 320 MHz channels work, which devices are compatible, and whether upgrading your router will improve everyday internet performance.
+
 ## Site discovery
 - [XML sitemap](https://tezzconnect.online/sitemap.xml)
 - [Robots policy](https://tezzconnect.online/robots.txt)
