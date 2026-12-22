@@ -315,7 +315,7 @@ jobs:
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
       - name: Verify Live News preview contains real headlines
         env:
-          PREVIEW_BASE: ${{ steps.preview.outputs.preview_url }}
+          PREVIEW_BASE: ${{ steps.preview.outputs.url }}
         run: |
           set -euo pipefail
           news_file="$(mktemp)"
