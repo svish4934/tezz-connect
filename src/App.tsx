@@ -637,6 +637,7 @@ function App() {
   }
   routeToTab['/fast'] = 'Overview'
   const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).filter(([path]) => path !== '/fast').map(([path, tab]) => [tab, path]))
+  routeToTab['/news/'] = 'News'
   const [activeTab, setActiveTab] = useState(() => routeToTab[stripLocalePrefix(window.location.pathname)] ?? 'Overview')
 
   const [showChristmasGreeting, setShowChristmasGreeting] = useState(false)
