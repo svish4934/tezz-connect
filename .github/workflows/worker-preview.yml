@@ -284,6 +284,10 @@ jobs:
             rm -f "$headers_file" "$body_file"
           done
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
+      - name: Run complete production smoke suite against isolated preview
+        env:
+          TEZZ_BASE_URL: ${{ steps.preview.outputs.url }}
+        run: npm run smoke:production
       - name: Verify backlink admin assets require an authenticated session
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
