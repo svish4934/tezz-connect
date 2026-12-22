@@ -28,9 +28,12 @@ function attr(tag, name) {
   return (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim()
 }
 function getMainBody(html) {
-  const match = html.match(/<article\b[^>]*class=["'][^"']*tb-article-body[^"']*["'][^>]*>([\s\S]*?)<\/article>/i)
-  if (match) return match[1]
-  return (html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) ?? [null, ''])[1]
+  const styledArticle = html.match(/<article\\b[^>]*class=["'][^"']*tb-article-body[^"']*["'][^>]*>([\\s\\S]*?)<\\/article>/i)
+  if (styledArticle) return styledArticle[1]
+  // Some older and technical articles use a plain <article> without the Blog theme class.
+  const plainArticle = html.match(/<article\\b[^>]*>([\\s\\S]*?)<\\/article>/i)
+  if (plainArticle) return plainArticle[1]
+  return (html.match(/<main\\b[^>]*>([\\s\\S]*?)<\\/main>/i) ?? [null, ''])[1]
 }
 function normaliseParagraph(value) {
   return stripTags(value).toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
