@@ -12,6 +12,7 @@ crons = ["17 3 * * *", "*/15 * * * *"]
 binding = "BENCHMARKS_DB"
 database_name = "tezz-connect-benchmarks"
 database_id = "4ba570ab-345a-4645-b987-7da0115201ac"
+preview_database_id = "e084a157-2fac-4aa7-9f63-a3ac1db80c18"
 migrations_dir = "./migrations"
 
 [assets]
