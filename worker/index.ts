@@ -29,12 +29,20 @@ type NewsItem = { id: string; title: string; summary: string; source_name: strin
 const NEWS_FEEDS = [
   "https://www.theverge.com/rss/index.xml",
   "https://techcrunch.com/feed/",
-  "https://feeds.arstechnica.com/arstechnica/technology-lab",
+  "https://feeds.arstechnica.com/arstechnica/index",
+  "https://www.engadget.com/rss.xml",
+  "https://www.wired.com/feed/rss",
+  "https://www.cnet.com/rss/news/",
+  "https://www.pcmag.com/feeds/news",
+  "https://www.tomshardware.com/feeds/all",
+  "https://www.androidauthority.com/feed/",
+  "https://9to5google.com/guides/rss/",
+  "https://feeds.macrumors.com/MacRumors-All",
+  "https://www.notebookcheck.net/News.152.100.html?&format=rss",
   "https://www.bleepingcomputer.com/feed/",
   "https://blog.cloudflare.com/rss/",
   "https://www.cisa.gov/cybersecurity-advisories/all.xml",
 ]
-const NEWS_TERMS = /\b(internet|broadband|fiber|fibre|5g|6g|telecom|telecommunications|cyber.?security|data breach|network|outage|router|wi-?fi|wireless|satellite|starlink|cloudflare|dns|ipv6|undersea cable|submarine cable|data cent(er|re)|cloud infrastructure|mobile network|internet service provider)\b/i
 function decodeNewsEntities(value: string): string {
   return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (match, entity: string) => {
     const key = entity.toLowerCase()
@@ -57,13 +65,18 @@ function xmlNewsField(block: string, name: string): string {
 }
 function classifyNews(value: string): string {
   const text = value.toLowerCase()
+  if (/smartphone|iphone|android phone|pixel phone|galaxy phone|mobile handset|tablet|ipad|wearable|smartwatch/.test(text)) return "Phones & Tablets"
+  if (/laptop|notebook|chromebook|desktop pc|gaming pc|mini pc|macbook/.test(text)) return "PCs & Laptops"
+  if (/gpu|cpu|processor|graphics card|motherboard|ram|ssd|semiconductor|chipmaker|chipset/.test(text)) return "PC Hardware & Chips"
+  if (/headphone|earbud|smart tv|television|camera|monitor|keyboard|mouse|gadget|consumer electronics/.test(text)) return "Gadgets & Electronics"
   if (/cyber|ransomware|malware|phishing|breach|vulnerability|cisa|security/.test(text)) return "Cybersecurity"
-  if (/5g|6g|telecom|mobile network|carrier|spectrum|broadband|fiber|fibre|isp/.test(text)) return "Telecom & Broadband"
-  if (/satellite|starlink|space internet/.test(text)) return "Satellite Internet"
-  if (/outage|downtime|disruption|service down/.test(text)) return "Internet Outages"
-  if (/wi-?fi|router|wireless|mesh network/.test(text)) return "Wi-Fi & Networking"
-  if (/artificial intelligence|\bai\b|cloud|data cent(er|re)|edge computing/.test(text)) return "AI & Infrastructure"
-  return "Internet & Technology"
+  if (/5g|6g|telecom|mobile network|carrier|spectrum|broadband|fiber|fibre|isp|satellite internet|starlink|wi-?fi|router|wireless|network|internet outage/.test(text)) return "Internet & Connectivity"
+  if (/artificial intelligence|\bai\b|machine learning|large language model|robot|automation/.test(text)) return "AI & Robotics"
+  if (/game|gaming|playstation|xbox|nintendo|steam deck/.test(text)) return "Gaming"
+  if (/app |apps |software|windows|macos|linux|android|ios|operating system|browser|open source/.test(text)) return "Software & Apps"
+  if (/electric vehicle|\bev\b|autonomous driving|self-driving|battery technology/.test(text)) return "Automotive Technology"
+  if (/spacecraft|rocket|satellite launch| nasa |spacex|space technology/.test(text)) return "Space Technology"
+  return "General Technology"
 }
 function sourceNameFromUrl(value: string): string {
   try { return new URL(value).hostname.replace(/^www\./, "") } catch { return "Publisher" }
@@ -91,7 +104,6 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
     if (!title || !/^https:\/\//i.test(articleUrl) || !Number.isFinite(published.getTime())) continue
     const age = Date.now() - published.getTime()
     if (age < -30 * 60 * 1000 || age > 72 * 60 * 60 * 1000) continue
-    if (!NEWS_TERMS.test(title + " " + summary)) continue
     const id = await newsId(articleUrl)
     const result = await env.BENCHMARKS_DB.prepare("INSERT OR IGNORE INTO news_items (id,title,summary,source_name,article_url,published_at,category,fetched_at) VALUES (?,?,?,?,?,?,?,?)")
       .bind(id, title.slice(0, 240), summary.slice(0, 360), sourceNameFromUrl(feedUrl), articleUrl.slice(0, 2048), published.toISOString(), classifyNews(title + " " + summary), new Date().toISOString()).run() as { meta?: { changes?: number } }
