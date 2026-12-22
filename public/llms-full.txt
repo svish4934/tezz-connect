@@ -167,3 +167,10 @@ TEZZ CONNECT is a free browser-based internet speed and connection performance t
 - [Blog XML sitemap](https://tezzconnect.online/blog/sitemap.xml)
 - [Robots policy](https://tezzconnect.online/robots.txt)
 - [About and privacy](https://tezzconnect.online/about)
+
+
+## Recovered technical guides
+- [What Is a CDN? How Content Delivery Networks Make Websites Faster](https://tezzconnect.online/blog/what-is-a-cdn-how-content-delivery-networks-work/): Learn how content delivery networks work, including edge servers, points of presence, cache hits and misses, origin shielding, cache invalidation, anycast routing and CDN security.
+- [HTTP/3 Explained: How QUIC Makes Web Connections Work](https://tezzconnect.online/blog/http-3-explained-quic-how-it-works/): Understand HTTP/3, QUIC, TLS 1.3, multiplexed streams, connection migration, packet loss, UDP and why the latest web protocol does not make every connection faster.
+- [What Is an Internet Exchange Point (IXP)? How Networks Connect and Exchange Traffic](https://tezzconnect.online/blog/what-is-internet-exchange-point-ixp/): Learn what an Internet Exchange Point does, how peering and transit work, why route servers matter, and how local interconnection can improve internet performance, cost and resilience.
+- [Internet Latency, Ping and Jitter Explained: What Makes a Connection Feel Slow?](https://tezzconnect.online/blog/internet-latency-ping-jitter-explained/): Understand internet latency, ping, jitter and packet loss, how they affect gaming, calls and browsing, how to measure them, and what you can do to improve connection responsiveness.
