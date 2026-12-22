@@ -25,6 +25,89 @@ interface Env {
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
 
+type NewsItem = { id: string; title: string; summary: string; source_name: string; article_url: string; published_at: string; category: string }
+const NEWS_FEEDS = [
+  "https://www.theverge.com/rss/index.xml",
+  "https://techcrunch.com/feed/",
+  "https://feeds.arstechnica.com/arstechnica/technology-lab",
+  "https://www.bleepingcomputer.com/feed/",
+  "https://blog.cloudflare.com/rss/",
+  "https://www.cisa.gov/news-events/cybersecurity-advisories.xml",
+]
+const NEWS_TERMS = /\b(internet|broadband|fiber|fibre|5g|6g|telecom|telecommunications|cyber.?security|data breach|network|outage|router|wi-?fi|wireless|satellite|starlink|cloudflare|dns|ipv6|undersea cable|submarine cable|data cent(er|re)|cloud infrastructure|mobile network|internet service provider)\b/i
+function decodeNewsEntities(value: string): string {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (match, entity: string) => {
+    const key = entity.toLowerCase()
+    if (key === "amp") return "&"
+    if (key === "lt") return "<"
+    if (key === "gt") return ">"
+    if (key === "quot") return '"'
+    if (key === "apos") return "'"
+    if (key === "nbsp") return " "
+    const code = key.startsWith("#x") ? parseInt(key.slice(2), 16) : Number(key.slice(1))
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match
+  })
+}
+function cleanNewsText(value: string): string {
+  return decodeNewsEntities(value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 500)
+}
+function xmlNewsField(block: string, name: string): string {
+  const match = block.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + "\\s*>", "i"))
+  return match?.[1] ?? ""
+}
+function classifyNews(value: string): string {
+  const text = value.toLowerCase()
+  if (/cyber|ransomware|malware|phishing|breach|vulnerability|cisa|security/.test(text)) return "Cybersecurity"
+  if (/5g|6g|telecom|mobile network|carrier|spectrum|broadband|fiber|fibre|isp/.test(text)) return "Telecom & Broadband"
+  if (/satellite|starlink|space internet/.test(text)) return "Satellite Internet"
+  if (/outage|downtime|disruption|service down/.test(text)) return "Internet Outages"
+  if (/wi-?fi|router|wireless|mesh network/.test(text)) return "Wi-Fi & Networking"
+  if (/artificial intelligence|\bai\b|cloud|data cent(er|re)|edge computing/.test(text)) return "AI & Infrastructure"
+  return "Internet & Technology"
+}
+function sourceNameFromUrl(value: string): string {
+  try { return new URL(value).hostname.replace(/^www\./, "") } catch { return "Publisher" }
+}
+async function newsId(value: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))
+  return Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("")
+}
+async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
+  const response = await fetch(feedUrl, { headers: { "User-Agent": "TEZZ-CONNECT-NewsBot/1.0 (+https://tezzconnect.online/news)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(12000) })
+  if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
+  const xml = await response.text()
+  if (xml.length > 2_000_000) throw new Error("Feed exceeded the 2 MB safety limit")
+  const rss = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(match => match[0])
+  const entries = rss.length ? rss : [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(match => match[0])
+  let inserted = 0
+  for (const block of entries.slice(0, 80)) {
+    const title = cleanNewsText(xmlNewsField(block, "title"))
+    const summary = cleanNewsText(xmlNewsField(block, "description") || xmlNewsField(block, "summary") || xmlNewsField(block, "content"))
+    const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i)
+    const rawLink = xmlNewsField(block, "link") || linkTag?.[1] || xmlNewsField(block, "guid")
+    const articleUrl = decodeNewsEntities(rawLink.replace(/<!\[CDATA\[|\]\]>/g, "").trim())
+    const rawDate = xmlNewsField(block, "pubDate") || xmlNewsField(block, "published") || xmlNewsField(block, "updated") || xmlNewsField(block, "dc:date")
+    const published = new Date(cleanNewsText(rawDate))
+    if (!title || !/^https:\/\//i.test(articleUrl) || !Number.isFinite(published.getTime())) continue
+    const age = Date.now() - published.getTime()
+    if (age < -30 * 60 * 1000 || age > 72 * 60 * 60 * 1000) continue
+    if (!NEWS_TERMS.test(title + " " + summary)) continue
+    const id = await newsId(articleUrl)
+    const result = await env.BENCHMARKS_DB.prepare("INSERT OR IGNORE INTO news_items (id,title,summary,source_name,article_url,published_at,category,fetched_at) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(id, title.slice(0, 240), summary.slice(0, 360), sourceNameFromUrl(feedUrl), articleUrl.slice(0, 2048), published.toISOString(), classifyNews(title + " " + summary), new Date().toISOString()).run() as { meta?: { changes?: number } }
+    if (result.meta?.changes) inserted += result.meta.changes
+  }
+  return inserted
+}
+async function runNewsRefresh(env: Env): Promise<void> {
+  const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
+  const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
+  const failed = results.filter(result => result.status === "rejected").length
+  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed }))
+  await env.BENCHMARKS_DB.prepare("DELETE FROM news_items WHERE published_at < ?").bind(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()).run()
+}
+
+
 function json(message: string, status = 200) {
   return new Response(JSON.stringify({ ok: status < 400, message }), {
     status,
@@ -456,6 +539,27 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
     }
 
 
+    if (pathname === "/api/v1/news") {
+      if (request.method !== "GET" && request.method !== "HEAD") return json("Method not allowed", 405)
+      try {
+        const category = (url.searchParams.get("category") ?? "").trim().slice(0, 40)
+        const requestedLimit = Number(url.searchParams.get("limit") ?? 60)
+        const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(100, Math.floor(requestedLimit))) : 60
+        const since = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString()
+        const rows = category && category !== "All"
+          ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,published_at,category FROM news_items WHERE category=? AND published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
+          : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,published_at,category FROM news_items WHERE published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
+        const latest = await env.BENCHMARKS_DB.prepare("SELECT MAX(fetched_at) AS updated_at FROM news_items").all<{updated_at:string|null}>()
+        return new Response(JSON.stringify({ ok: true, items: rows.results, updatedAt: latest.results[0]?.updated_at ?? null, refreshIntervalSeconds: 60 }), {
+          status: 200,
+          headers: { ...noStore, "Cache-Control": "public, max-age=60, stale-while-revalidate=120", "Content-Type": "application/json; charset=utf-8", "X-API-Version": "v1" },
+        })
+      } catch (error) {
+        console.error(JSON.stringify({ event: "news_api_error", error: error instanceof Error ? error.message : "unknown" }))
+        return json("Live news is temporarily unavailable.", 503)
+      }
+    }
+
     if (pathname === "/api/v1/network/public-ip") {
       if (request.method !== "GET" && request.method !== "HEAD") return json("Method not allowed", 405)
       const address = request.headers.get("CF-Connecting-IP")
@@ -833,6 +937,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       "/internet-doctor",
       "/tools",
       "/global-network",
+      "/news",
       "/history",
       "/report",
       "/fast",
@@ -1284,12 +1389,14 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
 }
 
 export default {
-  async scheduled(_controller: ScheduledController, env: Env, _context: ExecutionContext): Promise<void> {
-    // Keep only 30 days of hourly aggregates. No raw per-test records exist.
+  async scheduled(controller: ScheduledController, env: Env, _context: ExecutionContext): Promise<void> {
+    // The 15-minute trigger refreshes headlines. Only the existing daily trigger
+    // performs benchmark retention and backlink discovery.
+    await runNewsRefresh(env)
+    if (controller.cron !== "17 3 * * *") return
     await env.BENCHMARKS_DB.prepare(
       "DELETE FROM benchmark_hourly WHERE bucket_start < ?"
     ).bind(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).run()
-    // The backlink engine is opt-in and remains inert until its discovery feed is configured.
     try {
       const result = await runBacklinkEngineDaily(env)
       if (result.enabled) console.log(JSON.stringify({ event: "backlink_engine_daily", ...result }))
