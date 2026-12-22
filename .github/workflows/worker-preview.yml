@@ -35,7 +35,7 @@ jobs:
           const expected = [
             ['broadband-isp-insights', 4, 'what-to-check-before-buying-broadband-plan'],
             ['internet-in-everyday-life', 6, 'video-calls-lag-good-internet-speed'],
-            ['internet-problems-fixes', 6, 'strong-wifi-signal-slow-internet'],
+            ['internet-problems-fixes', 7, 'what-is-cgnat'],
             ['internet-speed-performance', 1, 'different-speed-test-results'],
             ['internet-technology-updates', 58, 'what-is-web-application-firewall-waf']
           ];
