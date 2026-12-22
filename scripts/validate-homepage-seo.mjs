@@ -55,4 +55,5 @@ assert.ok(worker.includes(`description: "${homepageDescription}",`), 'Worker cra
 assert.ok(worker.includes('<h1>Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency</h1>'), 'Crawler homepage H1 must match the visible React homepage H1')
 assert.ok(worker.includes('TEZZ CONNECT is an online internet speed test that measures download speed, upload speed, HTTP latency and response variation.'), 'Crawler hero description must match the visible homepage hero')
 assert.doesNotMatch(worker.match(/const isCrawler = \/([^;]+)\//)?.[1] ?? '', /HeadlessChrome|Lighthouse|PageSpeed/i, 'Browser audit user agents must not be classified as search crawlers')
-\nconsole.log('English homepage SEO, crawler/browser parity and measurement-accuracy checks passed.')
+
+console.log('English homepage SEO, crawler/browser parity and measurement-accuracy checks passed.')
