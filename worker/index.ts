@@ -558,6 +558,19 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         const requestedLimit = Number(url.searchParams.get("limit") ?? 60)
         const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(100, Math.floor(requestedLimit))) : 60
         const since = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString()
+        // Preview deployments do not execute Cron Triggers. Bootstrap an empty
+        // feed on its first API request, with a D1-backed 10-minute lock so
+        // concurrent visitors cannot fan out duplicate publisher requests.
+        const count = await env.BENCHMARKS_DB.prepare("SELECT COUNT(*) AS total FROM news_items WHERE published_at >= ?").bind(since).all<{total:number}>()
+        if ((count.results[0]?.total ?? 0) === 0) {
+          const now = new Date().toISOString()
+          const lock = await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at WHERE news_feed_state.last_attempt_at < ? RETURNING id")
+            .bind(now, new Date(Date.now() - 10 * 60 * 1000).toISOString()).all<{id:number}>()
+          if (lock.results.length) {
+            try { await runNewsRefresh(env) }
+            catch (error) { console.error(JSON.stringify({ event: "news_bootstrap_error", error: error instanceof Error ? error.message : "unknown" })) }
+          }
+        }
         const rows = category && category !== "All"
           ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,published_at,category FROM news_items WHERE category=? AND published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
           : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,published_at,category FROM news_items WHERE published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
