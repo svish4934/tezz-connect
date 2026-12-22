@@ -39,16 +39,28 @@
             "logo": "https://tezzconnect.online/tezz-connect-logo.webp",
             "description": "TEZZ CONNECT offers a free browser-based internet speed test and practical tools for understanding download, upload, HTTP response time, Wi-Fi and connection stability.",
             "email": "support@tezzconnect.online",
-            "knowsAbout": ["Internet performance measurement", "Download and upload throughput", "HTTP response time", "Wi-Fi", "Home networking", "Internet troubleshooting"]
+            "knowsAbout": [
+              "Internet performance measurement",
+              "Download and upload throughput",
+              "HTTP response time",
+              "Wi-Fi",
+              "Home networking",
+              "Internet troubleshooting"
+            ]
           },
           {
             "@type": "WebSite",
             "@id": "https://tezzconnect.online/#website",
             "url": "https://tezzconnect.online/",
             "name": "TEZZ CONNECT",
-            "alternateName": ["TEZZ CONNECT Internet Speed Test", "tezzconnect.online"],
+            "alternateName": [
+              "TEZZ CONNECT Internet Speed Test",
+              "tezzconnect.online"
+            ],
             "description": "Test your internet speed with TEZZ CONNECT. Measure download, upload, ping and connection stability, with practical tips for better Wi-Fi, broadband and mobile data.",
-            "publisher": { "@id": "https://tezzconnect.online/#organization" },
+            "publisher": {
+              "@id": "https://tezzconnect.online/#organization"
+            },
             "inLanguage": "en"
           },
           {
@@ -59,7 +71,9 @@
             "applicationCategory": "UtilitiesApplication",
             "operatingSystem": "Any",
             "isAccessibleForFree": true,
-            "publisher": { "@id": "https://tezzconnect.online/#organization" },
+            "publisher": {
+              "@id": "https://tezzconnect.online/#organization"
+            },
             "description": "Free browser-based internet speed test measuring download and upload throughput and browser-based HTTP response timing to TEZZ CONNECT network endpoints."
           },
           {
@@ -68,33 +82,43 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "What does an internet speed test measure?",
-                "acceptedAnswer": { "@type": "Answer", "text": "An internet speed test estimates how quickly data moves between your device and a test endpoint. Download measures data received, upload measures data sent, and response-time checks show how quickly that endpoint responds." }
+                "name": "Why is my Wi-Fi speed different from the speed in my ISP plan?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Your provider's advertised plan speed is generally the capacity of the broadband service under stated conditions; the speed reaching a phone or laptop over Wi-Fi can be lower. Walls, distance from the router, neighbouring wireless networks, interference, older devices, crowded Wi-Fi channels and other people using the connection all affect the result. The router, Ethernet cable, device processor and test server route can also become limiting factors. For a useful comparison, pause large downloads, move close to the router, connect one device and run several tests. If possible, compare a wired Ethernet result with Wi-Fi. Contact your provider with repeat results if a wired test remains consistently below the plan's stated performance."
+                }
               },
               {
                 "@type": "Question",
-                "name": "Why is my internet slow when the speed test looks good?",
-                "acceptedAnswer": { "@type": "Answer", "text": "A good result to one test endpoint does not guarantee that every app or website will feel fast. Wi-Fi interference, device limits, busy networks, upload activity and the route to a particular service can all affect the experience." }
+                "name": "What ping is ideal for gaming or video calls?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "For many interactive games, latency below about 20–30 ms is excellent, 30–60 ms is often comfortable, and above 100 ms may feel noticeably delayed; the game server's location and route matter just as much as the number. Video calls are often workable at higher latency, but stable timing is important for natural conversation. These are practical guidelines, not guarantees or universal pass/fail thresholds. Tezz measures browser HTTP response time to its own edge, not ICMP ping to a game or meeting server, so use it as one indicator and check the service you actually use when diagnosing a problem."
+                }
               },
               {
                 "@type": "Question",
-                "name": "What is the difference between download and upload speed?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Download speed describes how quickly your device receives data. Upload speed describes how quickly it sends data." }
+                "name": "What causes high jitter or inconsistent response times?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Jitter means response timing changes between samples. Common causes include weak or congested Wi-Fi, interference from nearby networks or household devices, several users streaming or uploading at once, overloaded routers, busy ISP networks and changing routes to a destination. A single average can hide these spikes. Try testing near the router, using Ethernet, pausing background transfers and repeating the test at different times. Tezz reports variation between consecutive HTTP timing samples to its edge; it is not a packet-level jitter or packet-loss measurement."
+                }
               },
               {
                 "@type": "Question",
-                "name": "Is TEZZ CONNECT latency the same as a traditional ping test?",
-                "acceptedAnswer": { "@type": "Answer", "text": "No. TEZZ CONNECT measures browser HTTP request-and-response time to its own network edge. It does not send ICMP ping packets and does not measure the complete route to your ISP, a game server or every website." }
+                "name": "How can I improve my broadband speed?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Restart your modem and router if the connection has become unusually slow, place the router in an open and central position, keep it away from enclosed cabinets and sources of interference, and use the 5 GHz or 6 GHz Wi-Fi band when your device is nearby and supports it. Update router firmware, secure your Wi-Fi, disconnect devices you do not recognise and pause large cloud backups or downloads while testing. For fixed devices, Ethernet is usually more consistent than Wi-Fi. If several wired tests at different times remain below the service you pay for, share the results and timestamps with your internet provider."
+                }
               },
               {
                 "@type": "Question",
-                "name": "Can an internet speed test measure my Wi-Fi signal strength?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Not directly. Standard browser APIs do not provide a webpage with the router's Wi-Fi radio signal strength. You can compare test results in different locations, then use Wi-Fi troubleshooting guidance to investigate possible coverage or interference issues." }
-              },
-              {
-                "@type": "Question",
-                "name": "Why do I get different results each time I test?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Results are snapshots. Device activity, Wi-Fi conditions, other users, network congestion, routing and test-endpoint conditions can change between runs. Compare tests taken under similar conditions to look for a pattern." }
+                "name": "How does the Tezz internet speed test work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "When you start a test, your browser requests data from TEZZ CONNECT's first-party network endpoints and measures the transfer rate. It sends a bounded upload payload and measures how quickly the endpoint confirms it. The test also records several browser HTTP request-and-response times and calculates their median and the average difference between consecutive samples. These values are displayed as download, upload, latency and response variation. The test does not install software, does not run an ICMP ping, and does not measure every route on the internet. Results reflect your device, browser, local network, provider routing and current endpoint conditions."
+                }
               }
             ]
           }
