@@ -45,4 +45,14 @@ assert.ok(app.includes('/measurement-methodology/'), 'Homepage must link to the 
 assert.ok(sitemap.includes('https://tezzconnect.online/measurement-methodology/'), 'Methodology page must be discoverable in the sitemap')
 
 
-console.log('English homepage SEO, FAQ parity and measurement-accuracy checks passed.')
+
+// The crawler fallback must describe the same homepage proposition as the visible React hero.
+// Lighthouse/PageSpeed user agents are browser audits and must not enter the crawler branch.
+const homepageTitle = html.match(/<title>([^<]+)<\\/title>/)?.[1] ?? ''
+const homepageDescription = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? ''
+assert.ok(worker.includes(`title: "${homepageTitle}",`), 'Worker crawler title must match the visible homepage title')
+assert.ok(worker.includes(`description: "${homepageDescription}",`), 'Worker crawler description must match the initial homepage description')
+assert.ok(worker.includes('<h1>Internet <em>Speed Test</em> – Check Download, Upload &amp; Latency</h1>'), 'Crawler homepage H1 must match the visible React homepage H1')
+assert.ok(worker.includes('TEZZ CONNECT is an online internet speed test that measures download speed, upload speed, HTTP latency and response variation.'), 'Crawler hero description must match the visible homepage hero')
+assert.doesNotMatch(worker.match(/const isCrawler = \/([^;]+)\//)?.[1] ?? '', /HeadlessChrome|Lighthouse|PageSpeed/i, 'Browser audit user agents must not be classified as search crawlers')
+\nconsole.log('English homepage SEO, crawler/browser parity and measurement-accuracy checks passed.')
