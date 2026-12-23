@@ -7006,71 +7006,38 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 }
 
 
-/* Metric-card readability: enlarge the icon and readout, and vertically
-   center the icon/text group within each existing card. Keep card colours,
-   dimensions, sparklines, and the two-column mobile layout unchanged. */
+/* Restore metric-card readability without changing card dimensions,
+   spacing, palette, sparkline placement or the two-column mobile layout. */
 .tezz-main .tezz-hero .tezz-stat{
   align-items:center!important;
-  grid-template-columns:64px minmax(0,1fr)!important;
-  column-gap:18px!important;
+  grid-template-columns:52px minmax(0,1fr)!important;
+  column-gap:12px!important;
 }
 .tezz-main .tezz-hero .tezz-stat .tezz-stat-icon{
-  width:64px!important;
-  height:64px!important;
-  border-radius:16px!important;
+  width:52px!important;
+  height:52px!important;
+  border-radius:14px!important;
   align-self:center!important;
 }
 .tezz-main .tezz-hero .tezz-stat .tezz-stat-icon svg{
-  width:32px!important;
-  height:32px!important;
-  flex:0 0 32px!important;
+  width:27px!important;
+  height:27px!important;
+  flex:0 0 27px!important;
 }
 .tezz-main .tezz-hero .tezz-stat>span{
   align-self:center!important;
-  font-size:clamp(16px,1.5vw,20px)!important;
+  font-size:clamp(14px,4vw,17px)!important;
   line-height:1.2!important;
 }
 .tezz-main .tezz-hero .tezz-stat>strong{
   align-self:center!important;
-  font-size:clamp(21px,2vw,27px)!important;
-  line-height:1.25!important;
-}
-.tezz-main .tezz-hero .tezz-stat>strong small{
-  font-size:.62em!important;
-}
-@media(max-width:767px){
-  .tezz-main .tezz-hero .tezz-stat{
-    grid-template-columns:52px minmax(0,1fr)!important;
-    column-gap:12px!important;
-    align-items:center!important;
-  }
-  .tezz-main .tezz-hero .tezz-stat .tezz-stat-icon{
-    width:52px!important;
-    height:52px!important;
-    border-radius:14px!important;
-  }
-  .tezz-main .tezz-hero .tezz-stat .tezz-stat-icon svg{
-    width:27px!important;
-    height:27px!important;
-    flex-basis:27px!important;
-  }
-  .tezz-main .tezz-hero .tezz-stat>span{
-    font-size:clamp(14px,4vw,17px)!important;
-  }
-  .tezz-main .tezz-hero .tezz-stat>strong{
-    font-size:clamp(18px,5vw,23px)!important;
-  }
-}
-
-
-/* Keep speed units fully visible in the enlarged metric cards. */
-.tezz-main .tezz-hero .tezz-stat>strong{
   display:flex!important;
   align-items:baseline!important;
   flex-wrap:nowrap!important;
   white-space:nowrap!important;
-  gap:.38em!important;
-  font-size:clamp(18px,1.7vw,23px)!important;
+  gap:.32em!important;
+  font-size:clamp(17px,4.4vw,21px)!important;
+  line-height:1.25!important;
   letter-spacing:-.035em!important;
 }
 .tezz-main .tezz-hero .tezz-stat>strong small{
@@ -7080,9 +7047,74 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   letter-spacing:0!important;
   white-space:nowrap!important;
 }
-@media(max-width:767px){
-  .tezz-main .tezz-hero .tezz-stat>strong{
-    font-size:clamp(17px,4.4vw,21px)!important;
-    gap:.32em!important;
-  }
+
+
+/* Reference-match depth pass: shadows and surface highlights only.
+   Preserve existing dimensions, positions, typography, colours and behaviour. */
+.tezz-main .tezz-hero .signature-live-meter{
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.98),
+    inset 0 -2px 0 rgba(24,24,27,.045),
+    0 2px 0 rgba(24,24,27,.08),
+    0 5px 0 rgba(24,24,27,.055),
+    0 10px 0 rgba(24,24,27,.035),
+    0 18px 26px rgba(24,24,27,.14),
+    0 28px 38px rgba(24,24,27,.06)!important;
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-gauge-wrap{
+  filter:drop-shadow(0 4px 3px rgba(24,24,27,.12));
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-gauge-wrap svg{
+  filter:drop-shadow(0 3px 2px rgba(24,24,27,.19))
+         drop-shadow(0 7px 5px rgba(24,24,27,.10));
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-digital-reading{
+  text-shadow:0 1px 0 rgba(255,255,255,.9),0 3px 5px rgba(24,24,27,.10);
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-meter-scale-track{
+  box-shadow:
+    inset 0 2px 4px rgba(24,24,27,.12),
+    inset 0 1px 0 rgba(255,255,255,.98),
+    0 2px 0 rgba(24,24,27,.06),
+    0 4px 8px rgba(24,24,27,.08)!important;
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-throughput-chart{
+  box-shadow:
+    inset 0 3px 6px rgba(24,24,27,.10),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 2px 0 rgba(255,255,255,.9),
+    0 5px 10px rgba(24,24,27,.08)!important;
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-throughput-chart svg{
+  filter:drop-shadow(0 2px 1px rgba(24,24,27,.18));
+}
+.tezz-main .tezz-hero .tezz-digital-start{
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.38),
+    inset 0 -2px 0 rgba(120,35,35,.12),
+    0 2px 0 rgba(120,35,35,.20),
+    0 5px 0 rgba(120,35,35,.13),
+    0 9px 0 rgba(120,35,35,.07),
+    0 15px 21px rgba(24,24,27,.18)!important;
+}
+.tezz-main .tezz-hero .tezz-stat{
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 rgba(24,24,27,.035),
+    0 2px 0 rgba(24,24,27,.075),
+    0 5px 0 rgba(24,24,27,.045),
+    0 9px 0 rgba(24,24,27,.025),
+    0 14px 18px rgba(24,24,27,.12)!important;
+}
+.tezz-main .tezz-hero .tezz-stat .tezz-stat-icon{
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,.95),
+    inset 0 -2px 2px rgba(24,24,27,.07),
+    0 2px 0 rgba(24,24,27,.11),
+    0 4px 0 rgba(24,24,27,.07),
+    0 7px 0 rgba(24,24,27,.04),
+    0 12px 15px rgba(24,24,27,.15)!important;
+}
+.tezz-main .tezz-hero .tezz-stat .tezz-stat-icon svg{
+  filter:drop-shadow(0 1px 1px rgba(24,24,27,.16));
 }
