@@ -106,8 +106,9 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
     const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i)
     const rawLink = xmlNewsField(block, "link") || linkTag?.[1] || xmlNewsField(block, "guid")
     const articleUrl = decodeNewsEntities(rawLink.replace(/<!\\[CDATA\\[|\\]\\]>/g, "").trim())
-    const mediaImage = block.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["'](https:\/\/[^"']+)["'][^>]*>/i)
-    const htmlImage = (xmlNewsField(block, "description") || xmlNewsField(block, "content:encoded") || xmlNewsField(block, "summary")).match(/<img\b[^>]*src=["'](https:\/\/[^"']+)["']/i)
+    const mediaImage = block.match(/<(?:media:content|media:thumbnail|enclosure|image)\b[^>]*(?:url|href)=["'](https?:\/\/[^"']+)["'][^>]*>/i)
+    const htmlContent = [xmlNewsField(block, "description"), xmlNewsField(block, "content:encoded"), xmlNewsField(block, "summary")].join(" ")
+    const htmlImage = htmlContent.match(/<(?:img|source)\b[^>]*(?:src|srcset)=["'](https?:\/\/[^"' ,]+)[^"']*["']/i)
     const imageUrl = mediaImage?.[1] || htmlImage?.[1] || null
     const rawDate = xmlNewsField(block, "pubDate") || xmlNewsField(block, "published") || xmlNewsField(block, "updated") || xmlNewsField(block, "dc:date")
     const published = new Date(cleanNewsText(rawDate))
@@ -122,11 +123,38 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   }
   return inserted
 }
+async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | null> {
+  try {
+    if (!/^https:\/\//i.test(articleUrl)) return null
+    const response = await fetch(articleUrl, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; TEZZ-CONNECT-NewsBot/1.0; +https://tezzconnect.online/news)", "Accept": "text/html" },
+      signal: AbortSignal.timeout(6500),
+    })
+    if (!response.ok) return null
+    const html = (await response.text()).slice(0, 350_000)
+    const tags = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0])
+    for (const tag of tags) {
+      const property = tag.match(/(?:property|name)=["'](?:og:image|twitter:image|twitter:image:src)["']/i)
+      if (!property) continue
+      const content = tag.match(/content=["'](https?:\/\/[^"']+)["']/i)
+      if (content?.[1]) return decodeNewsEntities(content[1]).slice(0, 2048)
+    }
+    return null
+  } catch {
+    return null
+  }
+}
 async function runNewsRefresh(env: Env): Promise<void> {
   const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
   const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
   const failed = results.filter(result => result.status === "rejected").length
-  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed }))
+  // A small bounded fallback enriches recent feed entries when publishers omit RSS thumbnails.
+  const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 8").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
+  await Promise.allSettled(missingImages.results.map(async item => {
+    const imageUrl = await fetchNewsOpenGraphImage(item.article_url)
+    if (imageUrl) await env.BENCHMARKS_DB.prepare("UPDATE news_items SET image_url=? WHERE id=? AND image_url IS NULL").bind(imageUrl, item.id).run()
+  }))
+  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, imageFallbacksAttempted: missingImages.results.length }))
   await env.BENCHMARKS_DB.prepare("DELETE FROM news_items WHERE published_at < ?").bind(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()).run()
 }
 
@@ -582,7 +610,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
             catch (error) { console.error(JSON.stringify({ event: "news_bootstrap_error", error: error instanceof Error ? error.message : "unknown" })) }
           }
         }
-        const relevantNewsFilter = " AND lower(title || ' ' || summary) NOT LIKE '%wordle%' AND lower(title || ' ' || summary) NOT LIKE '%strands hint%' AND lower(title || ' ' || summary) NOT LIKE '%nyt strands%' AND lower(title || ' ' || summary) NOT LIKE '%connections hint%' AND lower(title || ' ' || summary) NOT LIKE '%nyt connections%' AND lower(title || ' ' || summary) NOT LIKE '%crossword clue%' AND lower(title || ' ' || summary) NOT LIKE '%crossword answer%' AND lower(title || ' ' || summary) NOT LIKE '%spelling bee hint%' AND lower(title || ' ' || summary) NOT LIKE '%sudoku%' AND lower(title || ' ' || summary) NOT LIKE '%daily puzzle%'"
+        const relevantNewsFilter = " AND lower(title || ' ' || summary) NOT LIKE '%wordle%' AND lower(title || ' ' || summary) NOT LIKE '%strands%' AND lower(title || ' ' || summary) NOT LIKE '%connections hint%' AND lower(title || ' ' || summary) NOT LIKE '%crossword clue%' AND lower(title || ' ' || summary) NOT LIKE '%crossword answer%' AND lower(title || ' ' || summary) NOT LIKE '%spelling bee hint%' AND lower(title || ' ' || summary) NOT LIKE '%sudoku%' AND lower(title || ' ' || summary) NOT LIKE '%daily puzzle%'"
         const rows = category && category !== "All"
           ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE category=? AND published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
           : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
