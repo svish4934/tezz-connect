@@ -1435,7 +1435,7 @@ export default {
         "DELETE FROM benchmark_hourly WHERE bucket_start < ?"
       ).bind(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).run()
     }
-    if (controller.cron === "*/15 * * * *" || controller.cron === "17 3 * * *") {
+    if (controller.cron === "*/15 * * * *") {
       try {
         await runNewsRefresh(env)
       } catch (error) {
