@@ -120,7 +120,7 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
     if (age < -30 * 60 * 1000 || age > 72 * 60 * 60 * 1000) continue
     const id = await newsId(articleUrl)
     const safeImageUrl = imageUrl && /^https:\/\//i.test(imageUrl) ? imageUrl.slice(0, 2048) : null
-    const result = await env.BENCHMARKS_DB.prepare("INSERT INTO news_items (id,title,summary,source_name,article_url,image_url,published_at,category,fetched_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(article_url) DO UPDATE SET image_url=COALESCE(excluded.image_url,news_items.image_url)")
+    const result = await env.BENCHMARKS_DB.prepare("INSERT INTO news_items (id,title,summary,source_name,article_url,image_url,published_at,category,fetched_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(article_url) DO UPDATE SET image_url=COALESCE(excluded.image_url,news_items.image_url),fetched_at=excluded.fetched_at")
       .bind(id, title.slice(0, 240), summary.slice(0, 360), sourceNameFromUrl(feedUrl), articleUrl.slice(0, 2048), safeImageUrl, published.toISOString(), classifyNews(title + " " + summary), new Date().toISOString()).run() as { meta?: { changes?: number } }
     if (result.meta?.changes) inserted += result.meta.changes
   }
