@@ -7086,3 +7086,51 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
     gap:.32em!important;
   }
 }
+
+
+/* Approved deep-3D treatment: buttons and icon tiles only.
+   Preserve the existing palette, dimensions, layout and interactions. */
+.run-button,.tezz-digital-start,.tezz-start-button,.tezz-run-button,
+.doctor-run-test,.social-check-button,.report-copy{
+  position:relative;isolation:isolate;border-style:solid;
+  border-top-color:rgba(255,255,255,.72)!important;
+  box-shadow:0 2px 0 rgba(120,35,35,.16),0 5px 0 rgba(120,35,35,.08),0 9px 16px rgba(24,24,27,.13),inset 0 1px 0 rgba(255,255,255,.38)!important;
+  transform:translateY(0);transition:transform .18s ease,box-shadow .18s ease;
+}
+.run-button::before,.tezz-digital-start::before,.tezz-start-button::before,
+.tezz-run-button::before,.doctor-run-test::before,.social-check-button::before,.report-copy::before{
+  content:"";position:absolute;inset:1px 1px auto;height:45%;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0));
+  pointer-events:none;z-index:-1;
+}
+.run-button:hover,.tezz-digital-start:hover,.tezz-start-button:hover,
+.tezz-run-button:hover,.doctor-run-test:hover,.social-check-button:hover,.report-copy:hover{
+  transform:translateY(-2px);
+  box-shadow:0 3px 0 rgba(120,35,35,.16),0 7px 0 rgba(120,35,35,.07),0 13px 20px rgba(24,24,27,.16),inset 0 1px 0 rgba(255,255,255,.42)!important;
+}
+.run-button:active,.tezz-digital-start:active,.tezz-start-button:active,
+.tezz-run-button:active,.doctor-run-test:active,.social-check-button:active,.report-copy:active{
+  transform:translateY(2px);
+  box-shadow:0 1px 0 rgba(120,35,35,.12),0 2px 5px rgba(24,24,27,.12),inset 0 2px 4px rgba(24,24,27,.12)!important;
+}
+.metric-icon,.card-icon,.tezz-stat-icon,.tezz-feature-icon,
+.tezz-card-icon,.tezz-tool-icon,.tezz-info-icon,.knowledge-hub-icon,.usage-insight-icon{
+  position:relative;border-style:solid;border-top-color:rgba(255,255,255,.9)!important;
+  box-shadow:0 2px 0 rgba(24,24,27,.06),0 5px 10px rgba(24,24,27,.09),inset 0 1px 0 rgba(255,255,255,.72)!important;
+  transform:translateY(0);transition:transform .18s ease,box-shadow .18s ease;
+}
+.metric-icon::after,.card-icon::after,.tezz-stat-icon::after,.tezz-feature-icon::after,
+.tezz-card-icon::after,.tezz-tool-icon::after,.tezz-info-icon::after,.knowledge-hub-icon::after,.usage-insight-icon::after{
+  content:"";position:absolute;inset:2px 3px auto;height:35%;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none;
+}
+.metric:hover .metric-icon,.info-card:hover .card-icon,
+.tezz-feature-card:hover .tezz-feature-icon,.tezz-tool-card:hover .tezz-tool-icon,
+.knowledge-hub-card:hover .knowledge-hub-icon{
+  transform:translateY(-2px);
+  box-shadow:0 3px 0 rgba(24,24,27,.05),0 8px 14px rgba(24,24,27,.12),inset 0 1px 0 rgba(255,255,255,.78)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .run-button,.tezz-digital-start,.tezz-start-button,.tezz-run-button,.doctor-run-test,.social-check-button,.report-copy,
+  .metric-icon,.card-icon,.tezz-stat-icon,.tezz-feature-icon,.tezz-card-icon,.tezz-tool-icon,.tezz-info-icon,.knowledge-hub-icon,.usage-insight-icon{transition:none!important}
+}
