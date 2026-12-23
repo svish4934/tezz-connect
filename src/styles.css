@@ -7159,3 +7159,22 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .tezz-main .tezz-hero .tezz-stat .tezz-stat-icon svg{
   filter:drop-shadow(0 1px 1px rgba(24,24,27,.16));
 }
+
+
+/* Gauge-only depth pass. Existing SVG/CSS dial geometry, dimensions,
+   placement, colors and animation remain untouched. */
+.tezz-main .tezz-hero .signature-live-meter::before{
+  filter:drop-shadow(0 2px 1px rgba(24,24,27,.20))
+         drop-shadow(0 5px 4px rgba(24,24,27,.12))!important;
+}
+.tezz-main .tezz-hero .signature-live-meter::after{
+  filter:drop-shadow(0 3px 2px rgba(24,24,27,.24))
+         drop-shadow(0 7px 5px rgba(24,24,27,.14))!important;
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-gauge-wrap{
+  filter:drop-shadow(0 5px 5px rgba(24,24,27,.10))!important;
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-digital-reading strong{
+  text-shadow:0 1px 0 rgba(255,255,255,.96),
+              0 3px 5px rgba(24,24,27,.12)!important;
+}
