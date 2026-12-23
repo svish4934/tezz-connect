@@ -44,12 +44,12 @@
 <p>DNSSEC does not make the DNS answer secret. DNS records are generally still readable by parties who can observe the DNS exchange. The signatures establish authenticity and integrity; they do not provide confidentiality.</p></section>
 
 <section><h2>3. How the DNSSEC chain of trust works</h2>
-<p>A DNS name is organised in a hierarchy. At the top is the DNS root, below it are top-level domains such as .com or .in, and below those are individual registered domains and their subdomains. DNSSEC uses that hierarchy to connect a domain's signing key to a trust anchor that a resolver already trusts.</p>
+<p>A DNS name is organised in a hierarchy. At the top is the DNS root, below it are top-level domains such as .com or .in, and below those are individual registered domains and their subdomains. DNSSEC uses that hierarchy to connect a domain's signing key to a trust anchor (a starting public key that the resolver already trusts).</p>
 <ol>
 <li><strong>The root trust anchor:</strong> a validating resolver starts with a configured trust anchor for the DNS root. The root zone is signed, and its signatures can be checked using the trusted key material.</li>
-<li><strong>The parent points to the child:</strong> a parent zone publishes a Delegation Signer (DS) record that identifies the child's DNSSEC key. The DS record is itself protected by the parent's signatures.</li>
-<li><strong>The child publishes its keys:</strong> the child zone publishes DNSKEY records. The resolver checks that the relevant key matches the DS information from the parent.</li>
-<li><strong>The zone signs its records:</strong> signatures called RRSIG records cover DNS record sets. The validator checks the signatures, their validity periods and the relevant key relationships.</li>
+<li><strong>The parent points to the child:</strong> a parent zone publishes a Delegation Signer (DS) record, which points from the parent domain to the child's trusted DNSSEC key. The DS record is itself protected by the parent's signatures.</li>
+<li><strong>The child publishes its keys:</strong> the child zone publishes DNSKEY records (public keys used to check DNSSEC signatures). The resolver checks that the relevant key matches the DS information from the parent.</li>
+<li><strong>The zone signs its records:</strong> signatures called RRSIG records (digital proof attached to DNS record sets) cover those records. The validator checks the signatures, their validity periods and the relevant key relationships.</li>
 <li><strong>The answer is accepted or rejected:</strong> if the chain and signatures validate, the resolver can treat the signed data as authentic. If validation fails, a validating resolver normally treats the answer as a failure rather than silently trusting potentially altered data.</li>
 </ol>
 <p>This is a chain of cryptographic checks, not a chain of website certificates. DNSSEC and HTTPS certificates serve different purposes. DNSSEC validates DNS data; HTTPS uses TLS to protect the connection to a website and authenticate the server under the web PKI.</p></section>
