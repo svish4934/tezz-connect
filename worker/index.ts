@@ -25,7 +25,7 @@ interface Env {
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
 
-type NewsItem = { id: string; title: string; summary: string; source_name: string; article_url: string; published_at: string; category: string }
+type NewsItem = { id: string; title: string; summary: string; source_name: string; article_url: string; image_url: string | null; published_at: string; category: string }
 const NEWS_FEEDS = [
   "https://www.theverge.com/rss/index.xml",
   "https://techcrunch.com/feed/",
@@ -103,17 +103,21 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
     const title = cleanNewsText(xmlNewsField(block, "title"))
     const summary = cleanNewsText(xmlNewsField(block, "description") || xmlNewsField(block, "summary") || xmlNewsField(block, "content"))
     if (isIrrelevantNewsHeadline(title, summary)) continue
-    const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i)
+    const linkTag = block.match(/<link\\b[^>]*href=["']([^"']+)["'][^>]*\\/?>/i)
     const rawLink = xmlNewsField(block, "link") || linkTag?.[1] || xmlNewsField(block, "guid")
-    const articleUrl = decodeNewsEntities(rawLink.replace(/<!\[CDATA\[|\]\]>/g, "").trim())
+    const articleUrl = decodeNewsEntities(rawLink.replace(/<!\\[CDATA\\[|\\]\\]>/g, "").trim())
+    const mediaImage = block.match(/<(?:media:content|media:thumbnail|enclosure)\\b[^>]*(?:url|href)=["'](https:\\/\\/[^"']+)["'][^>]*>/i)
+    const htmlImage = (xmlNewsField(block, "description") || xmlNewsField(block, "content:encoded") || xmlNewsField(block, "summary")).match(/<img\\b[^>]*src=["'](https:\\/\\/[^"']+)["']/i)
+    const imageUrl = mediaImage?.[1] || htmlImage?.[1] || null
     const rawDate = xmlNewsField(block, "pubDate") || xmlNewsField(block, "published") || xmlNewsField(block, "updated") || xmlNewsField(block, "dc:date")
     const published = new Date(cleanNewsText(rawDate))
     if (!title || !/^https:\/\//i.test(articleUrl) || !Number.isFinite(published.getTime())) continue
     const age = Date.now() - published.getTime()
     if (age < -30 * 60 * 1000 || age > 72 * 60 * 60 * 1000) continue
     const id = await newsId(articleUrl)
-    const result = await env.BENCHMARKS_DB.prepare("INSERT OR IGNORE INTO news_items (id,title,summary,source_name,article_url,published_at,category,fetched_at) VALUES (?,?,?,?,?,?,?,?)")
-      .bind(id, title.slice(0, 240), summary.slice(0, 360), sourceNameFromUrl(feedUrl), articleUrl.slice(0, 2048), published.toISOString(), classifyNews(title + " " + summary), new Date().toISOString()).run() as { meta?: { changes?: number } }
+    const safeImageUrl = imageUrl && /^https:\\/\\//i.test(imageUrl) ? imageUrl.slice(0, 2048) : null
+    const result = await env.BENCHMARKS_DB.prepare("INSERT INTO news_items (id,title,summary,source_name,article_url,image_url,published_at,category,fetched_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(article_url) DO UPDATE SET image_url=COALESCE(excluded.image_url,news_items.image_url)")
+      .bind(id, title.slice(0, 240), summary.slice(0, 360), sourceNameFromUrl(feedUrl), articleUrl.slice(0, 2048), safeImageUrl, published.toISOString(), classifyNews(title + " " + summary), new Date().toISOString()).run() as { meta?: { changes?: number } }
     if (result.meta?.changes) inserted += result.meta.changes
   }
   return inserted
@@ -579,8 +583,8 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
           }
         }
         const rows = category && category !== "All"
-          ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,published_at,category FROM news_items WHERE category=? AND published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
-          : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,published_at,category FROM news_items WHERE published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
+          ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE category=? AND published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
+          : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
         const latest = await env.BENCHMARKS_DB.prepare("SELECT MAX(fetched_at) AS updated_at FROM news_items").all<{updated_at:string|null}>()
         return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: latest.results[0]?.updated_at ?? null, refreshIntervalSeconds: 60 }), {
           status: 200,
