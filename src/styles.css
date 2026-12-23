@@ -7189,3 +7189,96 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .tezz-digital-start,.tezz-start-button,.tezz-run-button,.run-button,
   .doctor-run-test,.social-check-button,.report-copy{transform:none!important}
 }
+
+
+/* Reference-matched deep 3D finish: stronger bevels and stacked physical
+   elevation. Shadow/highlight only; no palette, sizing or layout changes. */
+.tezz-hero,.tezz-card,.tezz-panel,.tezz-section,.tezz-info-card,
+.tezz-tool-card,.tezz-feature-card,.tezz-result-card,.tezz-content-card,
+.test-panel,.info-card,.history-strip,.metric,.services-panel,
+.usage-insights-panel,.report-panel,.home-knowledge-hub{
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.95) inset,
+    0 -2px 0 rgba(24,24,27,.045) inset,
+    0 3px 0 rgba(24,24,27,.045),
+    0 7px 0 rgba(24,24,27,.025),
+    0 14px 24px rgba(24,24,27,.12),
+    0 24px 36px rgba(24,24,27,.055)!important;
+}
+.signature-live-meter,.tezz-digital-meter{
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.98) inset,
+    0 -3px 0 rgba(24,24,27,.055) inset,
+    0 3px 0 rgba(24,24,27,.06),
+    0 8px 0 rgba(24,24,27,.035),
+    0 16px 26px rgba(24,24,27,.14),
+    0 25px 38px rgba(24,24,27,.07)!important;
+}
+.tezz-gauge-track,.tezz-meter-track,.tezz-gauge-arc,
+.tezz-gauge-progress,.tezz-meter-arc{
+  filter:drop-shadow(0 3px 2px rgba(24,24,27,.20))
+         drop-shadow(0 7px 5px rgba(24,24,27,.10));
+}
+.tezz-digital-reading,.tezz-digital-reading strong{
+  text-shadow:0 2px 0 rgba(255,255,255,.95),0 4px 7px rgba(24,24,27,.14)!important;
+}
+.tezz-digital-start,.tezz-start-button,.tezz-run-button,.run-button,
+.doctor-run-test,.social-check-button,.report-copy{
+  border-width:1px!important;
+  border-bottom-width:5px!important;
+  border-bottom-color:rgba(120,35,35,.38)!important;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.38) inset,
+    0 -2px 0 rgba(120,35,35,.14) inset,
+    0 2px 0 rgba(120,35,35,.24),
+    0 6px 0 rgba(120,35,35,.14),
+    0 11px 0 rgba(120,35,35,.07),
+    0 18px 24px rgba(24,24,27,.22)!important;
+}
+.tezz-digital-start:hover,.tezz-start-button:hover,.tezz-run-button:hover,
+.run-button:hover,.doctor-run-test:hover,.social-check-button:hover,.report-copy:hover{
+  transform:translateY(-3px);
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.4) inset,
+    0 -2px 0 rgba(120,35,35,.14) inset,
+    0 3px 0 rgba(120,35,35,.24),
+    0 8px 0 rgba(120,35,35,.14),
+    0 13px 0 rgba(120,35,35,.07),
+    0 22px 29px rgba(24,24,27,.24)!important;
+}
+.tezz-digital-start:active,.tezz-start-button:active,.tezz-run-button:active,
+.run-button:active,.doctor-run-test:active,.social-check-button:active,.report-copy:active{
+  transform:translateY(4px);
+  border-bottom-width:1px!important;
+  box-shadow:0 1px 2px rgba(24,24,27,.15) inset,0 1px 3px rgba(24,24,27,.12)!important;
+}
+.metric-icon,.card-icon,.tezz-stat-icon,.tezz-feature-icon,
+.tezz-card-icon,.tezz-tool-icon,.tezz-info-icon,.knowledge-hub-icon,
+.usage-insight-icon,.starter-tool-icon,.homepage-measurement-number{
+  border-width:1px!important;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.95) inset,
+    0 -2px 0 rgba(24,24,27,.07) inset,
+    0 2px 0 rgba(24,24,27,.12),
+    0 5px 0 rgba(24,24,27,.075),
+    0 9px 0 rgba(24,24,27,.035),
+    0 15px 19px rgba(24,24,27,.18)!important;
+}
+.metric-icon svg,.card-icon svg,.tezz-stat-icon svg,
+.tezz-feature-icon svg,.tezz-card-icon svg,.tezz-tool-icon svg,
+.tezz-info-icon svg,.knowledge-hub-icon svg,.usage-insight-icon svg{
+  filter:drop-shadow(0 2px 1px rgba(24,24,27,.20));
+}
+.metric:hover,.tezz-stat:hover,.info-card:hover,.tezz-feature-card:hover,
+.tezz-tool-card:hover,.knowledge-hub-card:hover,.usage-insight-card:hover{
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.95) inset,
+    0 -2px 0 rgba(24,24,27,.045) inset,
+    0 4px 0 rgba(24,24,27,.055),
+    0 9px 0 rgba(24,24,27,.03),
+    0 19px 29px rgba(24,24,27,.15)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .tezz-digital-start,.tezz-start-button,.tezz-run-button,.run-button,
+  .doctor-run-test,.social-check-button,.report-copy{transition:none!important}
+}
