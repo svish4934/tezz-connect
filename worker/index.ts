@@ -582,9 +582,10 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
             catch (error) { console.error(JSON.stringify({ event: "news_bootstrap_error", error: error instanceof Error ? error.message : "unknown" })) }
           }
         }
+        const relevantNewsFilter = " AND lower(title || ' ' || summary) NOT LIKE '%wordle%' AND lower(title || ' ' || summary) NOT LIKE '%strands hint%' AND lower(title || ' ' || summary) NOT LIKE '%nyt strands%' AND lower(title || ' ' || summary) NOT LIKE '%connections hint%' AND lower(title || ' ' || summary) NOT LIKE '%nyt connections%' AND lower(title || ' ' || summary) NOT LIKE '%crossword clue%' AND lower(title || ' ' || summary) NOT LIKE '%crossword answer%' AND lower(title || ' ' || summary) NOT LIKE '%spelling bee hint%' AND lower(title || ' ' || summary) NOT LIKE '%sudoku%' AND lower(title || ' ' || summary) NOT LIKE '%daily puzzle%'"
         const rows = category && category !== "All"
-          ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE category=? AND published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
-          : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE published_at >= ? ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
+          ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE category=? AND published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
+          : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
         const latest = await env.BENCHMARKS_DB.prepare("SELECT MAX(fetched_at) AS updated_at FROM news_items").all<{updated_at:string|null}>()
         return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: latest.results[0]?.updated_at ?? null, refreshIntervalSeconds: 60 }), {
           status: 200,
