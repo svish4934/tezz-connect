@@ -48,9 +48,9 @@
 <section><h2>4. The three NIST standards to know</h2>
 <p>In August 2024, the US National Institute of Standards and Technology (NIST) published three final post-quantum cryptography standards. They are important reference points for the wider technology industry. They do different jobs, so they should not be described as three interchangeable encryption methods.</p>
 <table><thead><tr><th>Standard</th><th>Algorithm</th><th>What it does</th></tr></thead><tbody>
-<tr><td><strong>FIPS 203</strong></td><td>ML-KEM</td><td>Key encapsulation: lets two parties establish a shared secret over a public channel. That secret can then be used with symmetric cryptography.</td></tr>
-<tr><td><strong>FIPS 204</strong></td><td>ML-DSA</td><td>Digital signatures: helps verify who signed data and detect unauthorised changes.</td></tr>
-<tr><td><strong>FIPS 205</strong></td><td>SLH-DSA</td><td>Digital signatures based on hash functions, providing a different design approach from ML-DSA.</td></tr>
+<tr><td><strong>FIPS 203</strong></td><td>ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism)</td><td>Key encapsulation: lets two parties establish a shared secret over a public channel. That secret can then be used with symmetric cryptography.</td></tr>
+<tr><td><strong>FIPS 204</strong></td><td>ML-DSA (Module-Lattice-Based Digital Signature Algorithm)</td><td>Digital signatures: helps verify who signed data and detect unauthorised changes.</td></tr>
+<tr><td><strong>FIPS 205</strong></td><td>SLH-DSA (Stateless Hash-Based Digital Signature Algorithm)</td><td>Digital signatures based on hash functions, providing a different design approach from ML-DSA.</td></tr>
 </tbody></table>
 <p>ML-KEM is based on the Module Learning with Errors problem. NIST specifies ML-KEM-512, ML-KEM-768 and ML-KEM-1024 parameter sets. A key-encapsulation mechanism does not directly encrypt a whole website session; it helps the parties establish a shared key, which is then used by symmetric algorithms for the actual data protection.</p>
 <p>ML-DSA is a lattice-based digital-signature standard. SLH-DSA is a stateless hash-based signature standard. Signature algorithms are used in places such as software updates, certificates and other systems that need to establish authenticity and integrity. Which algorithm is suitable depends on the application, implementation constraints and applicable security requirements.</p>
