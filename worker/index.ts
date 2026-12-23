@@ -134,19 +134,50 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
     })
     if (!response.ok) return null
     const html = (await response.text()).slice(0, 350_000)
-    const tags = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0])
-    for (const tag of tags) {
-      const property = tag.match(/(?:property|name)\s*=\s*["'](?:og:image|og:image:url|twitter:image|twitter:image:src)["']/i)
-      if (!property) continue
-      const content = tag.match(/content\s*=\s*["']([^"']+)["']/i)
-      if (!content?.[1]) continue
-      const candidate = decodeNewsEntities(content[1]).trim()
+    const resolveImage = (value: string): string | null => {
+      const candidate = decodeNewsEntities(value).trim().split(",")[0].trim().split(/\s+/)[0]
+      if (!candidate) return null
       try {
         const resolved = new URL(candidate, articleUrl)
-        if (resolved.protocol === "https:") return resolved.toString().slice(0, 2048)
-      } catch { /* Ignore malformed publisher image URLs. */ }
+        return resolved.protocol === "https:" ? resolved.toString().slice(0, 2048) : null
+      } catch { return null }
     }
-    return null
+    // Parse metadata attributes independent of their order and support both quote styles.
+    for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
+      const tag = match[0]
+      const key = tag.match(/\b(?:property|name)\s*=\s*(["'])(.*?)\1/i)?.[2]?.toLowerCase()
+      if (!key || !["og:image", "og:image:url", "twitter:image", "twitter:image:src"].includes(key)) continue
+      const value = tag.match(/\bcontent\s*=\s*(["'])(.*?)\1/i)?.[2]
+      if (value) {
+        const image = resolveImage(value)
+        if (image) return image
+      }
+    }
+    // Some publishers expose the lead image only through JSON-LD Article metadata.
+    for (const match of html.matchAll(/<script\b[^>]*type\s*=\s*(["'])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi)) {
+      try {
+        const data = JSON.parse(match[2]) as Record<string, unknown>
+        const queue: unknown[] = [data]
+        while (queue.length) {
+          const item = queue.shift()
+          if (Array.isArray(item)) { queue.push(...item); continue }
+          if (!item || typeof item !== "object") continue
+          const record = item as Record<string, unknown>
+          const imageValue = record.image
+          const candidates = typeof imageValue === "string" ? [imageValue] : Array.isArray(imageValue) ? imageValue : imageValue && typeof imageValue === "object" ? [imageValue] : []
+          for (const candidate of candidates) {
+            const value = typeof candidate === "string" ? candidate : candidate && typeof candidate === "object" && "url" in candidate ? String((candidate as {url:unknown}).url) : ""
+            const image = value ? resolveImage(value) : null
+            if (image) return image
+          }
+          if (record["@graph"]) queue.push(record["@graph"])
+        }
+      } catch { /* Ignore invalid publisher JSON-LD. */ }
+    }
+    // Last-resort canonical image link or first substantial article image.
+    const imageSource = html.match(/<link\b(?=[^>]*\brel\s*=\s*["'][^"']*image_src)(?=[^>]*\bhref\s*=\s*["']([^"']+)["'])[^>]*>/i)?.[1]
+      || html.match(/<img\b(?=[^>]*\b(?:src|data-src)\s*=\s*["']([^"']+)["'])[^>]*>/i)?.[1]
+    return imageSource ? resolveImage(imageSource) : null
   } catch {
     return null
   }
