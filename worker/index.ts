@@ -661,8 +661,8 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         // Preview deployments do not execute Cron Triggers. Refresh when the
         // feed is empty OR its last successful item fetch is stale. A D1-backed
         // 10-minute lock prevents concurrent visitors from fanning out publisher requests.
-        const latest = await env.BENCHMARKS_DB.prepare("SELECT MAX(fetched_at) AS updated_at FROM news_items WHERE published_at >= ?").bind(since).all<{updated_at:string|null}>()
-        const lastFetchedAt = latest.results[0]?.updated_at ? Date.parse(latest.results[0].updated_at) : 0
+        const feedLatest = await env.BENCHMARKS_DB.prepare("SELECT MAX(fetched_at) AS updated_at FROM news_items WHERE published_at >= ?").bind(since).all<{updated_at:string|null}>()
+        const lastFetchedAt = feedLatest.results[0]?.updated_at ? Date.parse(feedLatest.results[0].updated_at) : 0
         const feedIsStale = !lastFetchedAt || Date.now() - lastFetchedAt > 10 * 60 * 1000
         if (feedIsStale) {
           const now = new Date().toISOString()
