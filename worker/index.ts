@@ -106,10 +106,12 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
     const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i)
     const rawLink = xmlNewsField(block, "link") || linkTag?.[1] || xmlNewsField(block, "guid")
     const articleUrl = decodeNewsEntities(rawLink.replace(/<!\\[CDATA\\[|\\]\\]>/g, "").trim())
-    const mediaImage = block.match(/<(?:media:content|media:thumbnail|enclosure|image)\b[^>]*(?:url|href)=["'](https?:\/\/[^"']+)["'][^>]*>/i)
-    const htmlContent = [xmlNewsField(block, "description"), xmlNewsField(block, "content:encoded"), xmlNewsField(block, "summary")].join(" ")
-    const htmlImage = htmlContent.match(/<(?:img|source)\b[^>]*(?:src|srcset)=["'](https?:\/\/[^"' ,]+)[^"']*["']/i)
-    const imageUrl = mediaImage?.[1] || htmlImage?.[1] || null
+    const mediaImage = block.match(/<(?:media:content|media:thumbnail|enclosure|image)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*>/i)
+    const htmlContent = [xmlNewsField(block, "description"), xmlNewsField(block, "content:encoded"), xmlNewsField(block, "summary"), xmlNewsField(block, "content")].join(" ")
+    const imageTag = htmlContent.match(/<(?:img|source)\b[^>]*>/i)?.[0] || ""
+    const htmlImage = imageTag.match(/(?:src|data-src|data-original|srcset)=["']([^"']+)["']/i)
+    const rawImage = mediaImage?.[1] || htmlImage?.[1]?.split(",")[0]?.trim().split(/\s+/)[0] || ""
+    const imageUrl = rawImage.startsWith("//") ? "https:" + rawImage : rawImage.startsWith("http://") ? "https://" + rawImage.slice(7) : rawImage
     const rawDate = xmlNewsField(block, "pubDate") || xmlNewsField(block, "published") || xmlNewsField(block, "updated") || xmlNewsField(block, "dc:date")
     const published = new Date(cleanNewsText(rawDate))
     if (!title || !/^https:\/\//i.test(articleUrl) || !Number.isFinite(published.getTime())) continue
@@ -134,10 +136,15 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
     const html = (await response.text()).slice(0, 350_000)
     const tags = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0])
     for (const tag of tags) {
-      const property = tag.match(/(?:property|name)=["'](?:og:image|twitter:image|twitter:image:src)["']/i)
+      const property = tag.match(/(?:property|name)\s*=\s*["'](?:og:image|og:image:url|twitter:image|twitter:image:src)["']/i)
       if (!property) continue
-      const content = tag.match(/content=["'](https?:\/\/[^"']+)["']/i)
-      if (content?.[1]) return decodeNewsEntities(content[1]).slice(0, 2048)
+      const content = tag.match(/content\s*=\s*["']([^"']+)["']/i)
+      if (!content?.[1]) continue
+      const candidate = decodeNewsEntities(content[1]).trim()
+      try {
+        const resolved = new URL(candidate, articleUrl)
+        if (resolved.protocol === "https:") return resolved.toString().slice(0, 2048)
+      } catch { /* Ignore malformed publisher image URLs. */ }
     }
     return null
   } catch {
@@ -148,13 +155,22 @@ async function runNewsRefresh(env: Env): Promise<void> {
   const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
   const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
   const failed = results.filter(result => result.status === "rejected").length
-  // A small bounded fallback enriches recent feed entries when publishers omit RSS thumbnails.
-  const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 8").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
-  await Promise.allSettled(missingImages.results.map(async item => {
-    const imageUrl = await fetchNewsOpenGraphImage(item.article_url)
-    if (imageUrl) await env.BENCHMARKS_DB.prepare("UPDATE news_items SET image_url=? WHERE id=? AND image_url IS NULL").bind(imageUrl, item.id).run()
-  }))
-  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, imageFallbacksAttempted: missingImages.results.length }))
+  // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
+  const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
+  let imageFallbacksFound = 0
+  for (let offset = 0; offset < missingImages.results.length; offset += 4) {
+    const batch = missingImages.results.slice(offset, offset + 4)
+    const found = await Promise.allSettled(batch.map(async item => {
+      const imageUrl = await fetchNewsOpenGraphImage(item.article_url)
+      if (imageUrl) {
+        await env.BENCHMARKS_DB.prepare("UPDATE news_items SET image_url=? WHERE id=? AND image_url IS NULL").bind(imageUrl, item.id).run()
+        return true
+      }
+      return false
+    }))
+    imageFallbacksFound += found.filter(result => result.status === "fulfilled" && result.value).length
+  }
+  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, imageFallbacksAttempted: missingImages.results.length, imageFallbacksFound }))
   await env.BENCHMARKS_DB.prepare("DELETE FROM news_items WHERE published_at < ?").bind(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()).run()
 }
 
