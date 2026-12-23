@@ -772,6 +772,21 @@ function App() {
       Report: 'View and export a private summary of speed, latency and connection-stability measurements saved in this browser.',
     }
     const description = language !== 'en' ? (localizedMeta.pageDescriptions?.[activeTab] ?? (activeTab === 'Overview' ? localizedMeta.description : undefined) ?? descriptions[activeTab]) : descriptions[activeTab]
+
+    // Keep the Live News route available to visitors but out of search indexes.
+    // Remove the directive on every other route so the rest of the site remains indexable.
+    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"][data-tezz-news-noindex]')
+    if (activeTab === 'News') {
+      if (!robotsMeta) {
+        robotsMeta = document.createElement('meta')
+        robotsMeta.name = 'robots'
+        robotsMeta.dataset.tezzNewsNoindex = 'true'
+        document.head.appendChild(robotsMeta)
+      }
+      robotsMeta.content = 'noindex,follow'
+    } else {
+      robotsMeta?.remove()
+    }
     const descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     if (description && descriptionMeta) descriptionMeta.content = description
     const ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
