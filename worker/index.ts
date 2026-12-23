@@ -105,13 +105,13 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
     if (isIrrelevantNewsHeadline(title, summary)) continue
     const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i)
     const rawLink = xmlNewsField(block, "link") || linkTag?.[1] || xmlNewsField(block, "guid")
-    const articleUrl = decodeNewsEntities(rawLink.replace(/<!\\[CDATA\\[|\\]\\]>/g, "").trim())
-    const mediaImage = block.match(/<(?:media:content|media:thumbnail|enclosure|itunes:image|image)\\b[^>]*(?:url|href)=[\"']([^\"']+)[\"'][^>]*>/i)
+    const articleUrl = decodeNewsEntities(rawLink.replace(/<!\[CDATA\[|\]\]>/g, "").trim())
+    const mediaImage = block.match(/<(?:media:content|media:thumbnail|enclosure|itunes:image|image)\b[^>]*(?:url|href)=[\"']([^\"']+)[\"'][^>]*>/i)
     const nestedImageUrl = xmlNewsField(xmlNewsField(block, "image"), "url")
     const htmlContent = [xmlNewsField(block, "description"), xmlNewsField(block, "content:encoded"), xmlNewsField(block, "summary"), xmlNewsField(block, "content")].join(" ")
-    const imageTag = htmlContent.match(/<(?:img|source)\\b[^>]*>/i)?.[0] || ""
+    const imageTag = htmlContent.match(/<(?:img|source)\b[^>]*>/i)?.[0] || ""
     const htmlImage = imageTag.match(/(?:src|data-src|data-original|data-lazy-src|srcset)=[\"']([^\"']+)[\"']/i)
-    const rawImage = mediaImage?.[1] || nestedImageUrl || htmlImage?.[1]?.split(",")[0]?.trim().split(/\\s+/)[0] || ""
+    const rawImage = mediaImage?.[1] || nestedImageUrl || htmlImage?.[1]?.split(",")[0]?.trim().split(/\s+/)[0] || ""
     const imageUrl = rawImage.startsWith("//") ? "https:" + rawImage : rawImage.startsWith("http://") ? "https://" + rawImage.slice(7) : rawImage
     const rawDate = xmlNewsField(block, "pubDate") || xmlNewsField(block, "published") || xmlNewsField(block, "updated") || xmlNewsField(block, "dc:date")
     const published = new Date(cleanNewsText(rawDate))
@@ -155,12 +155,12 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
       }
     }
     // Accept publisher image_src and preload links when social metadata is absent.
-    for (const match of html.matchAll(/<link\\b[^>]*>/gi)) {
+    for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
       const tag = match[0]
-      const rel = tag.match(/\\brel\\s*=\\s*([\"'])(.*?)\\1/i)?.[2]?.toLowerCase() || ""
-      const as = tag.match(/\\bas\\s*=\\s*([\"'])(.*?)\\1/i)?.[2]?.toLowerCase() || ""
+      const rel = tag.match(/\brel\s*=\s*([\"'])(.*?)\1/i)?.[2]?.toLowerCase() || ""
+      const as = tag.match(/\bas\s*=\s*([\"'])(.*?)\1/i)?.[2]?.toLowerCase() || ""
       if (rel.includes("image_src") || (rel.includes("preload") && as === "image")) {
-        const href = tag.match(/\\bhref\\s*=\\s*([\"'])(.*?)\\1/i)?.[2]
+        const href = tag.match(/\bhref\s*=\s*([\"'])(.*?)\1/i)?.[2]
         if (href) {
           const image = resolveImage(href)
           if (image) return image
