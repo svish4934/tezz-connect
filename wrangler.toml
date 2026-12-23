@@ -6,18 +6,19 @@ compatibility_date = "2026-11-04"
 BACKLINK_ENGINE_ENABLED = "true"
 
 [triggers]
-crons = ["17 3 * * *"]
+crons = ["17 3 * * *", "*/15 * * * *"]
 
 [[d1_databases]]
 binding = "BENCHMARKS_DB"
 database_name = "tezz-connect-benchmarks"
 database_id = "4ba570ab-345a-4645-b987-7da0115201ac"
+preview_database_id = "e084a157-2fac-4aa7-9f63-a3ac1db80c18"
 migrations_dir = "./migrations"
 
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/", "/robots.txt", "/sitemap.xml", "/locale-country", "/api/*", "/about", "/about/", "/internet-doctor", "/internet-doctor/", "/tools", "/tools/", "/global-network", "/global-network/", "/history", "/history/", "/report", "/report/", "/privacy-policy", "/privacy-policy/", "/terms-of-use", "/terms-of-use/", "/guides/*", "/blog", "/blog/*", "/affiliate-admin", "/affiliate-admin/*", "/backlink-admin", "/backlink-admin/*", "/hi", "/hi/*", "/mr", "/mr/*", "/bn", "/bn/*", "/zh-CN", "/zh-CN/*", "/pt-BR", "/pt-BR/*", "/es", "/es/*", "/fr", "/fr/*", "/ar", "/ar/*"]
+run_worker_first = ["/", "/robots.txt", "/sitemap.xml", "/locale-country", "/api/*", "/about", "/about/", "/internet-doctor", "/internet-doctor/", "/tools", "/tools/", "/global-network", "/global-network/", "/history", "/history/", "/report", "/report/", "/news", "/news/", "/privacy-policy", "/privacy-policy/", "/terms-of-use", "/terms-of-use/", "/guides/*", "/blog", "/blog/*", "/affiliate-admin", "/affiliate-admin/*", "/backlink-admin", "/backlink-admin/*", "/hi", "/hi/*", "/mr", "/mr/*", "/bn", "/bn/*", "/zh-CN", "/zh-CN/*", "/pt-BR", "/pt-BR/*", "/es", "/es/*", "/fr", "/fr/*", "/ar", "/ar/*"]
 not_found_handling = "none"
 
 [[ratelimits]]

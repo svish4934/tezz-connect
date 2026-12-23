@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import NetworkEdgeMap from './NetworkEdgeMap'
+import NewsPage from './NewsPage'
 import {
-  Activity, ArrowDown, ArrowUp, CheckCircle2, ClipboardCopy, MonitorPlay, Video, Gamepad2, Globe2,
+  Activity, ArrowDown, ArrowUp, CheckCircle2, ClipboardCopy, MonitorPlay, Video, Gamepad2, Globe2, Newspaper,
   History, Monitor, Stethoscope, ArrowLeftRight, Search,
   ShieldCheck, Signal, Wifi, Zap, Home
 } from 'lucide-react'
@@ -624,6 +625,7 @@ function App() {
     '/internet-doctor': 'Internet Doctor',
     '/tools': 'Network',
     '/global-network': 'Global Network',
+    '/news': 'News',
     '/history': 'History',
     '/report': 'Report',
     '/about': 'About',
@@ -635,6 +637,7 @@ function App() {
   }
   routeToTab['/fast'] = 'Overview'
   const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).filter(([path]) => path !== '/fast').map(([path, tab]) => [tab, path]))
+  routeToTab['/news/'] = 'News'
   const [activeTab, setActiveTab] = useState(() => routeToTab[stripLocalePrefix(window.location.pathname)] ?? 'Overview')
 
   const [showChristmasGreeting, setShowChristmasGreeting] = useState(false)
@@ -666,6 +669,7 @@ function App() {
     { title: 'Internet Doctor', url: '/internet-doctor', keywords: 'troubleshoot slow internet connection problems' },
     { title: 'Network Tools', url: '/tools', keywords: 'public ip dns lookup wifi tools' },
     { title: 'Global Network', url: '/global-network', keywords: 'network map benchmarks' },
+    { title: 'Live Internet News', url: '/news', keywords: 'latest live internet technology telecom cybersecurity wifi 5g satellite outages' },
     { title: 'Test History', url: '/history', keywords: 'saved results history' },
     { title: 'Performance Report', url: '/report', keywords: 'report results performance' },
     { title: 'Internet Knowledge Hub', url: '/guides/', keywords: 'guides learn internet knowledge hub' },
@@ -743,6 +747,7 @@ function App() {
       'Internet Doctor': 'Internet Doctor | TEZZ CONNECT',
       Network: 'Network Tools | TEZZ CONNECT',
       'Global Network': 'Global Network Intelligence | TEZZ CONNECT',
+      News: 'Live Internet News Worldwide | TEZZ CONNECT',
       History: 'Speed Test History | TEZZ CONNECT',
       Report: 'Performance Report | TEZZ CONNECT',
       About: 'About TEZZ CONNECT | Internet Performance Tools',
@@ -758,6 +763,7 @@ function App() {
       'Internet Doctor': 'Investigate slow or unstable internet with practical connection checks. Review speed, response time, Wi-Fi and stability signals, then follow clear troubleshooting steps.',
       Network: 'Free IP address lookup, DNS record checker, Wi-Fi troubleshooting and browser-based network diagnostics from TEZZ CONNECT.',
       'Global Network': 'Explore aggregate regional internet performance benchmarks from participating TEZZ CONNECT tests. See how opt-in samples are grouped and understand their limits.',
+      News: 'Follow the latest internet, telecom, cybersecurity, Wi-Fi and connectivity headlines from trusted publishers around the world.',
       About: 'Learn how TEZZ CONNECT measures internet performance with free browser-based tools and practical network guides.',
       Contact: 'Contact TEZZ CONNECT support about the speed test, website, privacy or technical issues.',
       Privacy: 'Read how TEZZ CONNECT handles test data, cookies, advertising and third-party services.',
@@ -1513,6 +1519,7 @@ function App() {
             <a href="/#tezz-speed-test" onClick={event => { event.preventDefault(); navigateTo('Overview'); window.setTimeout(() => document.getElementById('tezz-speed-test')?.scrollIntoView({ behavior: 'smooth' }), 50) }}>{copy[1]}</a>
             <a className={activeTab === 'Internet Doctor' ? 'selected' : ''} href="/internet-doctor" onClick={event => { event.preventDefault(); navigateTo('Internet Doctor') }}>{copy[2]}</a>
             <a className={activeTab === 'Network' ? 'selected' : ''} href="/tools" onClick={event => { event.preventDefault(); navigateTo('Network') }}>{copy[3]}</a>
+            <a className={activeTab === 'News' ? 'selected' : ''} href="/news" onClick={event => { event.preventDefault(); navigateTo('News') }}><Newspaper size={15}/> Live News</a>
             <details className={`tezz-nav-dropdown ${['Global Network', 'History', 'Report', 'About', 'Contact', 'Privacy', 'Terms'].includes(activeTab) ? 'has-active' : ''}`}>
               <summary aria-label="Global Network menu">Global Network <span aria-hidden="true">▾</span></summary>
               <div className="tezz-nav-dropdown-menu">
@@ -1525,7 +1532,7 @@ function App() {
                 <a href="/terms-of-use" onClick={event => { event.preventDefault(); navigateTo('Terms') }}>Terms &amp; Disclaimer</a>
               </div>
             </details>
-            <a href="/blog/">Blog</a>
+          <a href="/blog/">Blog</a>
           </nav>
           <div className="tezz-header-actions"><button type="button" className="tezz-header-search" aria-label="Search TEZZ CONNECT" title="Search TEZZ CONNECT" aria-haspopup="dialog" aria-expanded={searchOpen} onClick={() => { setSearchOpen(true); setSearchQuery('') }}><Search size={18}/><span className="tezz-search-label">Search</span></button><button className="tezz-menu" type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} title={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen} aria-controls="tezz-mobile-nav" onClick={() => setMobileMenuOpen(open => !open)}><span aria-hidden="true" className="tezz-hamburger-lines"><i/><i/></span></button></div>
         </header>
@@ -1692,6 +1699,7 @@ function App() {
 
           
           </>}
+          {activeTab === 'News' && <NewsPage />}
           {activeTab === 'About' && <section className="about-page about-page-minimal">
 <div className="about-hero"><span className="tezz-pill">ABOUT TEZZ CONNECT</span><h1>Understand your <em>connection.</em></h1><p>Free browser-based internet diagnostics and practical guides to help you make sense of your connection.</p><div className="about-hero-meta"><span><CheckCircle2 size={15}/> Free to use</span><span><Activity size={15}/> Browser-based tests</span><span><ShieldCheck size={15}/> Privacy-conscious design</span></div></div>
 <div className="about-origin"><span className="about-origin-mark" aria-hidden="true">🇮🇳</span><div><span className="section-kicker">MADE IN INDIA</span><h2>Built for a connected world.</h2><p>TEZZ CONNECT is an independent internet performance and networking education platform, focused on browser-based connection testing, practical network diagnostics and clear learning resources.</p></div></div>
@@ -2167,7 +2175,7 @@ function App() {
           <footer className="tezz-site-footer">
             <div className="tezz-footer-main">
               <div className="tezz-footer-brand"><a className="tezz-logo" href="#tezz-top" onClick={() => navigateTo('Overview')} aria-label="TEZZ CONNECT"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT" /></a><p>Fast, clear insights into your internet connection.</p><small>Made in India</small></div>
-              <div className="tezz-footer-links"><div><strong>Explore</strong><a href="/">Home</a><a href="/#tezz-speed-test">Free Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a></div><div><strong>Discover</strong><a href="/global-network">Global Network</a><a href="/blog/">Blog</a><a href="/guides/">Internet Knowledge Hub</a><a href="/about">About Us</a><a href="/contact">Contact Us</a></div><div><strong>Legal</strong><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-use">Terms &amp; Disclaimer</a><a href="/cookie-policy/">Cookie Policy</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a></div></div>
+              <div className="tezz-footer-links"><div><strong>Explore</strong><a href="/">Home</a><a href="/#tezz-speed-test">Free Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a></div><div><strong>Discover</strong><a href="/global-network">Global Network</a><a href="/news">Live Internet News</a><a href="/blog/">Blog</a><a href="/guides/">Internet Knowledge Hub</a><a href="/about">About Us</a><a href="/contact">Contact Us</a></div><div><strong>Legal</strong><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-use">Terms &amp; Disclaimer</a><a href="/cookie-policy/">Cookie Policy</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a></div></div>
             </div>
             <div className="tezz-footer-bottom"><span>© 2026 TEZZCONNECT. All rights reserved.</span><span className="tezz-systems-status"><i/> Systems Operational</span></div>
             <div className="tezz-footer-gradient" aria-hidden="true"/>

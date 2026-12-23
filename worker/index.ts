@@ -25,6 +25,213 @@ interface Env {
 
 const noStore = { "Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff" }
 
+type NewsItem = { id: string; title: string; summary: string; source_name: string; article_url: string; image_url: string | null; published_at: string; category: string }
+const NEWS_FEEDS = [
+  "https://www.theverge.com/rss/index.xml",
+  "https://techcrunch.com/feed/",
+  "https://feeds.arstechnica.com/arstechnica/index",
+  "https://www.engadget.com/rss.xml",
+  "https://www.wired.com/feed/rss",
+  "https://www.cnet.com/rss/news/",
+  "https://www.pcmag.com/feeds/news",
+  "https://www.tomshardware.com/feeds/all",
+  "https://www.androidauthority.com/feed/",
+  "https://9to5google.com/guides/rss/",
+  "https://feeds.macrumors.com/MacRumors-All",
+  "https://www.notebookcheck.net/News.152.100.html?&format=rss",
+  "https://www.bleepingcomputer.com/feed/",
+  "https://blog.cloudflare.com/rss/",
+  "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+]
+function decodeNewsEntities(value: string): string {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (match, entity: string) => {
+    const key = entity.toLowerCase()
+    if (key === "amp") return "&"
+    if (key === "lt") return "<"
+    if (key === "gt") return ">"
+    if (key === "quot") return '"'
+    if (key === "apos") return "'"
+    if (key === "nbsp") return " "
+    const code = key.startsWith("#x") ? parseInt(key.slice(2), 16) : Number(key.slice(1))
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match
+  })
+}
+function cleanNewsText(value: string): string {
+  return decodeNewsEntities(value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 500)
+}
+function xmlNewsField(block: string, name: string): string {
+  const match = block.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + "\\s*>", "i"))
+  return match?.[1] ?? ""
+}
+function classifyNews(value: string): string {
+  const text = value.toLowerCase()
+  if (/smartphone|iphone|android phone|pixel phone|galaxy phone|mobile handset|tablet|ipad|wearable|smartwatch/.test(text)) return "Phones & Tablets"
+  if (/laptop|notebook|chromebook|desktop pc|gaming pc|mini pc|macbook/.test(text)) return "PCs & Laptops"
+  if (/gpu|cpu|processor|graphics card|motherboard|ram|ssd|semiconductor|chipmaker|chipset/.test(text)) return "PC Hardware & Chips"
+  if (/headphone|earbud|smart tv|television|camera|monitor|keyboard|mouse|gadget|consumer electronics/.test(text)) return "Gadgets & Electronics"
+  if (/cyber|ransomware|malware|phishing|breach|vulnerability|cisa|security/.test(text)) return "Cybersecurity"
+  if (/5g|6g|telecom|mobile network|carrier|spectrum|broadband|fiber|fibre|isp|satellite internet|starlink|wi-?fi|router|wireless|network|internet outage/.test(text)) return "Internet & Connectivity"
+  if (/artificial intelligence|\bai\b|machine learning|large language model|robot|automation/.test(text)) return "AI & Robotics"
+  if (/game|gaming|playstation|xbox|nintendo|steam deck/.test(text)) return "Gaming"
+  if (/app |apps |software|windows|macos|linux|android|ios|operating system|browser|open source/.test(text)) return "Software & Apps"
+  if (/electric vehicle|\bev\b|autonomous driving|self-driving|battery technology/.test(text)) return "Automotive Technology"
+  if (/spacecraft|rocket|satellite launch| nasa |spacex|space technology/.test(text)) return "Space Technology"
+  return "General Technology"
+}
+function isIrrelevantNewsHeadline(title: string, summary: string): boolean {
+  const text = (title + " " + summary).toLowerCase()
+  // Broad publisher feeds can include puzzle/editorial content unrelated to technology.
+  return /\b(wordle|nyt strands|strands hint|nyt connections|connections hint|crossword clue|crossword answers?|spelling bee hints?|sudoku|daily puzzle)\b/.test(text)
+    || /\b(hint|clue|answer|solution)\b/.test(title.toLowerCase()) && /\b(wordle|strands|connections|crossword|spelling bee|sudoku)\b/.test(text)
+}
+function sourceNameFromUrl(value: string): string {
+  try { return new URL(value).hostname.replace(/^www\./, "") } catch { return "Publisher" }
+}
+async function newsId(value: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))
+  return Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("")
+}
+async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
+  const response = await fetch(feedUrl, { headers: { "User-Agent": "TEZZ-CONNECT-NewsBot/1.0 (+https://tezzconnect.online/news)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(12000) })
+  if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
+  const xml = await response.text()
+  if (xml.length > 2_000_000) throw new Error("Feed exceeded the 2 MB safety limit")
+  const rss = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(match => match[0])
+  const entries = rss.length ? rss : [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(match => match[0])
+  let inserted = 0
+  for (const block of entries.slice(0, 80)) {
+    const title = cleanNewsText(xmlNewsField(block, "title"))
+    const summary = cleanNewsText(xmlNewsField(block, "description") || xmlNewsField(block, "summary") || xmlNewsField(block, "content"))
+    if (isIrrelevantNewsHeadline(title, summary)) continue
+    const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i)
+    const rawLink = xmlNewsField(block, "link") || linkTag?.[1] || xmlNewsField(block, "guid")
+    const articleUrl = decodeNewsEntities(rawLink.replace(/<!\[CDATA\[|\]\]>/g, "").trim())
+    const mediaImage = block.match(/<(?:media:content|media:thumbnail|enclosure|itunes:image|image)\b[^>]*(?:url|href)=[\"']([^\"']+)[\"'][^>]*>/i)
+    const nestedImageUrl = xmlNewsField(xmlNewsField(block, "image"), "url")
+    const htmlContent = [xmlNewsField(block, "description"), xmlNewsField(block, "content:encoded"), xmlNewsField(block, "summary"), xmlNewsField(block, "content")].join(" ")
+    const imageTag = htmlContent.match(/<(?:img|source)\b[^>]*>/i)?.[0] || ""
+    const htmlImage = imageTag.match(/(?:src|data-src|data-original|data-lazy-src|srcset)=[\"']([^\"']+)[\"']/i)
+    const rawImage = mediaImage?.[1] || nestedImageUrl || htmlImage?.[1]?.split(",")[0]?.trim().split(/\s+/)[0] || ""
+    const imageUrl = rawImage.startsWith("//") ? "https:" + rawImage : rawImage.startsWith("http://") ? "https://" + rawImage.slice(7) : rawImage
+    const rawDate = xmlNewsField(block, "pubDate") || xmlNewsField(block, "published") || xmlNewsField(block, "updated") || xmlNewsField(block, "dc:date")
+    const published = new Date(cleanNewsText(rawDate))
+    if (!title || !/^https:\/\//i.test(articleUrl) || !Number.isFinite(published.getTime())) continue
+    const age = Date.now() - published.getTime()
+    if (age < -30 * 60 * 1000 || age > 72 * 60 * 60 * 1000) continue
+    const id = await newsId(articleUrl)
+    const safeImageUrl = imageUrl && /^https:\/\//i.test(imageUrl) ? imageUrl.slice(0, 2048) : null
+    const result = await env.BENCHMARKS_DB.prepare("INSERT INTO news_items (id,title,summary,source_name,article_url,image_url,published_at,category,fetched_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(article_url) DO UPDATE SET image_url=COALESCE(excluded.image_url,news_items.image_url),fetched_at=excluded.fetched_at")
+      .bind(id, title.slice(0, 240), summary.slice(0, 360), sourceNameFromUrl(feedUrl), articleUrl.slice(0, 2048), safeImageUrl, published.toISOString(), classifyNews(title + " " + summary), new Date().toISOString()).run() as { meta?: { changes?: number } }
+    if (result.meta?.changes) inserted += result.meta.changes
+  }
+  return inserted
+}
+async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | null> {
+  try {
+    if (!/^https:\/\//i.test(articleUrl)) return null
+    const response = await fetch(articleUrl, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; TEZZ-CONNECT-NewsBot/1.0; +https://tezzconnect.online/news)", "Accept": "text/html" },
+      signal: AbortSignal.timeout(6500),
+    })
+    if (!response.ok) return null
+    const html = (await response.text()).slice(0, 350_000)
+    const resolveImage = (value: string): string | null => {
+      const candidate = decodeNewsEntities(value).trim().split(",")[0].trim().split(/\s+/)[0]
+      if (!candidate) return null
+      try {
+        const resolved = new URL(candidate, articleUrl)
+        return resolved.protocol === "https:" ? resolved.toString().slice(0, 2048) : null
+      } catch { return null }
+    }
+    // Parse metadata attributes independent of their order and support both quote styles.
+    for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
+      const tag = match[0]
+      const key = tag.match(/\b(?:property|name)\s*=\s*(["'])(.*?)\1/i)?.[2]?.toLowerCase()
+      if (!key || !["og:image", "og:image:url", "twitter:image", "twitter:image:src"].includes(key)) continue
+      const value = tag.match(/\bcontent\s*=\s*(["'])(.*?)\1/i)?.[2]
+      if (value) {
+        const image = resolveImage(value)
+        if (image) return image
+      }
+    }
+    // Accept publisher image_src and preload links when social metadata is absent.
+    for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
+      const tag = match[0]
+      const rel = tag.match(/\brel\s*=\s*([\"'])(.*?)\1/i)?.[2]?.toLowerCase() || ""
+      const as = tag.match(/\bas\s*=\s*([\"'])(.*?)\1/i)?.[2]?.toLowerCase() || ""
+      if (rel.includes("image_src") || (rel.includes("preload") && as === "image")) {
+        const href = tag.match(/\bhref\s*=\s*([\"'])(.*?)\1/i)?.[2]
+        if (href) {
+          const image = resolveImage(href)
+          if (image) return image
+        }
+      }
+    }
+    // Some publishers expose the lead image only through JSON-LD Article metadata.
+    for (const match of html.matchAll(/<script\b[^>]*type\s*=\s*(["'])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi)) {
+      try {
+        const data = JSON.parse(match[2]) as Record<string, unknown>
+        const queue: unknown[] = [data]
+        while (queue.length) {
+          const item = queue.shift()
+          if (Array.isArray(item)) { queue.push(...item); continue }
+          if (!item || typeof item !== "object") continue
+          const record = item as Record<string, unknown>
+          const imageValue = record.image
+          const candidates = typeof imageValue === "string" ? [imageValue] : Array.isArray(imageValue) ? imageValue : imageValue && typeof imageValue === "object" ? [imageValue] : []
+          for (const candidate of candidates) {
+            const value = typeof candidate === "string" ? candidate : candidate && typeof candidate === "object" && "url" in candidate ? String((candidate as {url:unknown}).url) : ""
+            const image = value ? resolveImage(value) : null
+            if (image) return image
+          }
+          if (record["@graph"]) queue.push(record["@graph"])
+        }
+      } catch { /* Ignore invalid publisher JSON-LD. */ }
+    }
+    // Last-resort canonical image link or first substantial article image.
+    const imageSource = html.match(/<link\b(?=[^>]*\brel\s*=\s*["'][^"']*image_src)(?=[^>]*\bhref\s*=\s*["']([^"']+)["'])[^>]*>/i)?.[1]
+      || html.match(/<img\b(?=[^>]*\b(?:src|data-src)\s*=\s*["']([^"']+)["'])[^>]*>/i)?.[1]
+    return imageSource ? resolveImage(imageSource) : null
+  } catch {
+    return null
+  }
+}
+async function runNewsRefresh(env: Env): Promise<void> {
+  // Record every refresh attempt, including cron runs that discover no new items.
+  // The API bootstrap uses this shared timestamp to avoid redundant publisher fetches.
+  await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at")
+    .bind(new Date().toISOString()).run()
+  const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
+  const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
+  const failedFeeds = results.flatMap((result, index) => result.status === "rejected"
+    ? [new URL(NEWS_FEEDS[index]).hostname]
+    : [])
+  const feedResults = results.map((result, index) => ({
+    publisher: new URL(NEWS_FEEDS[index]).hostname,
+    status: result.status === "fulfilled" ? "success" : "failed",
+    inserted: result.status === "fulfilled" ? result.value : 0,
+  }))
+  const failed = failedFeeds.length
+  // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
+  const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
+  let imageFallbacksFound = 0
+  for (let offset = 0; offset < missingImages.results.length; offset += 4) {
+    const batch = missingImages.results.slice(offset, offset + 4)
+    const found = await Promise.allSettled(batch.map(async item => {
+      const imageUrl = await fetchNewsOpenGraphImage(item.article_url)
+      if (imageUrl) {
+        await env.BENCHMARKS_DB.prepare("UPDATE news_items SET image_url=? WHERE id=? AND image_url IS NULL").bind(imageUrl, item.id).run()
+        return true
+      }
+      return false
+    }))
+    imageFallbacksFound += found.filter(result => result.status === "fulfilled" && result.value).length
+  }
+  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, failedPublishers: failedFeeds, publisherResults: feedResults, imageFallbacksAttempted: missingImages.results.length, imageFallbacksFound }))
+  await env.BENCHMARKS_DB.prepare("DELETE FROM news_items WHERE published_at < ?").bind(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()).run()
+}
+
+
 function json(message: string, status = 200) {
   return new Response(JSON.stringify({ ok: status < 400, message }), {
     status,
@@ -456,6 +663,43 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
     }
 
 
+    if (pathname === "/api/v1/news") {
+      if (request.method !== "GET" && request.method !== "HEAD") return json("Method not allowed", 405)
+      try {
+        const category = (url.searchParams.get("category") ?? "").trim().slice(0, 40)
+        const requestedLimit = Number(url.searchParams.get("limit") ?? 60)
+        const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(100, Math.floor(requestedLimit))) : 60
+        const since = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString()
+        // Preview deployments do not execute Cron Triggers. Use the shared refresh-attempt
+        // timestamp so an empty refresh does not repeatedly trigger publisher requests.
+        // The conditional upsert below remains the concurrency-safe 10-minute bootstrap lock.
+        const feedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at FROM news_feed_state WHERE id=1").all<{last_attempt_at:string}>()
+        const lastAttemptAt = feedState.results[0]?.last_attempt_at ? Date.parse(feedState.results[0].last_attempt_at) : 0
+        const feedIsStale = !lastAttemptAt || !Number.isFinite(lastAttemptAt) || Date.now() - lastAttemptAt > 10 * 60 * 1000
+        if (feedIsStale) {
+          const now = new Date().toISOString()
+          const lock = await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at WHERE news_feed_state.last_attempt_at < ? RETURNING id")
+            .bind(now, new Date(Date.now() - 10 * 60 * 1000).toISOString()).all<{id:number}>()
+          if (lock.results.length) {
+            try { await runNewsRefresh(env) }
+            catch (error) { console.error(JSON.stringify({ event: "news_refresh_error", error: error instanceof Error ? error.message : "unknown" })) }
+          }
+        }
+        const relevantNewsFilter = " AND lower(title || ' ' || summary) NOT LIKE '%wordle%' AND lower(title || ' ' || summary) NOT LIKE '%strands%' AND lower(title || ' ' || summary) NOT LIKE '%connections hint%' AND lower(title || ' ' || summary) NOT LIKE '%crossword clue%' AND lower(title || ' ' || summary) NOT LIKE '%crossword answer%' AND lower(title || ' ' || summary) NOT LIKE '%spelling bee hint%' AND lower(title || ' ' || summary) NOT LIKE '%sudoku%' AND lower(title || ' ' || summary) NOT LIKE '%daily puzzle%'"
+        const rows = category && category !== "All"
+          ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE category=? AND published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
+          : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
+        const refreshCheckedAt = feedState.results[0]?.last_attempt_at ?? null
+        return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: refreshCheckedAt, refreshIntervalSeconds: 60 }), {
+          status: 200,
+          headers: { ...noStore, "Cache-Control": "public, max-age=60, stale-while-revalidate=120", "Content-Type": "application/json; charset=utf-8", "X-API-Version": "v1" },
+        })
+      } catch (error) {
+        console.error(JSON.stringify({ event: "news_api_error", error: error instanceof Error ? error.message : "unknown" }))
+        return json("Live news is temporarily unavailable.", 503)
+      }
+    }
+
     if (pathname === "/api/v1/network/public-ip") {
       if (request.method !== "GET" && request.method !== "HEAD") return json("Method not allowed", 405)
       const address = request.headers.get("CF-Connecting-IP")
@@ -833,6 +1077,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       "/internet-doctor",
       "/tools",
       "/global-network",
+      "/news",
       "/history",
       "/report",
       "/fast",
@@ -1085,6 +1330,19 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       })
     }
 
+    if ((url.pathname === "/news" || url.pathname === "/news/") && response.status === 200 &&
+        (response.headers.get("Content-Type") ?? "").includes("text/html")) {
+      const newsResponse = new HTMLRewriter()
+        .on("title", { element(element) { element.setInnerContent("Live Internet News Worldwide | TEZZ CONNECT") } })
+        .on('meta[name="description"]', { element(element) { element.setAttribute("content", "Follow the latest internet, telecom, cybersecurity, Wi-Fi and connectivity headlines from trusted publishers around the world.") } })
+        .on('link[rel="canonical"]', { element(element) { element.setAttribute("href", "https://tezzconnect.online/news") } })
+        .on('meta[property="og:title"]', { element(element) { element.setAttribute("content", "Live Internet News Worldwide | TEZZ CONNECT") } })
+        .on('meta[property="og:description"]', { element(element) { element.setAttribute("content", "Latest internet and connectivity headlines from trusted publishers worldwide.") } })
+        .on('meta[property="og:url"]', { element(element) { element.setAttribute("content", "https://tezzconnect.online/news") } })
+        .transform(response)
+      return newsResponse
+    }
+
     // The About route is a client-rendered SPA view. Set its SEO metadata at
     // the edge as well, so crawlers receive the route-specific canonical and
     // description in the initial HTML before React hydrates.
@@ -1284,12 +1542,22 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
 }
 
 export default {
-  async scheduled(_controller: ScheduledController, env: Env, _context: ExecutionContext): Promise<void> {
-    // Keep only 30 days of hourly aggregates. No raw per-test records exist.
-    await env.BENCHMARKS_DB.prepare(
-      "DELETE FROM benchmark_hourly WHERE bucket_start < ?"
-    ).bind(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).run()
-    // The backlink engine is opt-in and remains inert until its discovery feed is configured.
+  async scheduled(controller: ScheduledController, env: Env, _context: ExecutionContext): Promise<void> {
+    // Preserve the original daily maintenance path. The 15-minute trigger
+    // refreshes headlines only; unknown/manual test invocations do not refresh feeds.
+    if (controller.cron !== "*/15 * * * *") {
+      await env.BENCHMARKS_DB.prepare(
+        "DELETE FROM benchmark_hourly WHERE bucket_start < ?"
+      ).bind(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()).run()
+    }
+    if (controller.cron === "*/15 * * * *") {
+      try {
+        await runNewsRefresh(env)
+      } catch (error) {
+        console.error(JSON.stringify({ event: "news_refresh_error", error: error instanceof Error ? error.message : "unknown" }))
+      }
+    }
+    if (controller.cron !== "17 3 * * *") return
     try {
       const result = await runBacklinkEngineDaily(env)
       if (result.enabled) console.log(JSON.stringify({ event: "backlink_engine_daily", ...result }))
