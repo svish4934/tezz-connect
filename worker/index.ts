@@ -197,6 +197,10 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
   }
 }
 async function runNewsRefresh(env: Env): Promise<void> {
+  // Record every refresh attempt, including cron runs that discover no new items.
+  // The API bootstrap uses this shared timestamp to avoid redundant publisher fetches.
+  await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at")
+    .bind(new Date().toISOString()).run()
   const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
   const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
   const failedFeeds = results.flatMap((result, index) => result.status === "rejected"
@@ -666,12 +670,12 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         const requestedLimit = Number(url.searchParams.get("limit") ?? 60)
         const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(100, Math.floor(requestedLimit))) : 60
         const since = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString()
-        // Preview deployments do not execute Cron Triggers. Refresh when the
-        // feed is empty OR its last successful item fetch is stale. A D1-backed
-        // 10-minute lock prevents concurrent visitors from fanning out publisher requests.
-        const feedLatest = await env.BENCHMARKS_DB.prepare("SELECT MAX(fetched_at) AS updated_at FROM news_items WHERE published_at >= ?").bind(since).all<{updated_at:string|null}>()
-        const lastFetchedAt = feedLatest.results[0]?.updated_at ? Date.parse(feedLatest.results[0].updated_at) : 0
-        const feedIsStale = !lastFetchedAt || Date.now() - lastFetchedAt > 10 * 60 * 1000
+        // Preview deployments do not execute Cron Triggers. Use the shared refresh-attempt
+        // timestamp so an empty refresh does not repeatedly trigger publisher requests.
+        // The conditional upsert below remains the concurrency-safe 10-minute bootstrap lock.
+        const feedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at FROM news_feed_state WHERE id=1").all<{last_attempt_at:string}>()
+        const lastAttemptAt = feedState.results[0]?.last_attempt_at ? Date.parse(feedState.results[0].last_attempt_at) : 0
+        const feedIsStale = !lastAttemptAt || !Number.isFinite(lastAttemptAt) || Date.now() - lastAttemptAt > 10 * 60 * 1000
         if (feedIsStale) {
           const now = new Date().toISOString()
           const lock = await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at WHERE news_feed_state.last_attempt_at < ? RETURNING id")
