@@ -344,7 +344,7 @@ jobs:
               images += 1;
             }
           }
-          console.log(JSON.stringify({ headlines: payload.items.length, headlinesWithPublisherImages: images, imageCoveragePercent: Math.round(images / payload.items.length * 100) }));
+          console.error('IMAGE_COVERAGE ' + JSON.stringify({ headlines: payload.items.length, headlinesWithPublisherImages: images, imageCoveragePercent: Math.round(images / payload.items.length * 100) }));
           console.log(payload.items.length);
           NODE
             )"
