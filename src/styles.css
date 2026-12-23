@@ -7004,3 +7004,46 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
     drop-shadow(0 2px 2px rgba(24,24,27,.12))
     drop-shadow(0 7px 7px rgba(24,24,27,.10))!important;
 }
+
+
+/* Restore metric-card readability without changing card dimensions,
+   spacing, palette, sparkline placement or the two-column mobile layout. */
+.tezz-main .tezz-hero .tezz-stat{
+  align-items:center!important;
+  grid-template-columns:52px minmax(0,1fr)!important;
+  column-gap:12px!important;
+}
+.tezz-main .tezz-hero .tezz-stat .tezz-stat-icon{
+  width:52px!important;
+  height:52px!important;
+  border-radius:14px!important;
+  align-self:center!important;
+}
+.tezz-main .tezz-hero .tezz-stat .tezz-stat-icon svg{
+  width:27px!important;
+  height:27px!important;
+  flex:0 0 27px!important;
+}
+.tezz-main .tezz-hero .tezz-stat>span{
+  align-self:center!important;
+  font-size:clamp(14px,4vw,17px)!important;
+  line-height:1.2!important;
+}
+.tezz-main .tezz-hero .tezz-stat>strong{
+  align-self:center!important;
+  display:flex!important;
+  align-items:baseline!important;
+  flex-wrap:nowrap!important;
+  white-space:nowrap!important;
+  gap:.32em!important;
+  font-size:clamp(17px,4.4vw,21px)!important;
+  line-height:1.25!important;
+  letter-spacing:-.035em!important;
+}
+.tezz-main .tezz-hero .tezz-stat>strong small{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  font-size:.58em!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+}
