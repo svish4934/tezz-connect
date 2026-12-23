@@ -27,6 +27,8 @@ jobs:
         run: npm install
       - name: Build application
         run: npm run build
+      - name: Test Live News refresh-state lock and cron separation
+        run: python3 scripts/news-feed-state.test.py
       - name: Test Blog category JavaScript rendering
         run: |
           node <<'NODE'
