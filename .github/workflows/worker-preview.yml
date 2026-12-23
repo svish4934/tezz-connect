@@ -328,6 +328,7 @@ jobs:
           const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           if (payload.ok !== true || !Array.isArray(payload.items)) throw new Error('Invalid news API contract');
           if (payload.items.length === 0) throw new Error('No headlines returned');
+          let images = 0;
           for (const [index, item] of payload.items.entries()) {
             for (const field of ['title', 'summary', 'source_name', 'article_url', 'published_at', 'category']) {
               if (typeof item[field] !== 'string' || item[field].trim() === '') {
@@ -337,12 +338,17 @@ jobs:
             const url = new URL(item.article_url);
             if (url.protocol !== 'https:') throw new Error('Headline ' + index + ' source link is not HTTPS');
             if (Number.isNaN(Date.parse(item.published_at))) throw new Error('Headline ' + index + ' has an invalid publication date');
+            if (item.image_url) {
+              const image = new URL(item.image_url);
+              if (image.protocol !== 'https:') throw new Error('Headline ' + index + ' image URL is not HTTPS');
+              images += 1;
+            }
           }
-          console.log(payload.items.length);
+          console.log(JSON.stringify({ headlines: payload.items.length, headlinesWithPublisherImages: images, imageCoveragePercent: Math.round(images / payload.items.length * 100) }));
           NODE
             )"
             if [ "$count" -gt 0 ]; then
-              echo "PASS Live News preview returned $count complete headlines with publisher, date, category and HTTPS source links"
+              echo "PASS Live News preview returned $count complete headlines; image coverage is reported separately"
               exit 0
             fi
           fi
