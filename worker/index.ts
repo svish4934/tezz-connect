@@ -199,7 +199,15 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
 async function runNewsRefresh(env: Env): Promise<void> {
   const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
   const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
-  const failed = results.filter(result => result.status === "rejected").length
+  const failedFeeds = results.flatMap((result, index) => result.status === "rejected"
+    ? [new URL(NEWS_FEEDS[index]).hostname]
+    : [])
+  const feedResults = results.map((result, index) => ({
+    publisher: new URL(NEWS_FEEDS[index]).hostname,
+    status: result.status === "fulfilled" ? "success" : "failed",
+    inserted: result.status === "fulfilled" ? result.value : 0,
+  }))
+  const failed = failedFeeds.length
   // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
   const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
   let imageFallbacksFound = 0
@@ -215,7 +223,7 @@ async function runNewsRefresh(env: Env): Promise<void> {
     }))
     imageFallbacksFound += found.filter(result => result.status === "fulfilled" && result.value).length
   }
-  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, imageFallbacksAttempted: missingImages.results.length, imageFallbacksFound }))
+  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, failedPublishers: failedFeeds, publisherResults: feedResults, imageFallbacksAttempted: missingImages.results.length, imageFallbacksFound }))
   await env.BENCHMARKS_DB.prepare("DELETE FROM news_items WHERE published_at < ?").bind(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()).run()
 }
 
