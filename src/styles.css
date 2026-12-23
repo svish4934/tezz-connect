@@ -7282,3 +7282,83 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .tezz-digital-start,.tezz-start-button,.tezz-run-button,.run-button,
   .doctor-run-test,.social-check-button,.report-copy{transition:none!important}
 }
+
+
+/* Reference-level depth for the speed-test module. Neutral lighting only:
+   no colour, type, dimensions, layout, data or interaction changes. */
+.tezz-main .tezz-hero .signature-live-meter{
+  border:1px solid rgba(24,24,27,.12)!important;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.98),
+    inset 0 -3px 0 rgba(24,24,27,.055),
+    0 3px 0 rgba(24,24,27,.10),
+    0 7px 0 rgba(24,24,27,.065),
+    0 13px 0 rgba(24,24,27,.035),
+    0 22px 30px rgba(24,24,27,.16),
+    0 32px 42px rgba(24,24,27,.07)!important;
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-gauge-wrap{
+  filter:drop-shadow(0 5px 4px rgba(24,24,27,.10));
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-gauge-wrap svg,
+.tezz-main .tezz-hero .signature-live-meter .tezz-gauge-wrap canvas{
+  filter:drop-shadow(0 4px 3px rgba(24,24,27,.18))
+         drop-shadow(0 10px 7px rgba(24,24,27,.10));
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-meter-scale-track{
+  border-radius:999px!important;
+  box-shadow:
+    inset 0 3px 5px rgba(24,24,27,.14),
+    inset 0 1px 0 rgba(255,255,255,.98),
+    0 2px 0 rgba(24,24,27,.06),
+    0 5px 10px rgba(24,24,27,.10)!important;
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-throughput-chart{
+  border:1px solid rgba(24,24,27,.10)!important;
+  border-radius:13px!important;
+  background:linear-gradient(180deg,rgba(24,24,27,.035),rgba(255,255,255,.72))!important;
+  box-shadow:
+    inset 0 3px 7px rgba(24,24,27,.11),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 2px 0 rgba(255,255,255,.95),
+    0 5px 12px rgba(24,24,27,.09)!important;
+  overflow:hidden!important;
+}
+.tezz-main .tezz-hero .signature-live-meter .tezz-throughput-chart svg{
+  filter:drop-shadow(0 2px 1px rgba(24,24,27,.18));
+}
+.tezz-main .tezz-hero .tezz-digital-start{
+  border:1px solid rgba(255,255,255,.60)!important;
+  border-bottom:7px solid rgba(120,35,35,.40)!important;
+  box-shadow:
+    inset 0 3px 0 rgba(255,255,255,.42),
+    inset 0 -3px 0 rgba(120,35,35,.13),
+    0 2px 0 rgba(120,35,35,.26),
+    0 6px 0 rgba(120,35,35,.18),
+    0 11px 0 rgba(120,35,35,.11),
+    0 18px 25px rgba(24,24,27,.23)!important;
+}
+.tezz-main .tezz-hero .tezz-stat{
+  border-bottom-width:4px!important;
+  border-bottom-color:rgba(24,24,27,.16)!important;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.98),
+    inset 0 -2px 0 rgba(24,24,27,.035),
+    0 2px 0 rgba(24,24,27,.09),
+    0 5px 0 rgba(24,24,27,.055),
+    0 9px 0 rgba(24,24,27,.035),
+    0 15px 19px rgba(24,24,27,.14)!important;
+}
+.tezz-main .tezz-hero .tezz-stat .tezz-stat-icon{
+  border:1px solid rgba(24,24,27,.12)!important;
+  box-shadow:
+    inset 0 3px 2px rgba(255,255,255,.96),
+    inset 0 -3px 3px rgba(24,24,27,.09),
+    0 2px 0 rgba(24,24,27,.13),
+    0 5px 0 rgba(24,24,27,.09),
+    0 9px 0 rgba(24,24,27,.055),
+    0 14px 17px rgba(24,24,27,.17)!important;
+}
+.tezz-main .tezz-hero .tezz-stat .tezz-stat-icon svg{
+  filter:drop-shadow(0 2px 1px rgba(24,24,27,.18));
+}
