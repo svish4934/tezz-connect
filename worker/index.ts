@@ -78,6 +78,12 @@ function classifyNews(value: string): string {
   if (/spacecraft|rocket|satellite launch| nasa |spacex|space technology/.test(text)) return "Space Technology"
   return "General Technology"
 }
+function isIrrelevantNewsHeadline(title: string, summary: string): boolean {
+  const text = (title + " " + summary).toLowerCase()
+  // Broad publisher feeds can include puzzle/editorial content unrelated to technology.
+  return /\\b(wordle|nyt strands|strands hint|nyt connections|connections hint|crossword clue|crossword answers?|spelling bee hints?|sudoku|daily puzzle)\\b/.test(text)
+    || /\\b(hint|clue|answer|solution)\\b/.test(title.toLowerCase()) && /\\b(wordle|strands|connections|crossword|spelling bee|sudoku)\\b/.test(text)
+}
 function sourceNameFromUrl(value: string): string {
   try { return new URL(value).hostname.replace(/^www\./, "") } catch { return "Publisher" }
 }
@@ -96,6 +102,7 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   for (const block of entries.slice(0, 80)) {
     const title = cleanNewsText(xmlNewsField(block, "title"))
     const summary = cleanNewsText(xmlNewsField(block, "description") || xmlNewsField(block, "summary") || xmlNewsField(block, "content"))
+    if (isIrrelevantNewsHeadline(title, summary)) continue
     const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i)
     const rawLink = xmlNewsField(block, "link") || linkTag?.[1] || xmlNewsField(block, "guid")
     const articleUrl = decodeNewsEntities(rawLink.replace(/<!\[CDATA\[|\]\]>/g, "").trim())
