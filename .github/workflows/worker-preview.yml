@@ -345,6 +345,7 @@ jobs:
             }
           }
           console.log(JSON.stringify({ headlines: payload.items.length, headlinesWithPublisherImages: images, imageCoveragePercent: Math.round(images / payload.items.length * 100) }));
+          console.log(payload.items.length);
           NODE
             )"
             if [ "$count" -gt 0 ]; then
