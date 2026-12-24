@@ -707,10 +707,12 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         const refreshCheckedAt = state?.last_attempt_at ?? null
         const completedAt = state?.last_completed_at ?? null
         const completedMs = completedAt ? Date.parse(completedAt) : NaN
+        const attemptMs = refreshCheckedAt ? Date.parse(refreshCheckedAt) : NaN
+        const refreshInProgress = Number.isFinite(attemptMs) && Number.isFinite(completedMs) && attemptMs > completedMs
         const stale = !Number.isFinite(completedMs) || Date.now() - completedMs > 30 * 60 * 1000
         const storedStatus = state?.health_status ?? "unknown"
         const publisherHealth = {
-          status: !completedAt || storedStatus === "unknown" ? "unknown" : stale ? "stale" : storedStatus,
+          status: !completedAt || storedStatus === "unknown" ? "unknown" : refreshInProgress ? "checking" : stale ? "stale" : storedStatus,
           lastStatus: storedStatus,
           totalPublishers: state?.total_publishers ?? 0,
           successfulPublishers: state?.successful_publishers ?? 0,
