@@ -27,6 +27,7 @@ for required, label in (
     ("const attemptAt = new Date().toISOString()", "recording refresh start time"),
     ("async function enrichNewsImages(env: Env): Promise<void>", "separating thumbnail enrichment from publisher refresh"),
     ("function isAllowedNewsArticleUrl(value: string): URL | null", "restricting server-side article fetches to known publisher domains"),
+    ('"cisa.gov"', "including CISA publisher article URLs in the thumbnail allowlist"),
     ('redirect: "manual"', "disabling automatic redirects during server-side article fetches"),
     ("const nextUrl = isAllowedNewsArticleUrl(new URL(location, currentUrl).toString())", "validating every article redirect destination"),
     ("context.waitUntil(enrichNewsImages(env)", "running thumbnail enrichment after the response lifecycle"),
