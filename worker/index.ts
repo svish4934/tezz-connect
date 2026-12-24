@@ -231,6 +231,7 @@ const NEWS_ARTICLE_HOSTS = [
   "notebookcheck.net",
   "bleepingcomputer.com",
   "cloudflare.com",
+  "cisa.gov",
 ]
 
 function isAllowedNewsArticleUrl(value: string): URL | null {
