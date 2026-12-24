@@ -9,6 +9,7 @@ MIGRATION = (ROOT / "migrations/0007_news_publisher_health.sql").read_text()
 
 assert "result.status === \"fulfilled\" ? result.value : 0" in WORKER
 assert "const successfulFeeds = results.filter(result => result.status === \"fulfilled\").length" in WORKER
+assert "Publisher response was not a valid RSS or Atom feed" in WORKER
 assert "publisher_success_count" in WORKER and "publisher_failure_count" in WORKER
 assert "publisherHealth" in WORKER
 assert "inserted" not in WORKER[WORKER.index("const publisherStatus"):WORKER.index("const publisherHealth")]
@@ -61,7 +62,7 @@ assert row[4] == previous_success
 # A late completion from an older refresh cannot overwrite a newer attempt.
 db.execute("UPDATE news_feed_state SET last_attempt_at=?", ("2026-12-24T10:45:00.000Z",))
 before = db.execute("SELECT publisher_success_count,publisher_failure_count,last_completed_at FROM news_feed_state WHERE id=1").fetchone()
-persist(15, 15, 0, "2026-12-24T10:46:00.000Z", "2026-12-24T10:30:00.000Z")
+db.execute(update_sql, (15, 15, 0, "2026-12-24T10:46:00.000Z", 15, "2026-12-24T10:46:00.000Z", "2026-12-24T10:30:00.000Z"))
 after = db.execute("SELECT publisher_success_count,publisher_failure_count,last_completed_at FROM news_feed_state WHERE id=1").fetchone()
 assert after == before
 
