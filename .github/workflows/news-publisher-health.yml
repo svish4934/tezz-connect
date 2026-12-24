@@ -31,43 +31,41 @@ jobs:
       - name: Run News publisher-health regression tests
         run: npm run test:news-feed-state
 
-      - name: Build application for Worker preview
+      - name: Build application for Worker runtime test
         run: npm run build
 
-      - name: Apply migrations to isolated Preview D1 only
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Apply migrations to isolated local D1
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN"; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-          # --preview selects the isolated D1 resource under [previews] in wrangler.toml.
-          npx wrangler d1 migrations apply BENCHMARKS_DB --remote --preview --force
+          npx wrangler d1 migrations apply BENCHMARKS_DB --local
+          # Seed a recent attempt without a completion. This prevents the API
+          # smoke test from bootstrapping external publisher fetches.
+          npx wrangler d1 execute BENCHMARKS_DB --local --command \
+            "INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,datetime('now')) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at"
 
-      - name: Deploy isolated News validation Worker preview
-        id: preview
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIEW_NAME: news-health-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Start isolated local Worker
         run: |
           set -euo pipefail
-          output="$(npx wrangler preview --name "$PREVIEW_NAME" --json)"
-          printf '%s\n' "$output"
-          preview_url="$(printf '%s\n' "$output" | grep -Eo 'https://[^"]+[.]workers[.]dev' | head -n 1)"
-          test -n "$preview_url" || { echo "::error::Wrangler did not return a Worker Preview URL"; exit 1; }
-          echo "url=$preview_url" >> "$GITHUB_OUTPUT"
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 --log-level error > /tmp/news-worker.log 2>&1 &
+          echo $! > /tmp/news-worker.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/ >/dev/null; then
+              echo "Local Worker is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Local Worker did not become ready"
+          cat /tmp/news-worker.log
+          exit 1
 
       - name: Verify News API publisher-health contract
-        env:
-          PREVIEW_URL: ${{ steps.preview.outputs.url }}
         run: |
           set -euo pipefail
           response="$(mktemp)"
           trap 'rm -f "$response"' EXIT
-          status="$(curl --silent --show-error --max-time 45 -o "$response" -w '%{http_code}' "$PREVIEW_URL/api/v1/news?limit=5")"
-          test "$status" = "200" || { echo "::error::News API returned HTTP $status"; cat "$response"; exit 1; }
+          status="$(curl --silent --show-error --max-time 15 -o "$response" -w '%{http_code}' "http://127.0.0.1:8787/api/v1/news?limit=5")"
+          test "$status" = "200" || { echo "::error::Local News API returned HTTP $status"; cat "$response"; cat /tmp/news-worker.log; exit 1; }
           node - "$response" <<'NODE'
           const fs = require('node:fs');
           const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
@@ -94,5 +92,8 @@ jobs:
               throw new Error('Invalid publisher health timestamp: ' + key);
             }
           }
-          console.log('PASS News API contract; publisher health:', JSON.stringify(health));
+          if (health.status !== 'unknown' || health.totalPublishers !== 0) {
+            throw new Error('Isolated smoke-test seed did not remain in the expected unknown state');
+          }
+          console.log('PASS local News Worker API contract; publisher health:', JSON.stringify(health));
           NODE
