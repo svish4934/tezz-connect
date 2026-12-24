@@ -708,7 +708,9 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         const completedAt = state?.last_completed_at ?? null
         const completedMs = completedAt ? Date.parse(completedAt) : NaN
         const attemptMs = refreshCheckedAt ? Date.parse(refreshCheckedAt) : NaN
-        const refreshInProgress = Number.isFinite(attemptMs) && Number.isFinite(completedMs) && attemptMs > completedMs
+        // A failed refresh can leave last_attempt_at newer than last_completed_at.
+// Bound the checking state so an interrupted refresh eventually reports stale.
+        const refreshInProgress = Number.isFinite(attemptMs) && Number.isFinite(completedMs) && attemptMs > completedMs && Date.now() - attemptMs <= 30 * 60 * 1000
         const stale = !Number.isFinite(completedMs) || Date.now() - completedMs > 30 * 60 * 1000
         const storedStatus = state?.health_status ?? "unknown"
         const publisherHealth = {
