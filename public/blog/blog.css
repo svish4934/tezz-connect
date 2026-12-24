@@ -433,3 +433,16 @@ body.tc-blog[data-blog-page="article"] .tb-article > p:last-child {
     transition:none!important;
   }
 }
+
+
+/* Site-wide festive greeting shared by static Blog pages. */
+.tc-festive-card{position:fixed;right:22px;bottom:22px;z-index:1201;width:min(280px,calc(100vw - 28px));padding:13px 15px;border:1px solid #fecaca;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fff7f7 100%);color:#7f1d1d;box-shadow:0 12px 34px rgba(127,29,29,.22),0 3px 10px rgba(255,255,255,.85) inset;animation:tc-festive-roam 38s linear infinite;will-change:transform}
+.tc-festive-card:hover,.tc-festive-card:focus-within{animation-play-state:paused}
+.tc-festive-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tc-festive-card-top>span{color:#b91c1c;font-size:9px;font-weight:900;letter-spacing:.13em}
+.tc-festive-card-top button{flex:0 0 28px;width:28px;height:28px;padding:0;border:1px solid #fecaca;border-radius:50%;background:#b91c1c;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.tc-festive-card h2{margin:7px 0 5px;color:#991b1b;font-family:Georgia,serif;font-size:19px;font-weight:700;line-height:1.2}
+.tc-festive-card p{margin:0;color:#7f1d1d;font-size:11px;line-height:1.45}
+@keyframes tc-festive-roam{0%,100%{transform:translate3d(0,0,0)}24%{transform:translate3d(calc(-1 * (100vw - 306px)),0,0)}50%{transform:translate3d(calc(-1 * (100vw - 306px)),calc(-1 * (100vh - 180px)),0)}74%{transform:translate3d(0,calc(-1 * (100vh - 180px)),0)}}
+@media(max-width:520px){.tc-festive-card{right:14px;bottom:14px;width:min(260px,calc(100vw - 28px));padding:11px 13px}.tc-festive-card h2{font-size:17px}.tc-festive-card p{font-size:10px}@keyframes tc-festive-roam{0%,100%{transform:translate3d(0,0,0)}24%{transform:translate3d(calc(-1 * (100vw - 286px)),0,0)}50%{transform:translate3d(calc(-1 * (100vw - 286px)),calc(-1 * (100vh - 155px)),0)}74%{transform:translate3d(0,calc(-1 * (100vh - 155px)),0)}}}
+@media(prefers-reduced-motion:reduce){.tc-festive-card{animation:none}}

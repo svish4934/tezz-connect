@@ -642,16 +642,12 @@ function App() {
 
   const [showChristmasGreeting, setShowChristmasGreeting] = useState(false)
   useEffect(() => {
-    if (activeTab !== 'Overview' || stripLocalePrefix(window.location.pathname).replace(/\/+$/, '') === '/fast') {
-      setShowChristmasGreeting(false)
-      return
-    }
     try {
       if (sessionStorage.getItem('tezz-christmas-greeting-dismissed') === 'true') return
     } catch { /* The greeting can still appear when session storage is unavailable. */ }
     const timer = window.setTimeout(() => setShowChristmasGreeting(true), 900)
     return () => window.clearTimeout(timer)
-  }, [activeTab])
+  }, [])
 
   function closeChristmasGreeting() {
     setShowChristmasGreeting(false)
@@ -1566,9 +1562,14 @@ function App() {
           <a href="/blog/">Blog</a>
           <div className="tezz-mobile-controls"><button type="button" className="tezz-header-search" aria-label="Search TEZZ CONNECT" onClick={() => { setSearchOpen(true); setSearchQuery(''); setMobileMenuOpen(false) }}><Search size={17}/> Search</button></div>
         </nav>}
-        {activeTab === 'Overview' && showChristmasGreeting && <aside className="tezz-christmas-card" aria-label="TEZZ CONNECT Christmas greeting">
+        {activeTab === 'Overview' && <div className="tezz-homepage-winter-decor" aria-hidden="true">
+          {Array.from({ length: 20 }, (_, i) => <span key={`snow-${i}`} className="tezz-snowflake" style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 10) * -1.7}s`, animationDuration: `${13 + (i % 6) * 2}s` }}>❄</span>)}
+          {Array.from({ length: 9 }, (_, i) => <span key={`flower-${i}`} className="tezz-floating-flower" style={{ left: `${(i * 43 + 8) % 100}%`, animationDelay: `${(i % 7) * -2.1}s`, animationDuration: `${16 + (i % 5) * 2}s` }}>{i % 2 === 0 ? '✿' : '❀'}</span>)}
+        </div>}
+        {showChristmasGreeting && <aside className="tezz-christmas-card" aria-label="TEZZ CONNECT Christmas and New Year greeting">
           <div className="tezz-christmas-card-top"><span>TEZZ CONNECT</span><button type="button" onClick={closeChristmasGreeting} aria-label="Close greeting">×</button></div>
-          <h2>Happy Christmas! Wishing you a cozy, joyful December</h2>
+          <h2>Happy Christmas and Happy New Year!</h2>
+          <p>Wishing you joy, happiness, peace and success. May the coming year bring new opportunities and wonderful moments.</p>
         </aside>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
           {activeTab === 'Overview' && <>
