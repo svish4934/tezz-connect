@@ -1568,7 +1568,7 @@ function App() {
         </div>}
         {showChristmasGreeting && <aside className="tezz-christmas-card" aria-label="TEZZ CONNECT Christmas and New Year greeting">
           <div className="tezz-christmas-card-top"><span>TEZZ CONNECT</span><button type="button" onClick={closeChristmasGreeting} aria-label="Close greeting">×</button></div>
-          <h2>Happy Christmas &amp; Happy New Year!</h2>
+          <h2>Happy Christmas and Happy New Year!</h2>
           <p>Wishing you joy, happiness, peace and success. May the coming year bring new opportunities and wonderful moments.</p>
         </aside>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
