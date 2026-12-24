@@ -46,12 +46,24 @@ for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealt
     if required not in ui:
         raise AssertionError(f"News UI is missing publisher-health handling: {required}")
 
-feed_root = re.compile(r"<(?:rss|feed|rdf:RDF|RDF)\b", re.IGNORECASE)
-assert feed_root.search("<rss version='2.0'><channel></channel></rss>")
-assert feed_root.search("<feed xmlns='http://www.w3.org/2005/Atom'></feed>")
-assert feed_root.search("<rdf:RDF></rdf:RDF>")
-assert not feed_root.search("<html><body>temporary error</body></html>")
-assert not feed_root.search("")
+def is_feed_document(xml):
+    document = xml.lstrip("\\ufeff").strip()
+    document = re.sub(r"^(?:<\\?[\\s\\S]*?\\?>\\s*|<!--[\\s\\S]*?-->\\s*|<!DOCTYPE\\s+[^>]+>\\s*)*", "", document, count=1, flags=re.IGNORECASE)
+    root = re.match(r"<(rss|feed|rdf:RDF|RDF)\\b[^>]*>", document, flags=re.IGNORECASE)
+    if not root or re.search(r"/\\s*>$", root.group(0)):
+        return False
+    closing_name = re.escape(root.group(1))
+    return re.search(r"</" + closing_name + r"\\s*>\\s*(?:<!--[\\s\\S]*?-->\\s*)*$", document, flags=re.IGNORECASE) is not None
+
+assert "function isNewsFeedDocument(xml: string): boolean" in worker
+assert "if (!isNewsFeedDocument(xml))" in worker
+assert is_feed_document("<?xml version='1.0'?><rss version='2.0'><channel></channel></rss>")
+assert is_feed_document("<!-- publisher feed --><feed xmlns='http://www.w3.org/2005/Atom'></feed>")
+assert is_feed_document("<rdf:RDF></rdf:RDF>")
+assert not is_feed_document("<html><body>temporary error</body></html>")
+assert not is_feed_document("<html><!-- <rss> --></html>")
+assert not is_feed_document("<rss><channel></channel>")
+assert not is_feed_document("")
 
 db = sqlite3.connect(":memory:")
 db.executescript(migration)
