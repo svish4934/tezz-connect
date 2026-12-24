@@ -35,7 +35,7 @@ for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealt
     if required not in ui:
         raise AssertionError(f"News UI is missing publisher-health handling: {required}")
 
-feed_root = re.compile(r"<(?:rss|feed|rdf:RDF|RDF)\\b", re.IGNORECASE)
+feed_root = re.compile(r"<(?:rss|feed|rdf:RDF|RDF)\b", re.IGNORECASE)
 assert feed_root.search("<rss version='2.0'><channel></channel></rss>")
 assert feed_root.search("<feed xmlns='http://www.w3.org/2005/Atom'></feed>")
 assert feed_root.search("<rdf:RDF></rdf:RDF>")
