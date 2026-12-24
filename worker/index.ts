@@ -199,7 +199,26 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
     return null
   }
 }
-async function runNewsRefresh(env: Env): Promise<void> {
+async function enrichNewsImages(env: Env): Promise<void> {
+  // Thumbnail enrichment is best-effort and must never delay the News API response.
+  const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
+  let imageFallbacksFound = 0
+  for (let offset = 0; offset < missingImages.results.length; offset += 4) {
+    const batch = missingImages.results.slice(offset, offset + 4)
+    const found = await Promise.allSettled(batch.map(async item => {
+      const imageUrl = await fetchNewsOpenGraphImage(item.article_url)
+      if (imageUrl) {
+        await env.BENCHMARKS_DB.prepare("UPDATE news_items SET image_url=? WHERE id=? AND image_url IS NULL").bind(imageUrl, item.id).run()
+        return true
+      }
+      return false
+    }))
+    imageFallbacksFound += found.filter(result => result.status === "fulfilled" && result.value).length
+  }
+  console.log(JSON.stringify({ event: "news_image_enrichment", attempted: missingImages.results.length, found: imageFallbacksFound }))
+}
+
+async function runNewsRefresh(env: Env, context: ExecutionContext): Promise<void> {
   // Record the start time so an older overlapping refresh cannot overwrite a newer result.
   // The API bootstrap uses this shared timestamp to avoid redundant publisher fetches.
   const attemptAt = new Date().toISOString()
@@ -223,23 +242,12 @@ async function runNewsRefresh(env: Env): Promise<void> {
   // Only a fully healthy refresh advances last_successful_at; partial/failed runs preserve it.
   await env.BENCHMARKS_DB.prepare("UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1 AND last_attempt_at=?")
     .bind(completedAt, NEWS_FEEDS.length, successful, failed, healthStatus, successful, NEWS_FEEDS.length, completedAt, attemptAt).run()
-  // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
-  const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
-  let imageFallbacksFound = 0
-  for (let offset = 0; offset < missingImages.results.length; offset += 4) {
-    const batch = missingImages.results.slice(offset, offset + 4)
-    const found = await Promise.allSettled(batch.map(async item => {
-      const imageUrl = await fetchNewsOpenGraphImage(item.article_url)
-      if (imageUrl) {
-        await env.BENCHMARKS_DB.prepare("UPDATE news_items SET image_url=? WHERE id=? AND image_url IS NULL").bind(imageUrl, item.id).run()
-        return true
-      }
-      return false
-    }))
-    imageFallbacksFound += found.filter(result => result.status === "fulfilled" && result.value).length
-  }
-  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, failedPublishers: failedFeeds, publisherResults: feedResults, imageFallbacksAttempted: missingImages.results.length, imageFallbacksFound }))
+  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, failedPublishers: failedFeeds, publisherResults: feedResults }))
   await env.BENCHMARKS_DB.prepare("DELETE FROM news_items WHERE published_at < ?").bind(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()).run()
+  // Cloudflare keeps this bounded best-effort task alive after the response.
+  context.waitUntil(enrichNewsImages(env).catch(error => {
+    console.error(JSON.stringify({ event: "news_image_enrichment_error", error: error instanceof Error ? error.message : "unknown" }))
+  }))
 }
 
 
@@ -378,7 +386,7 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
 }
 
 const app: ExportedHandler<Env> = {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     if ((url.pathname === "/api/backlink-engine/import/bing" || url.pathname === "/api/backlink-engine/import/csv")) {
       if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
@@ -692,7 +700,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
           const lock = await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at WHERE news_feed_state.last_attempt_at < ? RETURNING id")
             .bind(now, new Date(Date.now() - 10 * 60 * 1000).toISOString()).all<{id:number}>()
           if (lock.results.length) {
-            try { await runNewsRefresh(env) }
+            try { await runNewsRefresh(env, context) }
             catch (error) { console.error(JSON.stringify({ event: "news_refresh_error", error: error instanceof Error ? error.message : "unknown" })) }
           }
         }
@@ -1575,7 +1583,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
 }
 
 export default {
-  async scheduled(controller: ScheduledController, env: Env, _context: ExecutionContext): Promise<void> {
+  async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext): Promise<void> {
     // Preserve the original daily maintenance path. The 15-minute trigger
     // refreshes headlines only; unknown/manual test invocations do not refresh feeds.
     if (controller.cron !== "*/15 * * * *") {
@@ -1585,7 +1593,7 @@ export default {
     }
     if (controller.cron === "*/15 * * * *") {
       try {
-        await runNewsRefresh(env)
+        await runNewsRefresh(env, context)
       } catch (error) {
         console.error(JSON.stringify({ event: "news_refresh_error", error: error instanceof Error ? error.message : "unknown" }))
       }
