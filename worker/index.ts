@@ -197,12 +197,14 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
   }
 }
 async function runNewsRefresh(env: Env): Promise<void> {
-  // Record every refresh attempt, including cron runs that discover no new items.
-  // The API bootstrap uses this shared timestamp to avoid redundant publisher fetches.
+  // Persist the start time separately from completion. A successful publisher
+  // request remains successful even when it contains no new stories.
+  const attemptAt = new Date().toISOString()
   await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at")
-    .bind(new Date().toISOString()).run()
+    .bind(attemptAt).run()
   const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
   const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
+  const successfulFeeds = results.filter(result => result.status === "fulfilled").length
   const failedFeeds = results.flatMap((result, index) => result.status === "rejected"
     ? [new URL(NEWS_FEEDS[index]).hostname]
     : [])
@@ -212,6 +214,11 @@ async function runNewsRefresh(env: Env): Promise<void> {
     inserted: result.status === "fulfilled" ? result.value : 0,
   }))
   const failed = failedFeeds.length
+  const completedAt = new Date().toISOString()
+  // Only the latest started refresh may publish aggregate health. This prevents
+  // a slower, older overlapping run from overwriting a newer run's result.
+  await env.BENCHMARKS_DB.prepare("UPDATE news_feed_state SET publisher_count=?,publisher_success_count=?,publisher_failure_count=?,last_completed_at=?,last_success_at=CASE WHEN ? > 0 THEN ? ELSE last_success_at END WHERE id=1 AND last_attempt_at=?")
+    .bind(NEWS_FEEDS.length, successfulFeeds, failed, completedAt, successfulFeeds, completedAt, attemptAt).run()
   // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
   const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
   let imageFallbacksFound = 0
@@ -673,7 +680,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         // Preview deployments do not execute Cron Triggers. Use the shared refresh-attempt
         // timestamp so an empty refresh does not repeatedly trigger publisher requests.
         // The conditional upsert below remains the concurrency-safe 10-minute bootstrap lock.
-        const feedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at FROM news_feed_state WHERE id=1").all<{last_attempt_at:string}>()
+        const feedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at,publisher_count,publisher_success_count,publisher_failure_count,last_completed_at,last_success_at FROM news_feed_state WHERE id=1").all<{last_attempt_at:string;publisher_count:number;publisher_success_count:number;publisher_failure_count:number;last_completed_at:string|null;last_success_at:string|null}>()
         const lastAttemptAt = feedState.results[0]?.last_attempt_at ? Date.parse(feedState.results[0].last_attempt_at) : 0
         const feedIsStale = !lastAttemptAt || !Number.isFinite(lastAttemptAt) || Date.now() - lastAttemptAt > 10 * 60 * 1000
         if (feedIsStale) {
@@ -691,9 +698,29 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
           : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
         // Re-read after the refresh attempt: the initial feedState snapshot predates
         // the bootstrap lock update and can otherwise return a stale timestamp.
-        const refreshedFeedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at FROM news_feed_state WHERE id=1").all<{last_attempt_at:string}>()
-        const refreshCheckedAt = refreshedFeedState.results[0]?.last_attempt_at ?? null
-        return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: refreshCheckedAt, refreshIntervalSeconds: 60 }), {
+        const refreshedFeedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at,publisher_count,publisher_success_count,publisher_failure_count,last_completed_at,last_success_at FROM news_feed_state WHERE id=1").all<{last_attempt_at:string;publisher_count:number;publisher_success_count:number;publisher_failure_count:number;last_completed_at:string|null;last_success_at:string|null}>()
+        const currentHealth = refreshedFeedState.results[0]
+        const refreshCheckedAt = currentHealth?.last_attempt_at ?? null
+        const completedAt = currentHealth?.last_completed_at ?? null
+        const completedAfterAttempt = !!completedAt && !!refreshCheckedAt && Date.parse(completedAt) >= Date.parse(refreshCheckedAt)
+        const publisherCount = currentHealth?.publisher_count ?? 0
+        const publisherSuccessCount = currentHealth?.publisher_success_count ?? 0
+        const publisherFailureCount = currentHealth?.publisher_failure_count ?? 0
+        const publisherStatus = !completedAt || publisherCount === 0 ? "unknown"
+          : !completedAfterAttempt ? "checking"
+          : publisherSuccessCount === publisherCount && publisherFailureCount === 0 ? "healthy"
+          : publisherSuccessCount > 0 ? "partial"
+          : publisherFailureCount === publisherCount ? "failed" : "unknown"
+        const publisherHealth = {
+          status: publisherStatus,
+          publisherCount,
+          succeeded: publisherSuccessCount,
+          failed: publisherFailureCount,
+          lastAttemptAt: refreshCheckedAt,
+          lastCompletedAt: completedAt,
+          lastSuccessAt: currentHealth?.last_success_at ?? null,
+        }
+        return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: refreshCheckedAt, publisherHealth, refreshIntervalSeconds: 60 }), {
           status: 200,
           headers: { ...noStore, "Cache-Control": "public, max-age=60, stale-while-revalidate=120", "Content-Type": "application/json; charset=utf-8", "X-API-Version": "v1" },
         })
