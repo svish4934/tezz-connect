@@ -237,7 +237,7 @@ function isAllowedNewsArticleUrl(value: string): URL | null {
   try {
     const url = new URL(value)
     if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443")) return null
-    const hostname = url.hostname.toLowerCase().replace(/\\.$/, "")
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, "")
     const allowed = NEWS_ARTICLE_HOSTS.some(domain => hostname === domain || hostname.endsWith("." + domain))
     return allowed ? url : null
   } catch {
@@ -267,7 +267,7 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
     if (!response?.ok) return null
     const html = (await response.text()).slice(0, 350_000)
     const resolveImage = (value: string): string | null => {
-      const candidate = decodeNewsEntities(value).trim().split(",")[0].trim().split(/\\s+/)[0]
+      const candidate = decodeNewsEntities(value).trim().split(",")[0].trim().split(/\s+/)[0]
       if (!candidate) return null
       try {
         const resolved = new URL(candidate, currentUrl)
@@ -275,23 +275,23 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
       } catch { return null }
     }
     // Parse metadata attributes independent of their order and support both quote styles.
-    for (const match of html.matchAll(/<meta\\b[^>]*>/gi)) {
+    for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
       const tag = match[0]
-      const key = tag.match(/\\b(?:property|name)\\s*=\\s*(["'])(.*?)\\1/i)?.[2]?.toLowerCase()
+      const key = tag.match(/\b(?:property|name)\s*=\s*(["'])(.*?)\1/i)?.[2]?.toLowerCase()
       if (!key || !["og:image", "og:image:url", "twitter:image", "twitter:image:src"].includes(key)) continue
-      const value = tag.match(/\\bcontent\\s*=\\s*(["'])(.*?)\\1/i)?.[2]
+      const value = tag.match(/\bcontent\s*=\s*(["'])(.*?)\1/i)?.[2]
       if (value) {
         const image = resolveImage(value)
         if (image) return image
       }
     }
     // Accept publisher image_src and preload links when social metadata is absent.
-    for (const match of html.matchAll(/<link\\b[^>]*>/gi)) {
+    for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
       const tag = match[0]
-      const rel = tag.match(/\\brel\\s*=\\s*(["'])(.*?)\\1/i)?.[2]?.toLowerCase() || ""
-      const as = tag.match(/\\bas\\s*=\\s*(["'])(.*?)\\1/i)?.[2]?.toLowerCase() || ""
+      const rel = tag.match(/\brel\s*=\s*(["'])(.*?)\1/i)?.[2]?.toLowerCase() || ""
+      const as = tag.match(/\bas\s*=\s*(["'])(.*?)\1/i)?.[2]?.toLowerCase() || ""
       if (rel.includes("image_src") || (rel.includes("preload") && as === "image")) {
-        const href = tag.match(/\\bhref\\s*=\\s*(["'])(.*?)\\1/i)?.[2]
+        const href = tag.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2]
         if (href) {
           const image = resolveImage(href)
           if (image) return image
@@ -299,7 +299,7 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
       }
     }
     // Some publishers expose the lead image only through JSON-LD Article metadata.
-    for (const match of html.matchAll(/<script\\b[^>]*type\\s*=\\s*(["'])application\\/ld\\+json\\1[^>]*>([\\s\\S]*?)<\\/script>/gi)) {
+    for (const match of html.matchAll(/<script\b[^>]*type\s*=\s*(["'])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi)) {
       try {
         const data = JSON.parse(match[2]) as Record<string, unknown>
         const queue: unknown[] = [data]
@@ -320,8 +320,8 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
       } catch { /* Ignore invalid publisher JSON-LD. */ }
     }
     // Last-resort canonical image link or first substantial article image.
-    const imageSource = html.match(/<link\\b(?=[^>]*\\brel\\s*=\\s*["'][^"']*image_src)(?=[^>]*\\bhref\\s*=\\s*["']([^"']+)["'])[^>]*>/i)?.[1]
-      || html.match(/<img\\b(?=[^>]*\\b(?:src|data-src)\\s*=\\s*["']([^"']+)["'])[^>]*>/i)?.[1]
+    const imageSource = html.match(/<link\b(?=[^>]*\brel\s*=\s*["'][^"']*image_src)(?=[^>]*\bhref\s*=\s*["']([^"']+)["'])[^>]*>/i)?.[1]
+      || html.match(/<img\b(?=[^>]*\b(?:src|data-src)\s*=\s*["']([^"']+)["'])[^>]*>/i)?.[1]
     return imageSource ? resolveImage(imageSource) : null
   } catch {
     return null
