@@ -6813,7 +6813,34 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .tezz-christmas-snow span{position:absolute;top:-12px;left:var(--snow-left);width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(96,165,250,.7),0 0 10px rgba(255,255,255,.9);opacity:.9;animation:tezz-snow-fall var(--snow-duration) linear var(--snow-delay) infinite}
 .tezz-christmas-snow span:nth-child(4n){width:4px;height:4px;opacity:.65}
 .tezz-christmas-snow span:nth-child(5n){width:8px;height:8px;opacity:.8}
-.tezz-christmas-snow span:nth-child(1){--snow-left:11%;--snow-duration:7s;--snow-delay:-0s}\n.tezz-christmas-snow span:nth-child(2){--snow-left:48%;--snow-duration:9s;--snow-delay:-7s}\n.tezz-christmas-snow span:nth-child(3){--snow-left:85%;--snow-duration:11s;--snow-delay:-14s}\n.tezz-christmas-snow span:nth-child(4){--snow-left:22%;--snow-duration:13s;--snow-delay:-4s}\n.tezz-christmas-snow span:nth-child(5){--snow-left:59%;--snow-duration:15s;--snow-delay:-11s}\n.tezz-christmas-snow span:nth-child(6){--snow-left:96%;--snow-duration:17s;--snow-delay:-1s}\n.tezz-christmas-snow span:nth-child(7){--snow-left:33%;--snow-duration:8s;--snow-delay:-8s}\n.tezz-christmas-snow span:nth-child(8){--snow-left:70%;--snow-duration:10s;--snow-delay:-15s}\n.tezz-christmas-snow span:nth-child(9){--snow-left:7%;--snow-duration:12s;--snow-delay:-5s}\n.tezz-christmas-snow span:nth-child(10){--snow-left:44%;--snow-duration:14s;--snow-delay:-12s}\n.tezz-christmas-snow span:nth-child(11){--snow-left:81%;--snow-duration:16s;--snow-delay:-2s}\n.tezz-christmas-snow span:nth-child(12){--snow-left:18%;--snow-duration:7s;--snow-delay:-9s}\n.tezz-christmas-snow span:nth-child(13){--snow-left:55%;--snow-duration:9s;--snow-delay:-16s}\n.tezz-christmas-snow span:nth-child(14){--snow-left:92%;--snow-duration:11s;--snow-delay:-6s}\n.tezz-christmas-snow span:nth-child(15){--snow-left:29%;--snow-duration:13s;--snow-delay:-13s}\n.tezz-christmas-snow span:nth-child(16){--snow-left:66%;--snow-duration:15s;--snow-delay:-3s}\n.tezz-christmas-snow span:nth-child(17){--snow-left:3%;--snow-duration:17s;--snow-delay:-10s}\n.tezz-christmas-snow span:nth-child(18){--snow-left:40%;--snow-duration:8s;--snow-delay:-0s}\n.tezz-christmas-snow span:nth-child(19){--snow-left:77%;--snow-duration:10s;--snow-delay:-7s}\n.tezz-christmas-snow span:nth-child(20){--snow-left:14%;--snow-duration:12s;--snow-delay:-14s}\n.tezz-christmas-snow span:nth-child(21){--snow-left:51%;--snow-duration:14s;--snow-delay:-4s}\n.tezz-christmas-snow span:nth-child(22){--snow-left:88%;--snow-duration:16s;--snow-delay:-11s}\n.tezz-christmas-snow span:nth-child(23){--snow-left:25%;--snow-duration:7s;--snow-delay:-1s}\n.tezz-christmas-snow span:nth-child(24){--snow-left:62%;--snow-duration:9s;--snow-delay:-8s}\n.tezz-christmas-snow span:nth-child(25){--snow-left:99%;--snow-duration:11s;--snow-delay:-15s}\n.tezz-christmas-snow span:nth-child(26){--snow-left:36%;--snow-duration:13s;--snow-delay:-5s}\n.tezz-christmas-snow span:nth-child(27){--snow-left:73%;--snow-duration:15s;--snow-delay:-12s}\n.tezz-christmas-snow span:nth-child(28){--snow-left:10%;--snow-duration:17s;--snow-delay:-2s}
+.tezz-christmas-snow span:nth-child(1){--snow-left:11%;--snow-duration:7s;--snow-delay:-0s}
+.tezz-christmas-snow span:nth-child(2){--snow-left:48%;--snow-duration:9s;--snow-delay:-7s}
+.tezz-christmas-snow span:nth-child(3){--snow-left:85%;--snow-duration:11s;--snow-delay:-14s}
+.tezz-christmas-snow span:nth-child(4){--snow-left:22%;--snow-duration:13s;--snow-delay:-4s}
+.tezz-christmas-snow span:nth-child(5){--snow-left:59%;--snow-duration:15s;--snow-delay:-11s}
+.tezz-christmas-snow span:nth-child(6){--snow-left:96%;--snow-duration:17s;--snow-delay:-1s}
+.tezz-christmas-snow span:nth-child(7){--snow-left:33%;--snow-duration:8s;--snow-delay:-8s}
+.tezz-christmas-snow span:nth-child(8){--snow-left:70%;--snow-duration:10s;--snow-delay:-15s}
+.tezz-christmas-snow span:nth-child(9){--snow-left:7%;--snow-duration:12s;--snow-delay:-5s}
+.tezz-christmas-snow span:nth-child(10){--snow-left:44%;--snow-duration:14s;--snow-delay:-12s}
+.tezz-christmas-snow span:nth-child(11){--snow-left:81%;--snow-duration:16s;--snow-delay:-2s}
+.tezz-christmas-snow span:nth-child(12){--snow-left:18%;--snow-duration:7s;--snow-delay:-9s}
+.tezz-christmas-snow span:nth-child(13){--snow-left:55%;--snow-duration:9s;--snow-delay:-16s}
+.tezz-christmas-snow span:nth-child(14){--snow-left:92%;--snow-duration:11s;--snow-delay:-6s}
+.tezz-christmas-snow span:nth-child(15){--snow-left:29%;--snow-duration:13s;--snow-delay:-13s}
+.tezz-christmas-snow span:nth-child(16){--snow-left:66%;--snow-duration:15s;--snow-delay:-3s}
+.tezz-christmas-snow span:nth-child(17){--snow-left:3%;--snow-duration:17s;--snow-delay:-10s}
+.tezz-christmas-snow span:nth-child(18){--snow-left:40%;--snow-duration:8s;--snow-delay:-0s}
+.tezz-christmas-snow span:nth-child(19){--snow-left:77%;--snow-duration:10s;--snow-delay:-7s}
+.tezz-christmas-snow span:nth-child(20){--snow-left:14%;--snow-duration:12s;--snow-delay:-14s}
+.tezz-christmas-snow span:nth-child(21){--snow-left:51%;--snow-duration:14s;--snow-delay:-4s}
+.tezz-christmas-snow span:nth-child(22){--snow-left:88%;--snow-duration:16s;--snow-delay:-11s}
+.tezz-christmas-snow span:nth-child(23){--snow-left:25%;--snow-duration:7s;--snow-delay:-1s}
+.tezz-christmas-snow span:nth-child(24){--snow-left:62%;--snow-duration:9s;--snow-delay:-8s}
+.tezz-christmas-snow span:nth-child(25){--snow-left:99%;--snow-duration:11s;--snow-delay:-15s}
+.tezz-christmas-snow span:nth-child(26){--snow-left:36%;--snow-duration:13s;--snow-delay:-5s}
+.tezz-christmas-snow span:nth-child(27){--snow-left:73%;--snow-duration:15s;--snow-delay:-12s}
+.tezz-christmas-snow span:nth-child(28){--snow-left:10%;--snow-duration:17s;--snow-delay:-2s}
 @keyframes tezz-snow-fall{to{transform:translate3d(18px,110vh,0) rotate(360deg)}}
 @keyframes tezz-christmas-drift{
   0%{top:12vh;left:4vw}
