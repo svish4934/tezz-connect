@@ -22,6 +22,11 @@ for sql, label in ((refresh_sql, "scheduled refresh state update"), (lock_sql, "
         raise AssertionError(f"Worker implementation is missing expected SQL: {label}")
 
 for required, label in (
+    ("async function readNewsResponseText(response: Response, maxBytes: number): Promise<string>", "bounded publisher response streaming"),
+    ("totalBytes += value.byteLength", "counting streamed response bytes before buffering"),
+    ("if (totalBytes > maxBytes)", "cancelling oversized publisher response bodies"),
+    ("readNewsResponseText(response, 2_000_000)", "bounding RSS/Atom feed response bodies"),
+    ("readNewsResponseText(response, 350_000)", "bounding thumbnail HTML response bodies"),
     ("const successful = results.filter(result => result.status === \"fulfilled\").length", "fulfilled-feed success counting"),
     ("Publisher response was not a valid RSS or Atom feed", "rejecting non-feed HTTP 200 responses"),
     ("const attemptAt = new Date().toISOString()", "recording refresh start time"),
