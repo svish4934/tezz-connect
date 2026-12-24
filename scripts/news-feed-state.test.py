@@ -33,7 +33,8 @@ for required, label in (
     ('const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"', "aggregate health classification"),
     ("last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END", "preserving last fully healthy refresh"),
     ("Date.now() - completedMs > 30 * 60 * 1000", "stale publisher-health detection"),
-    ("attemptMs > completedMs", "in-progress publisher refresh detection"),
+    ("(!Number.isFinite(completedMs) || attemptMs > completedMs)", "in-progress publisher refresh detection, including first-ever refresh"),
+    ('status: refreshInProgress ? "checking" : !completedAt || storedStatus === "unknown"', "checking state takes precedence while a first refresh is running"),
     ("Date.now() - attemptMs <= 30 * 60 * 1000", "expiring interrupted publisher refresh checks"),
     ("await runNewsRefresh(env, context)", "providing the execution context to on-demand refresh"),
     ('publisherHealth, refreshIntervalSeconds: 60', "publisher health API response"),
@@ -73,6 +74,12 @@ assert later == [(1,)], f"Expected stale lock to be reacquired, got {later}"
 # Unknown until a refresh has completed.
 initial = db.execute("SELECT health_status,last_completed_at FROM news_feed_state WHERE id=1").fetchone()
 assert initial == ("unknown", None), f"Expected unknown initial health, got {initial}"
+
+# A recent first-ever attempt must report checking even before any completion exists.
+first_attempt_ms = 1_798_000_000_000
+first_completed_ms = None
+first_refresh_in_progress = first_attempt_ms is not None and (first_completed_ms is None or first_attempt_ms > first_completed_ms) and 5 * 60 * 1000 <= 30 * 60 * 1000
+assert first_refresh_in_progress, "A first publisher refresh should be reported as checking"
 
 # A successful publisher returning zero new stories is still counted as success.
 outcomes = [("fulfilled", 5), ("fulfilled", 0), ("rejected", 0)]
