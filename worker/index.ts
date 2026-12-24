@@ -96,6 +96,9 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
   const xml = await response.text()
   if (xml.length > 2_000_000) throw new Error("Feed exceeded the 2 MB safety limit")
+  // A 200 HTML error page or empty response is not a successful publisher feed.
+  // A valid RSS/Atom document with no entries is still a successful fetch.
+  if (!/<(?:rss|feed|rdf:RDF|RDF)\\b/i.test(xml)) throw new Error("Publisher response was not a valid RSS or Atom feed")
   const rss = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(match => match[0])
   const entries = rss.length ? rss : [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(match => match[0])
   let inserted = 0
@@ -197,10 +200,11 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
   }
 }
 async function runNewsRefresh(env: Env): Promise<void> {
-  // Record every refresh attempt, including cron runs that discover no new items.
+  // Record the start time so an older overlapping refresh cannot overwrite a newer result.
   // The API bootstrap uses this shared timestamp to avoid redundant publisher fetches.
+  const attemptAt = new Date().toISOString()
   await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at")
-    .bind(new Date().toISOString()).run()
+    .bind(attemptAt).run()
   const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
   const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
   const failedFeeds = results.flatMap((result, index) => result.status === "rejected"
@@ -217,8 +221,8 @@ async function runNewsRefresh(env: Env): Promise<void> {
   const completedAt = new Date().toISOString()
   // A fulfilled feed is successful even when it inserted zero new stories.
   // Only a fully healthy refresh advances last_successful_at; partial/failed runs preserve it.
-  await env.BENCHMARKS_DB.prepare("UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1")
-    .bind(completedAt, NEWS_FEEDS.length, successful, failed, healthStatus, successful, NEWS_FEEDS.length, completedAt).run()
+  await env.BENCHMARKS_DB.prepare("UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1 AND last_attempt_at=?")
+    .bind(completedAt, NEWS_FEEDS.length, successful, failed, healthStatus, successful, NEWS_FEEDS.length, completedAt, attemptAt).run()
   // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
   const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
   let imageFallbacksFound = 0
