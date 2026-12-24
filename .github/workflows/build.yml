@@ -50,6 +50,16 @@ jobs:
         run: npm run test:blog-links
       - name: Audit Blog metadata, canonicals and structured data
         run: npm run test:blog-seo
+      - name: Audit Blog editorial triage signals
+        run: npm run audit:blog-editorial
+      - name: Upload Blog editorial triage report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: blog-editorial-triage-report
+          path: reports/blog-editorial-triage.*
+          if-no-files-found: warn
+          retention-days: 14
       - name: Validate Blog structured data
         run: npm run test:blog-schema
       - name: Upload Blog SEO audit report
