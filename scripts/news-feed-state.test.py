@@ -25,12 +25,17 @@ for required, label in (
     ("const successful = results.filter(result => result.status === \"fulfilled\").length", "fulfilled-feed success counting"),
     ("Publisher response was not a valid RSS or Atom feed", "rejecting non-feed HTTP 200 responses"),
     ("const attemptAt = new Date().toISOString()", "recording refresh start time"),
+    ("async function enrichNewsImages(env: Env): Promise<void>", "separating thumbnail enrichment from publisher refresh"),
+    ("context.waitUntil(enrichNewsImages(env)", "running thumbnail enrichment after the response lifecycle"),
+    ("async fetch(request: Request, env: Env, context: ExecutionContext)", "passing the Worker execution context to News refresh"),
+    ("async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext)", "passing the scheduled execution context to News refresh"),
     ("WHERE id=1 AND last_attempt_at=?", "preventing stale refresh completion writes"),
     ('const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"', "aggregate health classification"),
     ("last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END", "preserving last fully healthy refresh"),
     ("Date.now() - completedMs > 30 * 60 * 1000", "stale publisher-health detection"),
     ("attemptMs > completedMs", "in-progress publisher refresh detection"),
     ("Date.now() - attemptMs <= 30 * 60 * 1000", "expiring interrupted publisher refresh checks"),
+    ("await runNewsRefresh(env, context)", "providing the execution context to on-demand refresh"),
     ('publisherHealth, refreshIntervalSeconds: 60', "publisher health API response"),
 ):
     if required not in worker:
