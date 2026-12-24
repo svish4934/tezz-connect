@@ -47,12 +47,13 @@ for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealt
         raise AssertionError(f"News UI is missing publisher-health handling: {required}")
 
 def is_feed_document(xml):
-    document = xml.lstrip("\\ufeff").strip()
-    document = re.sub(r"^(?:<\\?[\\s\\S]*?\\?>\\s*|<!--[\\s\\S]*?-->\\s*|<!DOCTYPE\\s+[^>]+>\\s*)*", "", document, count=1, flags=re.IGNORECASE)
-    root = re.match(r"<(rss|feed|rdf:RDF|RDF)\\b[^>]*>", document, flags=re.IGNORECASE)
-    if not root or re.search(r"/\\s*>$", root.group(0)):
+    document = xml.lstrip("\ufeff").strip()
+    document = re.sub(r"^(?:<\?[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE\s+[^>]+>\s*)*", "", document, count=1, flags=re.IGNORECASE)
+    root = re.match(r"<(rss|feed|rdf:RDF|RDF)\b[^>]*>", document, flags=re.IGNORECASE)
+    if not root or re.search(r"/\s*>$", root.group(0)):
         return False
     closing_name = re.escape(root.group(1))
+    return re.search(r"</" + closing_name + r"\s*>\s*(?:<!--[\s\S]*?-->\s*)*$", document, flags=re.IGNORECASE) is not None
     return re.search(r"</" + closing_name + r"\\s*>\\s*(?:<!--[\\s\\S]*?-->\\s*)*$", document, flags=re.IGNORECASE) is not None
 
 assert "function isNewsFeedDocument(xml: string): boolean" in worker
