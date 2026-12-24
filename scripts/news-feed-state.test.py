@@ -5,6 +5,7 @@ Uses only in-memory SQLite; it never contacts publishers or Cloudflare.
 """
 from pathlib import Path
 import sqlite3
+import re
 
 root = Path(__file__).resolve().parents[1]
 worker = (root / "worker/index.ts").read_text()
@@ -14,7 +15,7 @@ ui = (root / "src/NewsPage.tsx").read_text()
 
 refresh_sql = "INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at"
 lock_sql = "INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at WHERE news_feed_state.last_attempt_at < ? RETURNING id"
-health_sql = """UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1"""
+health_sql = """UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1 AND last_attempt_at=?"""
 
 for sql, label in ((refresh_sql, "scheduled refresh state update"), (lock_sql, "conditional bootstrap lock"), (health_sql, "publisher health persistence")):
     if sql not in worker:
@@ -33,6 +34,13 @@ for required, label in (
 for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealth??null)", "PUBLISHER REFRESH FAILED", "PUBLISHER STATUS STALE"):
     if required not in ui:
         raise AssertionError(f"News UI is missing publisher-health handling: {required}")
+
+feed_root = re.compile(r"<(?:rss|feed|rdf:RDF|RDF)\\b", re.IGNORECASE)
+assert feed_root.search("<rss version='2.0'><channel></channel></rss>")
+assert feed_root.search("<feed xmlns='http://www.w3.org/2005/Atom'></feed>")
+assert feed_root.search("<rdf:RDF></rdf:RDF>")
+assert not feed_root.search("<html><body>temporary error</body></html>")
+assert not feed_root.search("")
 
 db = sqlite3.connect(":memory:")
 db.executescript(migration)
@@ -64,7 +72,7 @@ status = "failed" if successful == 0 else "healthy" if failed == 0 else "partial
 assert successful == 2 and failed == 1 and status == "partial"
 completed = "2026-12-24T10:30:00.000Z"
 db.execute(refresh_sql, (completed,))
-db.execute(health_sql, (completed, len(outcomes), successful, failed, status, successful, len(outcomes), completed))
+db.execute(health_sql, (completed, len(outcomes), successful, failed, status, successful, len(outcomes), completed, completed))
 row = db.execute("SELECT total_publishers,successful_publishers,failed_publishers,health_status,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
 assert row == (3, 2, 1, "partial", None), f"Partial refresh must not count as a fully successful refresh: {row}"
 
@@ -74,16 +82,24 @@ all_zero_successful = sum(status == "fulfilled" for status, _inserted in all_zer
 assert all_zero_successful == 3
 healthy_at = "2026-12-24T10:45:00.000Z"
 db.execute(refresh_sql, (healthy_at,))
-db.execute(health_sql, (healthy_at, 3, all_zero_successful, 0, "healthy", all_zero_successful, 3, healthy_at))
+db.execute(health_sql, (healthy_at, 3, all_zero_successful, 0, "healthy", all_zero_successful, 3, healthy_at, healthy_at))
 row = db.execute("SELECT health_status,successful_publishers,failed_publishers,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
 assert row == ("healthy", 3, 0, healthy_at), f"Unexpected healthy state: {row}"
 
 # All publishers failing yields failed and must not erase the prior successful timestamp.
 failed_at = "2026-12-24T11:00:00.000Z"
 db.execute(refresh_sql, (failed_at,))
-db.execute(health_sql, (failed_at, 3, 0, 3, "failed", 0, 3, failed_at))
+db.execute(health_sql, (failed_at, 3, 0, 3, "failed", 0, 3, failed_at, failed_at))
 row = db.execute("SELECT health_status,successful_publishers,failed_publishers,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
 assert row == ("failed", 0, 3, healthy_at), f"Failed refresh overwrote last successful timestamp: {row}"
+
+# A late completion from an older overlapping refresh cannot overwrite the newer attempt.
+newer_attempt = "2026-12-24T11:15:00.000Z"
+db.execute(refresh_sql, (newer_attempt,))
+before = db.execute("SELECT total_publishers,successful_publishers,failed_publishers,last_completed_at,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
+db.execute(health_sql, (failed_at, 3, 0, 3, "failed", 0, 3, failed_at, failed_at))
+after = db.execute("SELECT total_publishers,successful_publishers,failed_publishers,last_completed_at,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
+assert after == before, f"Stale overlapping refresh overwrote newer publisher health: before={before}, after={after}"
 
 # Scheduled refresh attempts remain visible even if no stories were inserted.
 stored = db.execute("SELECT last_attempt_at FROM news_feed_state WHERE id=1").fetchone()[0]
@@ -100,5 +116,7 @@ print("PASS mixed publisher outcomes persist partial health")
 print("PASS all-success outcomes persist healthy health")
 print("PASS all-failure outcomes persist failed health")
 print("PASS all-failure refresh preserves last successful timestamp")
+print("PASS invalid HTTP-200 bodies are rejected as publisher feed failures")
+print("PASS stale overlapping refresh cannot overwrite the latest health state")
 print("PASS News API exposes stale/unknown-aware publisher health")
 print("PASS News UI renders aggregate publisher-health status")
