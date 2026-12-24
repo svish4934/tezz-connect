@@ -14,7 +14,7 @@ ui = (root / "src/NewsPage.tsx").read_text()
 
 refresh_sql = "INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at"
 lock_sql = "INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at WHERE news_feed_state.last_attempt_at < ? RETURNING id"
-health_sql = """UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? > 0 THEN ? ELSE last_successful_at END WHERE id=1"""
+health_sql = """UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1"""
 
 for sql, label in ((refresh_sql, "scheduled refresh state update"), (lock_sql, "conditional bootstrap lock"), (health_sql, "publisher health persistence")):
     if sql not in worker:
@@ -23,7 +23,7 @@ for sql, label in ((refresh_sql, "scheduled refresh state update"), (lock_sql, "
 for required, label in (
     ("const successful = results.filter(result => result.status === \"fulfilled\").length", "fulfilled-feed success counting"),
     ('const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"', "aggregate health classification"),
-    ("last_successful_at=CASE WHEN ? > 0 THEN ? ELSE last_successful_at END", "preserving last successful refresh"),
+    ("last_successful_at=CASE WHEN ? > 0 THEN ? ELSE last_successful_at END", "preserving last fully healthy refresh"),
     ("Date.now() - completedMs > 30 * 60 * 1000", "stale publisher-health detection"),
     ('publisherHealth, refreshIntervalSeconds: 60', "publisher health API response"),
 ):
@@ -64,21 +64,21 @@ status = "failed" if successful == 0 else "healthy" if failed == 0 else "partial
 assert successful == 2 and failed == 1 and status == "partial"
 completed = "2026-12-24T10:30:00.000Z"
 db.execute(refresh_sql, (completed,))
-db.execute(health_sql, (completed, len(outcomes), successful, failed, status, successful, completed))
+db.execute(health_sql, (completed, len(outcomes), successful, failed, status, successful, len(outcomes), completed))
 row = db.execute("SELECT total_publishers,successful_publishers,failed_publishers,health_status,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
-assert row == (3, 2, 1, "partial", completed), f"Unexpected partial health state: {row}"
+assert row == (3, 2, 1, "partial", None), f"Partial refresh must not count as a fully successful refresh: {row}"
 
 # All publishers succeeding yields healthy, even if they insert no stories.
 healthy_at = "2026-12-24T10:45:00.000Z"
 db.execute(refresh_sql, (healthy_at,))
-db.execute(health_sql, (healthy_at, 3, 3, 0, "healthy", 3, healthy_at))
+db.execute(health_sql, (healthy_at, 3, 3, 0, "healthy", 3, 3, healthy_at))
 row = db.execute("SELECT health_status,successful_publishers,failed_publishers,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
 assert row == ("healthy", 3, 0, healthy_at), f"Unexpected healthy state: {row}"
 
 # All publishers failing yields failed and must not erase the prior successful timestamp.
 failed_at = "2026-12-24T11:00:00.000Z"
 db.execute(refresh_sql, (failed_at,))
-db.execute(health_sql, (failed_at, 3, 0, 3, "failed", 0, failed_at))
+db.execute(health_sql, (failed_at, 3, 0, 3, "failed", 0, 3, failed_at))
 row = db.execute("SELECT health_status,successful_publishers,failed_publishers,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
 assert row == ("failed", 0, 3, healthy_at), f"Failed refresh overwrote last successful timestamp: {row}"
 
