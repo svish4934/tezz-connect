@@ -54,8 +54,8 @@ jobs:
         run: |
           set -euo pipefail
           output="$(npx wrangler preview --name "$PREVIEW_NAME" --json)"
-          printf '%s\\n' "$output"
-          preview_url="$(printf '%s\\n' "$output" | grep -Eo 'https://[^"]+[.]workers[.]dev' | head -n 1)"
+          printf '%s\n' "$output"
+          preview_url="$(printf '%s\n' "$output" | grep -Eo 'https://[^"]+[.]workers[.]dev' | head -n 1)"
           test -n "$preview_url" || { echo "::error::Wrangler did not return a Worker Preview URL"; exit 1; }
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
 
