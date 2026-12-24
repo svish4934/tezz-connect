@@ -50,6 +50,17 @@ for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealt
     if required not in ui:
         raise AssertionError(f"News UI is missing publisher-health handling: {required}")
 
+# Every configured RSS publisher must be represented in the article-fetch allowlist.
+feed_block = re.search(r"const NEWS_FEEDS = \\[([\\s\\S]*?)\\]", worker)
+host_block = re.search(r"const NEWS_ARTICLE_HOSTS = \\[([\\s\\S]*?)\\]", worker)
+if not feed_block or not host_block:
+    raise AssertionError("News feed or article-host allowlist is missing")
+feed_hosts = {re.search(r"https://([^/]+)", value).group(1).lower().removeprefix("www.") for value in re.findall(r'"([^"]+)"', feed_block.group(1))}
+allowed_hosts = set(re.findall(r'"([^"]+)"', host_block.group(1)))
+for host in feed_hosts:
+    if not any(host == domain or host.endswith("." + domain) for domain in allowed_hosts):
+        raise AssertionError(f"News publisher host is missing from thumbnail allowlist: {host}")
+
 def is_feed_document(xml):
     document = xml.lstrip("\ufeff")
     stack = []
