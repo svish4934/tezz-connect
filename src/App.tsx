@@ -1566,10 +1566,13 @@ function App() {
           <a href="/blog/">Blog</a>
           <div className="tezz-mobile-controls"><button type="button" className="tezz-header-search" aria-label="Search TEZZ CONNECT" onClick={() => { setSearchOpen(true); setSearchQuery(''); setMobileMenuOpen(false) }}><Search size={17}/> Search</button></div>
         </nav>}
-        {activeTab === 'Overview' && showChristmasGreeting && <aside className="tezz-christmas-card" aria-label="TEZZ CONNECT Christmas greeting">
-          <div className="tezz-christmas-card-top"><span>TEZZ CONNECT</span><button type="button" onClick={closeChristmasGreeting} aria-label="Close greeting">×</button></div>
-          <h2>Happy Christmas! Wishing you a cozy, joyful December</h2>
-        </aside>}
+        {activeTab === 'Overview' && showChristmasGreeting && <>
+          <div className="tezz-christmas-snow" aria-hidden="true">{Array.from({ length: 80 }, (_, index) => <span key={index} />)}</div>
+          <aside className="tezz-christmas-card" aria-label="TEZZ CONNECT Christmas and New Year greeting">
+            <div className="tezz-christmas-card-top"><span>TEZZ CONNECT</span><button type="button" onClick={closeChristmasGreeting} aria-label="Close greeting">×</button></div>
+            <h2>Happy Christmas &amp; Happy New Year!</h2>
+          </aside>
+        </>}
         <div className={`content ${activeTab === "Overview" ? "home-content" : ""}`}>
           {activeTab === 'Overview' && <>
             <section className="homepage-hero-intro" aria-labelledby="homepage-hero-title">

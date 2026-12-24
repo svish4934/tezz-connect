@@ -6795,39 +6795,120 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 }
 
 
-/* TEZZ CONNECT seasonal greeting: compact card with gentle floating motion. */
+/* TEZZ CONNECT seasonal greeting and popup-scoped snowfall. */
 .tezz-christmas-card {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 1200;
-  width: min(260px, calc(100vw - 28px));
-  padding: 12px 14px;
-  border: 1px solid #ead9b6;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #fffdf7, #fff4df);
-  color: #20332b;
-  box-shadow: 0 12px 34px rgba(0, 21, 14, .28);
-  animation: tezz-christmas-float 4s ease-in-out infinite;
+  position:fixed; top:18vh; left:5vw; z-index:1200;
+  width:min(280px,calc(100vw - 28px)); padding:13px 15px;
+  border:1px solid #ef4444; border-radius:14px;
+  background:linear-gradient(145deg,#fff 0%,#fff7f7 100%);
+  color:#18181b; box-shadow:0 12px 34px rgba(24,24,27,.22);
+  animation:tezz-christmas-drift 24s ease-in-out infinite alternate;
+  will-change:top,left;
 }
-.tezz-christmas-card-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.tezz-christmas-card-top > span { color:#47715b; font-size:9px; font-weight:800; letter-spacing:.13em; }
-.tezz-christmas-card-top button {
-  flex:0 0 26px; width:26px; height:26px; padding:0; border:0; border-radius:50%;
-  background:#e9eee8; color:#294336; font-size:19px; line-height:1;
+.tezz-christmas-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tezz-christmas-card-top>span{color:#dc2626;font-size:9px;font-weight:800;letter-spacing:.13em}
+.tezz-christmas-card-top button{flex:0 0 26px;width:26px;height:26px;padding:0;border:1px solid #fecaca;border-radius:50%;background:#fff;color:#b91c1c;font-size:19px;line-height:1;cursor:pointer}
+.tezz-christmas-card h2{margin:8px 0 1px;color:#b91c1c;font-family:Georgia,serif;font-size:19px;font-weight:700;line-height:1.2}
+.tezz-christmas-snow{position:fixed;inset:0;z-index:1199;overflow:hidden;pointer-events:none;contain:strict}
+.tezz-christmas-snow span{position:absolute;top:-12px;left:var(--snow-left);width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(96,165,250,.7),0 0 10px rgba(255,255,255,.9);opacity:.9;animation:tezz-snow-fall var(--snow-duration) linear var(--snow-delay) infinite}
+.tezz-christmas-snow span:nth-child(4n){width:4px;height:4px;opacity:.65}
+.tezz-christmas-snow span:nth-child(5n){width:8px;height:8px;opacity:.8}
+.tezz-christmas-snow span:nth-child(1){--snow-left:48%;--snow-duration:9s;--snow-delay:-7s}
+.tezz-christmas-snow span:nth-child(2){--snow-left:85%;--snow-duration:11s;--snow-delay:-14s}
+.tezz-christmas-snow span:nth-child(3){--snow-left:22%;--snow-duration:13s;--snow-delay:-4s}
+.tezz-christmas-snow span:nth-child(4){--snow-left:59%;--snow-duration:15s;--snow-delay:-11s}
+.tezz-christmas-snow span:nth-child(5){--snow-left:96%;--snow-duration:17s;--snow-delay:-1s}
+.tezz-christmas-snow span:nth-child(6){--snow-left:33%;--snow-duration:8s;--snow-delay:-8s}
+.tezz-christmas-snow span:nth-child(7){--snow-left:70%;--snow-duration:10s;--snow-delay:-15s}
+.tezz-christmas-snow span:nth-child(8){--snow-left:7%;--snow-duration:12s;--snow-delay:-5s}
+.tezz-christmas-snow span:nth-child(9){--snow-left:44%;--snow-duration:14s;--snow-delay:-12s}
+.tezz-christmas-snow span:nth-child(10){--snow-left:81%;--snow-duration:16s;--snow-delay:-2s}
+.tezz-christmas-snow span:nth-child(11){--snow-left:18%;--snow-duration:7s;--snow-delay:-9s}
+.tezz-christmas-snow span:nth-child(12){--snow-left:55%;--snow-duration:9s;--snow-delay:-16s}
+.tezz-christmas-snow span:nth-child(13){--snow-left:92%;--snow-duration:11s;--snow-delay:-6s}
+.tezz-christmas-snow span:nth-child(14){--snow-left:29%;--snow-duration:13s;--snow-delay:-13s}
+.tezz-christmas-snow span:nth-child(15){--snow-left:66%;--snow-duration:15s;--snow-delay:-3s}
+.tezz-christmas-snow span:nth-child(16){--snow-left:3%;--snow-duration:17s;--snow-delay:-10s}
+.tezz-christmas-snow span:nth-child(17){--snow-left:40%;--snow-duration:8s;--snow-delay:-0s}
+.tezz-christmas-snow span:nth-child(18){--snow-left:77%;--snow-duration:10s;--snow-delay:-7s}
+.tezz-christmas-snow span:nth-child(19){--snow-left:14%;--snow-duration:12s;--snow-delay:-14s}
+.tezz-christmas-snow span:nth-child(20){--snow-left:51%;--snow-duration:14s;--snow-delay:-4s}
+.tezz-christmas-snow span:nth-child(21){--snow-left:88%;--snow-duration:16s;--snow-delay:-11s}
+.tezz-christmas-snow span:nth-child(22){--snow-left:25%;--snow-duration:7s;--snow-delay:-1s}
+.tezz-christmas-snow span:nth-child(23){--snow-left:62%;--snow-duration:9s;--snow-delay:-8s}
+.tezz-christmas-snow span:nth-child(24){--snow-left:99%;--snow-duration:11s;--snow-delay:-15s}
+.tezz-christmas-snow span:nth-child(25){--snow-left:36%;--snow-duration:13s;--snow-delay:-5s}
+.tezz-christmas-snow span:nth-child(26){--snow-left:73%;--snow-duration:15s;--snow-delay:-12s}
+.tezz-christmas-snow span:nth-child(27){--snow-left:10%;--snow-duration:17s;--snow-delay:-2s}
+.tezz-christmas-snow span:nth-child(28){--snow-left:47%;--snow-duration:8s;--snow-delay:-9s}
+.tezz-christmas-snow span:nth-child(29){--snow-left:84%;--snow-duration:10s;--snow-delay:-16s}
+.tezz-christmas-snow span:nth-child(30){--snow-left:21%;--snow-duration:12s;--snow-delay:-6s}
+.tezz-christmas-snow span:nth-child(31){--snow-left:58%;--snow-duration:14s;--snow-delay:-13s}
+.tezz-christmas-snow span:nth-child(32){--snow-left:95%;--snow-duration:16s;--snow-delay:-3s}
+.tezz-christmas-snow span:nth-child(33){--snow-left:32%;--snow-duration:7s;--snow-delay:-10s}
+.tezz-christmas-snow span:nth-child(34){--snow-left:69%;--snow-duration:9s;--snow-delay:-0s}
+.tezz-christmas-snow span:nth-child(35){--snow-left:6%;--snow-duration:11s;--snow-delay:-7s}
+.tezz-christmas-snow span:nth-child(36){--snow-left:43%;--snow-duration:13s;--snow-delay:-14s}
+.tezz-christmas-snow span:nth-child(37){--snow-left:80%;--snow-duration:15s;--snow-delay:-4s}
+.tezz-christmas-snow span:nth-child(38){--snow-left:17%;--snow-duration:17s;--snow-delay:-11s}
+.tezz-christmas-snow span:nth-child(39){--snow-left:54%;--snow-duration:8s;--snow-delay:-1s}
+.tezz-christmas-snow span:nth-child(40){--snow-left:91%;--snow-duration:10s;--snow-delay:-8s}
+.tezz-christmas-snow span:nth-child(41){--snow-left:28%;--snow-duration:12s;--snow-delay:-15s}
+.tezz-christmas-snow span:nth-child(42){--snow-left:65%;--snow-duration:14s;--snow-delay:-5s}
+.tezz-christmas-snow span:nth-child(43){--snow-left:2%;--snow-duration:16s;--snow-delay:-12s}
+.tezz-christmas-snow span:nth-child(44){--snow-left:39%;--snow-duration:7s;--snow-delay:-2s}
+.tezz-christmas-snow span:nth-child(45){--snow-left:76%;--snow-duration:9s;--snow-delay:-9s}
+.tezz-christmas-snow span:nth-child(46){--snow-left:13%;--snow-duration:11s;--snow-delay:-16s}
+.tezz-christmas-snow span:nth-child(47){--snow-left:50%;--snow-duration:13s;--snow-delay:-6s}
+.tezz-christmas-snow span:nth-child(48){--snow-left:87%;--snow-duration:15s;--snow-delay:-13s}
+.tezz-christmas-snow span:nth-child(49){--snow-left:24%;--snow-duration:17s;--snow-delay:-3s}
+.tezz-christmas-snow span:nth-child(50){--snow-left:61%;--snow-duration:8s;--snow-delay:-10s}
+.tezz-christmas-snow span:nth-child(51){--snow-left:98%;--snow-duration:10s;--snow-delay:-0s}
+.tezz-christmas-snow span:nth-child(52){--snow-left:35%;--snow-duration:12s;--snow-delay:-7s}
+.tezz-christmas-snow span:nth-child(53){--snow-left:72%;--snow-duration:14s;--snow-delay:-14s}
+.tezz-christmas-snow span:nth-child(54){--snow-left:9%;--snow-duration:16s;--snow-delay:-4s}
+.tezz-christmas-snow span:nth-child(55){--snow-left:46%;--snow-duration:7s;--snow-delay:-11s}
+.tezz-christmas-snow span:nth-child(56){--snow-left:83%;--snow-duration:9s;--snow-delay:-1s}
+.tezz-christmas-snow span:nth-child(57){--snow-left:20%;--snow-duration:11s;--snow-delay:-8s}
+.tezz-christmas-snow span:nth-child(58){--snow-left:57%;--snow-duration:13s;--snow-delay:-15s}
+.tezz-christmas-snow span:nth-child(59){--snow-left:94%;--snow-duration:15s;--snow-delay:-5s}
+.tezz-christmas-snow span:nth-child(60){--snow-left:31%;--snow-duration:17s;--snow-delay:-12s}
+.tezz-christmas-snow span:nth-child(61){--snow-left:68%;--snow-duration:8s;--snow-delay:-2s}
+.tezz-christmas-snow span:nth-child(62){--snow-left:5%;--snow-duration:10s;--snow-delay:-9s}
+.tezz-christmas-snow span:nth-child(63){--snow-left:42%;--snow-duration:12s;--snow-delay:-16s}
+.tezz-christmas-snow span:nth-child(64){--snow-left:79%;--snow-duration:14s;--snow-delay:-6s}
+.tezz-christmas-snow span:nth-child(65){--snow-left:16%;--snow-duration:16s;--snow-delay:-13s}
+.tezz-christmas-snow span:nth-child(66){--snow-left:53%;--snow-duration:7s;--snow-delay:-3s}
+.tezz-christmas-snow span:nth-child(67){--snow-left:90%;--snow-duration:9s;--snow-delay:-10s}
+.tezz-christmas-snow span:nth-child(68){--snow-left:27%;--snow-duration:11s;--snow-delay:-0s}
+.tezz-christmas-snow span:nth-child(69){--snow-left:64%;--snow-duration:13s;--snow-delay:-7s}
+.tezz-christmas-snow span:nth-child(70){--snow-left:1%;--snow-duration:15s;--snow-delay:-14s}
+.tezz-christmas-snow span:nth-child(71){--snow-left:38%;--snow-duration:17s;--snow-delay:-4s}
+.tezz-christmas-snow span:nth-child(72){--snow-left:75%;--snow-duration:8s;--snow-delay:-11s}
+.tezz-christmas-snow span:nth-child(73){--snow-left:12%;--snow-duration:10s;--snow-delay:-1s}
+.tezz-christmas-snow span:nth-child(74){--snow-left:49%;--snow-duration:12s;--snow-delay:-8s}
+.tezz-christmas-snow span:nth-child(75){--snow-left:86%;--snow-duration:14s;--snow-delay:-15s}
+.tezz-christmas-snow span:nth-child(76){--snow-left:23%;--snow-duration:16s;--snow-delay:-5s}
+.tezz-christmas-snow span:nth-child(77){--snow-left:60%;--snow-duration:7s;--snow-delay:-12s}
+.tezz-christmas-snow span:nth-child(78){--snow-left:97%;--snow-duration:9s;--snow-delay:-2s}
+.tezz-christmas-snow span:nth-child(79){--snow-left:34%;--snow-duration:11s;--snow-delay:-9s}
+.tezz-christmas-snow span:nth-child(80){--snow-left:71%;--snow-duration:13s;--snow-delay:-16s}
+@keyframes tezz-snow-fall{to{transform:translate3d(18px,110vh,0) rotate(360deg)}}
+@keyframes tezz-christmas-drift{
+  0%{top:12vh;left:4vw}
+  25%{top:24vh;left:calc(100vw - min(300px, 94vw))}
+  50%{top:58vh;left:calc(100vw - min(300px, 94vw))}
+  75%{top:72vh;left:4vw}
+  100%{top:38vh;left:42vw}
 }
-.tezz-christmas-card h2 { margin:7px 0 1px; color:#173b2c; font-family:Georgia,serif; font-size:18px; font-weight:500; line-height:1.2; }
-@keyframes tezz-christmas-float {
-  0%,100% { transform:translate3d(0,0,0); }
-  50% { transform:translate3d(-4px,-9px,0); }
+@media(max-width:520px){
+ .tezz-christmas-card{width:min(238px,calc(100vw - 28px));padding:11px 13px}
+ .tezz-christmas-card h2{font-size:17px}
 }
-@media(max-width:520px) {
-  .tezz-christmas-card { right:14px; bottom:14px; width:min(238px,calc(100vw - 28px)); padding:11px 13px; }
-  .tezz-christmas-card h2 { font-size:17px; }
+@media(prefers-reduced-motion:reduce){
+ .tezz-christmas-card{animation:none;top:18vh;left:auto;right:14px}
+ .tezz-christmas-snow span{animation:none;display:none}
 }
-@media(prefers-reduced-motion:reduce) { .tezz-christmas-card { animation:none; } }
-
-
 /* Compact, automatically scrolling homepage affiliate recommendations. */
 .tezz-main .tezz-affiliate-showcase{margin:18px 0 22px;padding:14px 14px 11px;border:1px solid rgba(239,68,68,.10);border-radius:18px;background:linear-gradient(135deg,#FFF7ED 0%,#FAFAFA 58%,#FFF1ED 100%);box-shadow:0 8px 22px rgba(24,24,27,.04);overflow:hidden}
 .tezz-affiliate-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
