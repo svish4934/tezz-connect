@@ -92,8 +92,8 @@ async function newsId(value: string): Promise<string> {
   return Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("")
 }
 function isNewsFeedDocument(xml: string): boolean {
-  // Validate the XML element nesting and require one supported feed document root.
-  const document = xml.replace(/^\\uFEFF/, "")
+  // Validate nested XML elements and require one supported feed document root.
+  const document = xml.replace(/^\uFEFF/, "")
   const stack: string[] = []
   let index = 0
   let rootName = ""
@@ -127,7 +127,7 @@ function isNewsFeedDocument(xml: string): boolean {
       index = end + 2
       continue
     }
-    if (/^<!DOCTYPE\\b/i.test(document.slice(index))) {
+    if (/^<!DOCTYPE\b/i.test(document.slice(index))) {
       if (stack.length !== 0 || rootName || sawDoctype) return false
       let cursor = index + 9
       let quote = ""
@@ -149,7 +149,7 @@ function isNewsFeedDocument(xml: string): boolean {
     }
     if (document.startsWith("<!", index)) return false
     if (document.startsWith("</", index)) {
-      const match = document.slice(index).match(/^<\\/([A-Za-z_:][A-Za-z0-9_.:-]*)\\s*>/)
+      const match = document.slice(index).match(/^<\/([A-Za-z_:][A-Za-z0-9_.:-]*)\s*>/)
       if (!match || stack.pop() !== match[1]) return false
       index += match[0].length
       if (stack.length === 0) rootClosed = true
@@ -166,10 +166,10 @@ function isNewsFeedDocument(xml: string): boolean {
     }
     if (cursor >= document.length || quote) return false
     const body = document.slice(index + 1, cursor)
-    const opening = body.match(/^([A-Za-z_:][A-Za-z0-9_.:-]*)(?=\\s|\\/|$)/)
+    const opening = body.match(/^([A-Za-z_:][A-Za-z0-9_.:-]*)(?=\s|\/|$)/)
     if (!opening || rootClosed) return false
     const name = opening[1]
-    const selfClosing = /\\/\\s*$/.test(body)
+    const selfClosing = /\/\s*$/.test(body)
     if (stack.length === 0) {
       if (rootName || !["rss", "feed", "rdf:RDF", "RDF"].includes(name) || selfClosing) return false
       rootName = name
@@ -179,8 +179,7 @@ function isNewsFeedDocument(xml: string): boolean {
     index = cursor + 1
   }
   return Boolean(rootName && rootClosed && stack.length === 0)
-}
-async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
+}async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   const response = await fetch(feedUrl, { headers: { "User-Agent": "TEZZ-CONNECT-NewsBot/1.0 (+https://tezzconnect.online/news)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
   const xml = await response.text()
