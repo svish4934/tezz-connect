@@ -6795,39 +6795,41 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 }
 
 
-/* TEZZ CONNECT seasonal greeting: compact card with gentle floating motion. */
+/* TEZZ CONNECT seasonal greeting and popup-scoped snowfall. */
 .tezz-christmas-card {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 1200;
-  width: min(260px, calc(100vw - 28px));
-  padding: 12px 14px;
-  border: 1px solid #ead9b6;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #fffdf7, #fff4df);
-  color: #20332b;
-  box-shadow: 0 12px 34px rgba(0, 21, 14, .28);
-  animation: tezz-christmas-float 4s ease-in-out infinite;
+  position:fixed; top:18vh; left:5vw; z-index:1200;
+  width:min(280px,calc(100vw - 28px)); padding:13px 15px;
+  border:1px solid #ef4444; border-radius:14px;
+  background:linear-gradient(145deg,#fff 0%,#fff7f7 100%);
+  color:#18181b; box-shadow:0 12px 34px rgba(24,24,27,.22);
+  animation:tezz-christmas-drift 24s ease-in-out infinite alternate;
+  will-change:top,left;
 }
-.tezz-christmas-card-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.tezz-christmas-card-top > span { color:#47715b; font-size:9px; font-weight:800; letter-spacing:.13em; }
-.tezz-christmas-card-top button {
-  flex:0 0 26px; width:26px; height:26px; padding:0; border:0; border-radius:50%;
-  background:#e9eee8; color:#294336; font-size:19px; line-height:1;
+.tezz-christmas-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tezz-christmas-card-top>span{color:#dc2626;font-size:9px;font-weight:800;letter-spacing:.13em}
+.tezz-christmas-card-top button{flex:0 0 26px;width:26px;height:26px;padding:0;border:1px solid #fecaca;border-radius:50%;background:#fff;color:#b91c1c;font-size:19px;line-height:1;cursor:pointer}
+.tezz-christmas-card h2{margin:8px 0 1px;color:#b91c1c;font-family:Georgia,serif;font-size:19px;font-weight:700;line-height:1.2}
+.tezz-christmas-snow{position:fixed;inset:0;z-index:1199;overflow:hidden;pointer-events:none;contain:strict}
+.tezz-christmas-snow span{position:absolute;top:-12px;left:var(--snow-left);width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(96,165,250,.7),0 0 10px rgba(255,255,255,.9);opacity:.9;animation:tezz-snow-fall var(--snow-duration) linear var(--snow-delay) infinite}
+.tezz-christmas-snow span:nth-child(4n){width:4px;height:4px;opacity:.65}
+.tezz-christmas-snow span:nth-child(5n){width:8px;height:8px;opacity:.8}
+.tezz-christmas-snow span:nth-child(1){--snow-left:11%;--snow-duration:7s;--snow-delay:-0s}\n.tezz-christmas-snow span:nth-child(2){--snow-left:48%;--snow-duration:9s;--snow-delay:-7s}\n.tezz-christmas-snow span:nth-child(3){--snow-left:85%;--snow-duration:11s;--snow-delay:-14s}\n.tezz-christmas-snow span:nth-child(4){--snow-left:22%;--snow-duration:13s;--snow-delay:-4s}\n.tezz-christmas-snow span:nth-child(5){--snow-left:59%;--snow-duration:15s;--snow-delay:-11s}\n.tezz-christmas-snow span:nth-child(6){--snow-left:96%;--snow-duration:17s;--snow-delay:-1s}\n.tezz-christmas-snow span:nth-child(7){--snow-left:33%;--snow-duration:8s;--snow-delay:-8s}\n.tezz-christmas-snow span:nth-child(8){--snow-left:70%;--snow-duration:10s;--snow-delay:-15s}\n.tezz-christmas-snow span:nth-child(9){--snow-left:7%;--snow-duration:12s;--snow-delay:-5s}\n.tezz-christmas-snow span:nth-child(10){--snow-left:44%;--snow-duration:14s;--snow-delay:-12s}\n.tezz-christmas-snow span:nth-child(11){--snow-left:81%;--snow-duration:16s;--snow-delay:-2s}\n.tezz-christmas-snow span:nth-child(12){--snow-left:18%;--snow-duration:7s;--snow-delay:-9s}\n.tezz-christmas-snow span:nth-child(13){--snow-left:55%;--snow-duration:9s;--snow-delay:-16s}\n.tezz-christmas-snow span:nth-child(14){--snow-left:92%;--snow-duration:11s;--snow-delay:-6s}\n.tezz-christmas-snow span:nth-child(15){--snow-left:29%;--snow-duration:13s;--snow-delay:-13s}\n.tezz-christmas-snow span:nth-child(16){--snow-left:66%;--snow-duration:15s;--snow-delay:-3s}\n.tezz-christmas-snow span:nth-child(17){--snow-left:3%;--snow-duration:17s;--snow-delay:-10s}\n.tezz-christmas-snow span:nth-child(18){--snow-left:40%;--snow-duration:8s;--snow-delay:-0s}\n.tezz-christmas-snow span:nth-child(19){--snow-left:77%;--snow-duration:10s;--snow-delay:-7s}\n.tezz-christmas-snow span:nth-child(20){--snow-left:14%;--snow-duration:12s;--snow-delay:-14s}\n.tezz-christmas-snow span:nth-child(21){--snow-left:51%;--snow-duration:14s;--snow-delay:-4s}\n.tezz-christmas-snow span:nth-child(22){--snow-left:88%;--snow-duration:16s;--snow-delay:-11s}\n.tezz-christmas-snow span:nth-child(23){--snow-left:25%;--snow-duration:7s;--snow-delay:-1s}\n.tezz-christmas-snow span:nth-child(24){--snow-left:62%;--snow-duration:9s;--snow-delay:-8s}\n.tezz-christmas-snow span:nth-child(25){--snow-left:99%;--snow-duration:11s;--snow-delay:-15s}\n.tezz-christmas-snow span:nth-child(26){--snow-left:36%;--snow-duration:13s;--snow-delay:-5s}\n.tezz-christmas-snow span:nth-child(27){--snow-left:73%;--snow-duration:15s;--snow-delay:-12s}\n.tezz-christmas-snow span:nth-child(28){--snow-left:10%;--snow-duration:17s;--snow-delay:-2s}
+@keyframes tezz-snow-fall{to{transform:translate3d(18px,110vh,0) rotate(360deg)}}
+@keyframes tezz-christmas-drift{
+  0%{top:12vh;left:4vw}
+  25%{top:24vh;left:calc(100vw - min(300px, 94vw))}
+  50%{top:58vh;left:calc(100vw - min(300px, 94vw))}
+  75%{top:72vh;left:4vw}
+  100%{top:38vh;left:42vw}
 }
-.tezz-christmas-card h2 { margin:7px 0 1px; color:#173b2c; font-family:Georgia,serif; font-size:18px; font-weight:500; line-height:1.2; }
-@keyframes tezz-christmas-float {
-  0%,100% { transform:translate3d(0,0,0); }
-  50% { transform:translate3d(-4px,-9px,0); }
+@media(max-width:520px){
+ .tezz-christmas-card{width:min(238px,calc(100vw - 28px));padding:11px 13px}
+ .tezz-christmas-card h2{font-size:17px}
 }
-@media(max-width:520px) {
-  .tezz-christmas-card { right:14px; bottom:14px; width:min(238px,calc(100vw - 28px)); padding:11px 13px; }
-  .tezz-christmas-card h2 { font-size:17px; }
+@media(prefers-reduced-motion:reduce){
+ .tezz-christmas-card{animation:none;top:18vh;left:auto;right:14px}
+ .tezz-christmas-snow span{animation:none;display:none}
 }
-@media(prefers-reduced-motion:reduce) { .tezz-christmas-card { animation:none; } }
-
-
 /* Compact, automatically scrolling homepage affiliate recommendations. */
 .tezz-main .tezz-affiliate-showcase{margin:18px 0 22px;padding:14px 14px 11px;border:1px solid rgba(239,68,68,.10);border-radius:18px;background:linear-gradient(135deg,#FFF7ED 0%,#FAFAFA 58%,#FFF1ED 100%);box-shadow:0 8px 22px rgba(24,24,27,.04);overflow:hidden}
 .tezz-affiliate-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
