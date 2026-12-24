@@ -15,3 +15,19 @@
 })();
 
 ;(function(){if(!document.createElement||!document.head||!document.head.appendChild)return;var s=document.createElement("script");s.src="/blog/affiliate.js";s.defer=true;document.head.appendChild(s)})();
+
+
+/* Site-wide festive greeting for the separately rendered static Blog pages. */
+;(function(){
+  try { if (sessionStorage.getItem("tezz-christmas-greeting-dismissed") === "true") return; } catch(e) {}
+  function showGreeting(){
+    if (!document.body || document.querySelector(".tc-festive-card")) return;
+    var card=document.createElement("aside");
+    card.className="tc-festive-card";
+    card.setAttribute("aria-label","TEZZ CONNECT Christmas and New Year greeting");
+    card.innerHTML='<div class="tc-festive-card-top"><span>TEZZ CONNECT</span><button type="button" aria-label="Close greeting">×</button></div><h2>Happy Christmas and Happy New Year!</h2><p>Wishing you joy, happiness, peace and success. May the coming year bring new opportunities and wonderful moments.</p>';
+    card.querySelector("button").addEventListener("click",function(){card.remove();try{sessionStorage.setItem("tezz-christmas-greeting-dismissed","true");}catch(e){}});
+    document.body.appendChild(card);
+  }
+  window.setTimeout(showGreeting,900);
+})();
