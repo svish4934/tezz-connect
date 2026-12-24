@@ -29,6 +29,7 @@ for required, label in (
     ('const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"', "aggregate health classification"),
     ("last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END", "preserving last fully healthy refresh"),
     ("Date.now() - completedMs > 30 * 60 * 1000", "stale publisher-health detection"),
+    ("attemptMs > completedMs", "in-progress publisher refresh detection"),
     ('publisherHealth, refreshIntervalSeconds: 60', "publisher health API response"),
 ):
     if required not in worker:
