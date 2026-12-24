@@ -75,7 +75,7 @@ jobs:
             throw new Error('News API base response contract failed');
           }
           const health = payload.publisherHealth;
-          if (!health || !['unknown', 'healthy', 'partial', 'failed', 'stale'].includes(health.status)) {
+          if (!health || !['unknown', 'checking', 'healthy', 'partial', 'failed', 'stale'].includes(health.status)) {
             throw new Error('Missing or invalid publisherHealth.status');
           }
           for (const key of ['totalPublishers', 'successfulPublishers', 'failedPublishers']) {
