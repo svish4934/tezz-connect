@@ -217,8 +217,8 @@ async function runNewsRefresh(env: Env): Promise<void> {
   const completedAt = new Date().toISOString()
   // A fulfilled feed is successful even when it inserted zero new stories.
   // Preserve the last successful refresh timestamp when every publisher fails.
-  await env.BENCHMARKS_DB.prepare("UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? > 0 THEN ? ELSE last_successful_at END WHERE id=1")
-    .bind(completedAt, NEWS_FEEDS.length, successful, failed, healthStatus, successful, completedAt).run()
+  await env.BENCHMARKS_DB.prepare("UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1")
+    .bind(completedAt, NEWS_FEEDS.length, successful, failed, healthStatus, successful, NEWS_FEEDS.length, completedAt).run()
   // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
   const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
   let imageFallbacksFound = 0
