@@ -1,0 +1,99 @@
+name: News Publisher Health Validation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [integrate/news-page-prs-755-759-760-761]
+
+permissions:
+  contents: read
+
+jobs:
+  news-health:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout News change
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22.12.0
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run News publisher-health regression tests
+        run: npm run test:news-feed-state
+
+      - name: Build application for Worker runtime test
+        run: npm run build
+
+      - name: Apply migrations to isolated local D1
+        run: |
+          set -euo pipefail
+          npx wrangler d1 migrations apply BENCHMARKS_DB --local
+          # Seed a recent attempt without a completion. This prevents the API
+          # smoke test from bootstrapping external publisher fetches.
+          npx wrangler d1 execute BENCHMARKS_DB --local --command \
+            "INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,datetime('now')) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at"
+
+      - name: Start isolated local Worker
+        run: |
+          set -euo pipefail
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 --log-level error > /tmp/news-worker.log 2>&1 &
+          echo $! > /tmp/news-worker.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/ >/dev/null; then
+              echo "Local Worker is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Local Worker did not become ready"
+          cat /tmp/news-worker.log
+          exit 1
+
+      - name: Verify News API publisher-health contract
+        run: |
+          set -euo pipefail
+          response="$(mktemp)"
+          trap 'rm -f "$response"' EXIT
+          status="$(curl --silent --show-error --max-time 15 -o "$response" -w '%{http_code}' "http://127.0.0.1:8787/api/v1/news?limit=5")"
+          test "$status" = "200" || { echo "::error::Local News API returned HTTP $status"; cat "$response"; cat /tmp/news-worker.log; exit 1; }
+          node - "$response" <<'NODE'
+          const fs = require('node:fs');
+          const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (payload.ok !== true || !Array.isArray(payload.items)) {
+            throw new Error('News API base response contract failed');
+          }
+          const health = payload.publisherHealth;
+          if (!health || !['unknown', 'checking', 'healthy', 'partial', 'failed', 'stale'].includes(health.status)) {
+            throw new Error('Missing or invalid publisherHealth.status');
+          }
+          for (const key of ['totalPublishers', 'successfulPublishers', 'failedPublishers']) {
+            if (!Number.isInteger(health[key]) || health[key] < 0) {
+              throw new Error('Invalid publisher health count: ' + key);
+            }
+          }
+          if (health.successfulPublishers + health.failedPublishers !== health.totalPublishers) {
+            throw new Error('Publisher counts do not reconcile');
+          }
+          if (!['unknown', 'healthy', 'partial', 'failed'].includes(health.lastStatus)) {
+            throw new Error('Invalid publisherHealth.lastStatus');
+          }
+          for (const key of ['lastAttemptAt', 'lastCompletedAt', 'lastSuccessfulAt']) {
+            if (health[key] !== null && (typeof health[key] !== 'string' || Number.isNaN(Date.parse(health[key])))) {
+              throw new Error('Invalid publisher health timestamp: ' + key);
+            }
+          }
+          if (health.status !== 'checking' || health.totalPublishers !== 0) {
+            throw new Error('Isolated smoke-test seed did not report the expected in-progress checking state');
+          }
+          console.log('PASS local News Worker API contract; publisher health:', JSON.stringify(health));
+          NODE

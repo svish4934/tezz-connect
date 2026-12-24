@@ -22,7 +22,8 @@
     "test:backlink-engine": "node scripts/backlink-engine.test.mjs",
     "audit:blog-seo": "node scripts/validate-blog-seo.mjs",
     "test:blog-seo": "node scripts/validate-blog-seo.mjs --strict",
-    "test:blog-schema": "node scripts/validate-blog-schema.mjs"
+    "test:blog-schema": "node scripts/validate-blog-schema.mjs",
+    "test:news-feed-state": "python3 scripts/news-feed-state.test.py"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",

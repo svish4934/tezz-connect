@@ -135,3 +135,14 @@
  .newsroom .news-item{padding:16px 0}
  .newsroom .news-item-image{aspect-ratio:16/9}
 }
+
+
+/* Publisher health is separate from News API reachability. */
+.news-live-status.publisher-healthy{color:#16845b}
+.news-live-status.publisher-partial{color:#a66a12}
+.news-live-status.publisher-failed{color:#b42318}
+.news-live-status.publisher-checking,.news-live-status.publisher-unknown{color:#71717a}
+.news-live-status.publisher-stale{color:#a66a12}
+.news-live-status.publisher-healthy .news-live-pulse{background:#16a36a}
+.news-live-status.publisher-partial .news-live-pulse,.news-live-status.publisher-stale .news-live-pulse{background:#e5a12c;box-shadow:0 0 0 4px rgba(229,161,44,.13)}
+.news-live-status.publisher-failed .news-live-pulse{background:#dc2626;box-shadow:0 0 0 4px rgba(220,38,38,.13)}

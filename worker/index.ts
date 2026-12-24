@@ -91,11 +91,101 @@ async function newsId(value: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))
   return Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("")
 }
-async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
+function isNewsFeedDocument(xml: string): boolean {
+  // Validate nested XML elements and require one supported feed document root.
+  const document = xml.replace(/^\uFEFF/, "")
+  const stack: string[] = []
+  let index = 0
+  let rootName = ""
+  let rootClosed = false
+  let sawDoctype = false
+  while (index < document.length) {
+    if (document[index] !== "<") {
+      const next = document.indexOf("<", index)
+      const text = document.slice(index, next < 0 ? document.length : next)
+      if (stack.length === 0 && text.trim()) return false
+      if (text.includes("]]>")) return false
+      index = next < 0 ? document.length : next
+      continue
+    }
+    if (document.startsWith("<!--", index)) {
+      const end = document.indexOf("-->", index + 4)
+      if (end < 0 || document.slice(index + 4, end).includes("--")) return false
+      index = end + 3
+      continue
+    }
+    if (document.startsWith("<![CDATA[", index)) {
+      if (stack.length === 0) return false
+      const end = document.indexOf("]]>", index + 9)
+      if (end < 0) return false
+      index = end + 3
+      continue
+    }
+    if (document.startsWith("<?", index)) {
+      const end = document.indexOf("?>", index + 2)
+      if (end < 0) return false
+      index = end + 2
+      continue
+    }
+    if (/^<!DOCTYPE\b/i.test(document.slice(index))) {
+      if (stack.length !== 0 || rootName || sawDoctype) return false
+      let cursor = index + 9
+      let quote = ""
+      let subsetDepth = 0
+      for (; cursor < document.length; cursor++) {
+        const char = document[cursor]
+        if (quote) {
+          if (char === quote) quote = ""
+        } else if (char === '"' || char === "'") quote = char
+        else if (char === "[") subsetDepth++
+        else if (char === "]") subsetDepth--
+        else if (char === ">" && subsetDepth === 0) break
+        if (subsetDepth < 0) return false
+      }
+      if (cursor >= document.length || quote || subsetDepth !== 0) return false
+      sawDoctype = true
+      index = cursor + 1
+      continue
+    }
+    if (document.startsWith("<!", index)) return false
+    if (document.startsWith("</", index)) {
+      const match = document.slice(index).match(/^<\/([A-Za-z_:][A-Za-z0-9_.:-]*)\s*>/)
+      if (!match || stack.pop() !== match[1]) return false
+      index += match[0].length
+      if (stack.length === 0) rootClosed = true
+      continue
+    }
+    let cursor = index + 1
+    let quote = ""
+    for (; cursor < document.length; cursor++) {
+      const char = document[cursor]
+      if (quote) {
+        if (char === quote) quote = ""
+      } else if (char === '"' || char === "'") quote = char
+      else if (char === ">") break
+    }
+    if (cursor >= document.length || quote) return false
+    const body = document.slice(index + 1, cursor)
+    const opening = body.match(/^([A-Za-z_:][A-Za-z0-9_.:-]*)(?=\s|\/|$)/)
+    if (!opening || rootClosed) return false
+    const name = opening[1]
+    const selfClosing = /\/\s*$/.test(body)
+    if (stack.length === 0) {
+      if (rootName || !["rss", "feed", "rdf:RDF", "RDF"].includes(name) || selfClosing) return false
+      rootName = name
+    }
+    if (!selfClosing) stack.push(name)
+    else if (stack.length === 0) return false
+    index = cursor + 1
+  }
+  return Boolean(rootName && rootClosed && stack.length === 0)
+}async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   const response = await fetch(feedUrl, { headers: { "User-Agent": "TEZZ-CONNECT-NewsBot/1.0 (+https://tezzconnect.online/news)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
   const xml = await response.text()
   if (xml.length > 2_000_000) throw new Error("Feed exceeded the 2 MB safety limit")
+  // Empty feeds are valid, but malformed documents and HTML error pages are not.
+  if (!isNewsFeedDocument(xml)) throw new Error("Publisher response was not a valid RSS or Atom feed")
   const rss = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(match => match[0])
   const entries = rss.length ? rss : [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(match => match[0])
   let inserted = 0
@@ -196,23 +286,8 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
     return null
   }
 }
-async function runNewsRefresh(env: Env): Promise<void> {
-  // Record every refresh attempt, including cron runs that discover no new items.
-  // The API bootstrap uses this shared timestamp to avoid redundant publisher fetches.
-  await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at")
-    .bind(new Date().toISOString()).run()
-  const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
-  const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
-  const failedFeeds = results.flatMap((result, index) => result.status === "rejected"
-    ? [new URL(NEWS_FEEDS[index]).hostname]
-    : [])
-  const feedResults = results.map((result, index) => ({
-    publisher: new URL(NEWS_FEEDS[index]).hostname,
-    status: result.status === "fulfilled" ? "success" : "failed",
-    inserted: result.status === "fulfilled" ? result.value : 0,
-  }))
-  const failed = failedFeeds.length
-  // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
+async function enrichNewsImages(env: Env): Promise<void> {
+  // Thumbnail enrichment is best-effort and must never delay the News API response.
   const missingImages = await env.BENCHMARKS_DB.prepare("SELECT id,article_url FROM news_items WHERE image_url IS NULL AND published_at >= ? ORDER BY published_at DESC LIMIT 24").bind(new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()).all<{id:string;article_url:string}>()
   let imageFallbacksFound = 0
   for (let offset = 0; offset < missingImages.results.length; offset += 4) {
@@ -227,8 +302,39 @@ async function runNewsRefresh(env: Env): Promise<void> {
     }))
     imageFallbacksFound += found.filter(result => result.status === "fulfilled" && result.value).length
   }
-  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, failedPublishers: failedFeeds, publisherResults: feedResults, imageFallbacksAttempted: missingImages.results.length, imageFallbacksFound }))
+  console.log(JSON.stringify({ event: "news_image_enrichment", attempted: missingImages.results.length, found: imageFallbacksFound }))
+}
+
+async function runNewsRefresh(env: Env, context: ExecutionContext): Promise<void> {
+  // Record the start time so an older overlapping refresh cannot overwrite a newer result.
+  // The API bootstrap uses this shared timestamp to avoid redundant publisher fetches.
+  const attemptAt = new Date().toISOString()
+  await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at")
+    .bind(attemptAt).run()
+  const results = await Promise.allSettled(NEWS_FEEDS.map(feed => ingestNewsFeed(feed, env)))
+  const inserted = results.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0)
+  const failedFeeds = results.flatMap((result, index) => result.status === "rejected"
+    ? [new URL(NEWS_FEEDS[index]).hostname]
+    : [])
+  const feedResults = results.map((result, index) => ({
+    publisher: new URL(NEWS_FEEDS[index]).hostname,
+    status: result.status === "fulfilled" ? "success" : "failed",
+    inserted: result.status === "fulfilled" ? result.value : 0,
+  }))
+  const successful = results.filter(result => result.status === "fulfilled").length
+  const failed = failedFeeds.length
+  const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"
+  const completedAt = new Date().toISOString()
+  // A fulfilled feed is successful even when it inserted zero new stories.
+  // Only a fully healthy refresh advances last_successful_at; partial/failed runs preserve it.
+  await env.BENCHMARKS_DB.prepare("UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1 AND last_attempt_at=?")
+    .bind(completedAt, NEWS_FEEDS.length, successful, failed, healthStatus, successful, NEWS_FEEDS.length, completedAt, attemptAt).run()
+  console.log(JSON.stringify({ event: "news_refresh", inserted, feeds: NEWS_FEEDS.length, failed, failedPublishers: failedFeeds, publisherResults: feedResults }))
   await env.BENCHMARKS_DB.prepare("DELETE FROM news_items WHERE published_at < ?").bind(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()).run()
+  // Cloudflare keeps this bounded best-effort task alive after the response.
+  context.waitUntil(enrichNewsImages(env).catch(error => {
+    console.error(JSON.stringify({ event: "news_image_enrichment_error", error: error instanceof Error ? error.message : "unknown" }))
+  }))
 }
 
 
@@ -367,7 +473,7 @@ async function handleBlogAffiliates(request: Request, env: Env): Promise<Respons
 }
 
 const app: ExportedHandler<Env> = {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     if ((url.pathname === "/api/backlink-engine/import/bing" || url.pathname === "/api/backlink-engine/import/csv")) {
       if (request.method !== "POST") return affiliateJson({ ok: false, message: "Method not allowed." }, 405)
@@ -681,7 +787,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
           const lock = await env.BENCHMARKS_DB.prepare("INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at WHERE news_feed_state.last_attempt_at < ? RETURNING id")
             .bind(now, new Date(Date.now() - 10 * 60 * 1000).toISOString()).all<{id:number}>()
           if (lock.results.length) {
-            try { await runNewsRefresh(env) }
+            try { await runNewsRefresh(env, context) }
             catch (error) { console.error(JSON.stringify({ event: "news_refresh_error", error: error instanceof Error ? error.message : "unknown" })) }
           }
         }
@@ -691,9 +797,28 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
           : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
         // Re-read after the refresh attempt: the initial feedState snapshot predates
         // the bootstrap lock update and can otherwise return a stale timestamp.
-        const refreshedFeedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at FROM news_feed_state WHERE id=1").all<{last_attempt_at:string}>()
-        const refreshCheckedAt = refreshedFeedState.results[0]?.last_attempt_at ?? null
-        return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: refreshCheckedAt, refreshIntervalSeconds: 60 }), {
+        const refreshedFeedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at,last_completed_at,total_publishers,successful_publishers,failed_publishers,last_successful_at,health_status FROM news_feed_state WHERE id=1").all<{last_attempt_at:string;last_completed_at:string|null;total_publishers:number;successful_publishers:number;failed_publishers:number;last_successful_at:string|null;health_status:string}>()
+        const state = refreshedFeedState.results[0]
+        const refreshCheckedAt = state?.last_attempt_at ?? null
+        const completedAt = state?.last_completed_at ?? null
+        const completedMs = completedAt ? Date.parse(completedAt) : NaN
+        const attemptMs = refreshCheckedAt ? Date.parse(refreshCheckedAt) : NaN
+        // A failed refresh can leave last_attempt_at newer than last_completed_at.
+// Bound the checking state so an interrupted refresh eventually reports stale.
+        const refreshInProgress = Number.isFinite(attemptMs) && (!Number.isFinite(completedMs) || attemptMs > completedMs) && Date.now() - attemptMs <= 30 * 60 * 1000
+        const stale = !Number.isFinite(completedMs) || Date.now() - completedMs > 30 * 60 * 1000
+        const storedStatus = state?.health_status ?? "unknown"
+        const publisherHealth = {
+          status: refreshInProgress ? "checking" : !completedAt || storedStatus === "unknown" ? "unknown" : stale ? "stale" : storedStatus,
+          lastStatus: storedStatus,
+          totalPublishers: state?.total_publishers ?? 0,
+          successfulPublishers: state?.successful_publishers ?? 0,
+          failedPublishers: state?.failed_publishers ?? 0,
+          lastAttemptAt: refreshCheckedAt,
+          lastCompletedAt: completedAt,
+          lastSuccessfulAt: state?.last_successful_at ?? null,
+        }
+        return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: refreshCheckedAt, publisherHealth, refreshIntervalSeconds: 60 }), {
           status: 200,
           headers: { ...noStore, "Cache-Control": "public, max-age=60, stale-while-revalidate=120", "Content-Type": "application/json; charset=utf-8", "X-API-Version": "v1" },
         })
@@ -1545,7 +1670,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
 }
 
 export default {
-  async scheduled(controller: ScheduledController, env: Env, _context: ExecutionContext): Promise<void> {
+  async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext): Promise<void> {
     // Preserve the original daily maintenance path. The 15-minute trigger
     // refreshes headlines only; unknown/manual test invocations do not refresh feeds.
     if (controller.cron !== "*/15 * * * *") {
@@ -1555,7 +1680,7 @@ export default {
     }
     if (controller.cron === "*/15 * * * *") {
       try {
-        await runNewsRefresh(env)
+        await runNewsRefresh(env, context)
       } catch (error) {
         console.error(JSON.stringify({ event: "news_refresh_error", error: error instanceof Error ? error.message : "unknown" }))
       }
