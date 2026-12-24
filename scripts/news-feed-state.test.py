@@ -68,10 +68,13 @@ db.execute(health_sql, (completed, len(outcomes), successful, failed, status, su
 row = db.execute("SELECT total_publishers,successful_publishers,failed_publishers,health_status,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
 assert row == (3, 2, 1, "partial", None), f"Partial refresh must not count as a fully successful refresh: {row}"
 
-# All publishers succeeding yields healthy, even if they insert no stories.
+# All publishers succeeding yields healthy, even if every feed inserts zero stories.
+all_zero_outcomes = [("fulfilled", 0), ("fulfilled", 0), ("fulfilled", 0)]
+all_zero_successful = sum(status == "fulfilled" for status, _inserted in all_zero_outcomes)
+assert all_zero_successful == 3
 healthy_at = "2026-12-24T10:45:00.000Z"
 db.execute(refresh_sql, (healthy_at,))
-db.execute(health_sql, (healthy_at, 3, 3, 0, "healthy", 3, 3, healthy_at))
+db.execute(health_sql, (healthy_at, 3, all_zero_successful, 0, "healthy", all_zero_successful, 3, healthy_at))
 row = db.execute("SELECT health_status,successful_publishers,failed_publishers,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
 assert row == ("healthy", 3, 0, healthy_at), f"Unexpected healthy state: {row}"
 
