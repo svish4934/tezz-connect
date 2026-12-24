@@ -23,6 +23,9 @@ for sql, label in ((refresh_sql, "scheduled refresh state update"), (lock_sql, "
 
 for required, label in (
     ("const successful = results.filter(result => result.status === \"fulfilled\").length", "fulfilled-feed success counting"),
+    ("Publisher response was not a valid RSS or Atom feed", "rejecting non-feed HTTP 200 responses"),
+    ("const attemptAt = new Date().toISOString()", "recording refresh start time"),
+    ("WHERE id=1 AND last_attempt_at=?", "preventing stale refresh completion writes"),
     ('const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"', "aggregate health classification"),
     ("last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END", "preserving last fully healthy refresh"),
     ("Date.now() - completedMs > 30 * 60 * 1000", "stale publisher-health detection"),
@@ -103,7 +106,7 @@ assert after == before, f"Stale overlapping refresh overwrote newer publisher he
 
 # Scheduled refresh attempts remain visible even if no stories were inserted.
 stored = db.execute("SELECT last_attempt_at FROM news_feed_state WHERE id=1").fetchone()[0]
-assert stored == failed_at, f"Unexpected stored attempt timestamp: {stored}"
+assert stored == newer_attempt, f"Unexpected stored attempt timestamp: {stored}"
 
 assert "last_completed_at TEXT" in health_migration
 assert "health_status TEXT NOT NULL DEFAULT 'unknown'" in health_migration
