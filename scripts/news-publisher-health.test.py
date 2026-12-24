@@ -21,7 +21,7 @@ assert all(column in MIGRATION for column in (
 
 # Empty-but-valid RSS/Atom feeds count as a successful fetch; HTML/empty bodies do not.
 import re
-feed_root = re.compile(r"<(?:rss|feed|rdf:RDF|RDF)\\b", re.IGNORECASE)
+feed_root = re.compile(r"<(?:rss|feed|rdf:RDF|RDF)\b", re.IGNORECASE)
 assert feed_root.search("<rss version='2.0'><channel></channel></rss>")
 assert feed_root.search("<feed xmlns='http://www.w3.org/2005/Atom'></feed>")
 assert feed_root.search("<rdf:RDF></rdf:RDF>")
