@@ -98,7 +98,7 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   if (xml.length > 2_000_000) throw new Error("Feed exceeded the 2 MB safety limit")
   // A 200 HTML error page or empty response is not a successful publisher feed.
   // A valid RSS/Atom document with no entries is still a successful fetch.
-  if (!/<(?:rss|feed|rdf:RDF|RDF)\\b/i.test(xml)) throw new Error("Publisher response was not a valid RSS or Atom feed")
+  if (!/<(?:rss|feed|rdf:RDF|RDF)\b/i.test(xml)) throw new Error("Publisher response was not a valid RSS or Atom feed")
   const rss = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(match => match[0])
   const entries = rss.length ? rss : [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(match => match[0])
   let inserted = 0
