@@ -35,7 +35,7 @@ for required, label in (
     if required not in worker:
         raise AssertionError(f"Worker implementation is missing {label}")
 
-for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealth??null)", "PUBLISHER REFRESH FAILED", "PUBLISHER STATUS STALE", "PUBLISHER REFRESH IN PROGRESS"):
+for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealth??null)", 'publisher-"+publisherHealth.status', "PUBLISHER REFRESH FAILED", "PUBLISHER STATUS STALE", "PUBLISHER REFRESH IN PROGRESS"):
     if required not in ui:
         raise AssertionError(f"News UI is missing publisher-health handling: {required}")
 
