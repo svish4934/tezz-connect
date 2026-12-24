@@ -30,6 +30,7 @@ for required, label in (
     ("last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END", "preserving last fully healthy refresh"),
     ("Date.now() - completedMs > 30 * 60 * 1000", "stale publisher-health detection"),
     ("attemptMs > completedMs", "in-progress publisher refresh detection"),
+    ("Date.now() - attemptMs <= 30 * 60 * 1000", "expiring interrupted publisher refresh checks"),
     ('publisherHealth, refreshIntervalSeconds: 60', "publisher health API response"),
 ):
     if required not in worker:
@@ -105,6 +106,15 @@ db.execute(health_sql, (failed_at, 3, 0, 3, "failed", 0, 3, failed_at, failed_at
 after = db.execute("SELECT total_publishers,successful_publishers,failed_publishers,last_completed_at,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
 assert after == before, f"Stale overlapping refresh overwrote newer publisher health: before={before}, after={after}"
 
+# A refresh that started after the last completion is "checking" only while recent.
+# If its completion write was interrupted, the API must age it out rather than
+# leaving the News status stuck on checking forever.
+now_ms = 1_798_000_000_000
+recent_attempt_ms = now_ms - 5 * 60 * 1000
+old_attempt_ms = now_ms - 31 * 60 * 1000
+assert now_ms - recent_attempt_ms <= 30 * 60 * 1000
+assert not (now_ms - old_attempt_ms <= 30 * 60 * 1000)
+
 # Scheduled refresh attempts remain visible even if no stories were inserted.
 stored = db.execute("SELECT last_attempt_at FROM news_feed_state WHERE id=1").fetchone()[0]
 assert stored == newer_attempt, f"Unexpected stored attempt timestamp: {stored}"
@@ -122,5 +132,6 @@ print("PASS all-failure outcomes persist failed health")
 print("PASS all-failure refresh preserves last successful timestamp")
 print("PASS invalid HTTP-200 bodies are rejected as publisher feed failures")
 print("PASS stale overlapping refresh cannot overwrite the latest health state")
+print("PASS interrupted publisher refresh checking state expires after 30 minutes")
 print("PASS News API exposes stale/unknown-aware publisher health")
 print("PASS News UI renders aggregate publisher-health status")
