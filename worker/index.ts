@@ -91,6 +91,15 @@ async function newsId(value: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))
   return Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("")
 }
+function isNewsFeedDocument(xml: string): boolean {
+  // Require an actual document root, not an RSS-looking token inside an HTML error page.
+  const document = xml.replace(/^\uFEFF/, "").trim().replace(/^(?:<\?[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE\s+[^>]+>\s*)*/i, "")
+  const root = document.match(/^<(rss|feed|rdf:RDF|RDF)\b[^>]*>/i)
+  if (!root || /\/\s*>$/.test(root[0])) return false
+  const closingName = root[1].replace(/[.*+?^${}()|[\]\\]/g, "\\async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {")
+  return new RegExp("</" + closingName + "\\s*>\\s*(?:<!--[\\s\\S]*?-->\\s*)*$", "i").test(document)
+}
+
 async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   const response = await fetch(feedUrl, { headers: { "User-Agent": "TEZZ-CONNECT-NewsBot/1.0 (+https://tezzconnect.online/news)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
@@ -98,7 +107,8 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   if (xml.length > 2_000_000) throw new Error("Feed exceeded the 2 MB safety limit")
   // A 200 HTML error page or empty response is not a successful publisher feed.
   // A valid RSS/Atom document with no entries is still a successful fetch.
-  if (!/<(?:rss|feed|rdf:RDF|RDF)\b/i.test(xml)) throw new Error("Publisher response was not a valid RSS or Atom feed")
+  // Empty feeds are valid, but malformed documents and HTML error pages are not.
+  if (!isNewsFeedDocument(xml)) throw new Error("Publisher response was not a valid RSS or Atom feed")
   const rss = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(match => match[0])
   const entries = rss.length ? rss : [...xml.matchAll(/<entry\b[\s\S]*?<\/entry>/gi)].map(match => match[0])
   let inserted = 0
