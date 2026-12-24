@@ -96,7 +96,7 @@ function isNewsFeedDocument(xml: string): boolean {
   const document = xml.replace(/^\uFEFF/, "").trim().replace(/^(?:<\?[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE\s+[^>]+>\s*)*/i, "")
   const root = document.match(/^<(rss|feed|rdf:RDF|RDF)\b[^>]*>/i)
   if (!root || /\/\s*>$/.test(root[0])) return false
-  const closingName = root[1].replace(/[.*+?^${}()|[\]\\]/g, "\\async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {")
+  const closingName = root[1]
   return new RegExp("</" + closingName + "\\s*>\\s*(?:<!--[\\s\\S]*?-->\\s*)*$", "i").test(document)
 }
 
@@ -105,8 +105,6 @@ async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
   const xml = await response.text()
   if (xml.length > 2_000_000) throw new Error("Feed exceeded the 2 MB safety limit")
-  // A 200 HTML error page or empty response is not a successful publisher feed.
-  // A valid RSS/Atom document with no entries is still a successful fetch.
   // Empty feeds are valid, but malformed documents and HTML error pages are not.
   if (!isNewsFeedDocument(xml)) throw new Error("Publisher response was not a valid RSS or Atom feed")
   const rss = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(match => match[0])
