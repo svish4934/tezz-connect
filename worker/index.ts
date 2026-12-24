@@ -91,6 +91,39 @@ async function newsId(value: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))
   return Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("")
 }
+async function readNewsResponseText(response: Response, maxBytes: number): Promise<string> {
+  const declaredLength = Number(response.headers.get("Content-Length"))
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    await response.body?.cancel()
+    throw new Error("Publisher response exceeded the " + maxBytes + " byte safety limit")
+  }
+  if (!response.body) return ""
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let totalBytes = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      totalBytes += value.byteLength
+      if (totalBytes > maxBytes) {
+        await reader.cancel()
+        throw new Error("Publisher response exceeded the " + maxBytes + " byte safety limit")
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  const bytes = new Uint8Array(totalBytes)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return new TextDecoder().decode(bytes)
+}
+
 function isNewsFeedDocument(xml: string): boolean {
   // Validate nested XML elements and require one supported feed document root.
   const document = xml.replace(/^\uFEFF/, "")
@@ -182,8 +215,7 @@ function isNewsFeedDocument(xml: string): boolean {
 }async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   const response = await fetch(feedUrl, { headers: { "User-Agent": "TEZZ-CONNECT-NewsBot/1.0 (+https://tezzconnect.online/news)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
-  const xml = await response.text()
-  if (xml.length > 2_000_000) throw new Error("Feed exceeded the 2 MB safety limit")
+  const xml = await readNewsResponseText(response, 2_000_000)
   // Empty feeds are valid, but malformed documents and HTML error pages are not.
   if (!isNewsFeedDocument(xml)) throw new Error("Publisher response was not a valid RSS or Atom feed")
   const rss = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(match => match[0])
@@ -266,7 +298,7 @@ async function fetchNewsOpenGraphImage(articleUrl: string): Promise<string | nul
       currentUrl = nextUrl
     }
     if (!response?.ok) return null
-    const html = (await response.text()).slice(0, 350_000)
+    const html = await readNewsResponseText(response, 350_000)
     const resolveImage = (value: string): string | null => {
       const candidate = decodeNewsEntities(value).trim().split(",")[0].trim().split(/\s+/)[0]
       if (!candidate) return null
