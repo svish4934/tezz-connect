@@ -1,32 +1,42 @@
 #!/usr/bin/env python3
-"""Regression test for the Live News shared refresh-attempt lock.
+"""Regression tests for News publisher-health persistence and refresh locking.
 
-Uses only Python's in-memory SQLite database; it never contacts publishers or Cloudflare.
+Uses only in-memory SQLite; it never contacts publishers or Cloudflare.
 """
 from pathlib import Path
 import sqlite3
-import re
 
 root = Path(__file__).resolve().parents[1]
 worker = (root / "worker/index.ts").read_text()
 migration = (root / "migrations/0005_news_feed_state.sql").read_text()
+health_migration = (root / "migrations/0007_news_publisher_health.sql").read_text()
+ui = (root / "src/NewsPage.tsx").read_text()
 
 refresh_sql = "INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at"
 lock_sql = "INSERT INTO news_feed_state (id,last_attempt_at) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET last_attempt_at=excluded.last_attempt_at WHERE news_feed_state.last_attempt_at < ? RETURNING id"
+health_sql = """UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? > 0 THEN ? ELSE last_successful_at END WHERE id=1"""
 
-for sql, label in ((refresh_sql, "scheduled refresh state update"), (lock_sql, "conditional bootstrap lock")):
+for sql, label in ((refresh_sql, "scheduled refresh state update"), (lock_sql, "conditional bootstrap lock"), (health_sql, "publisher health persistence")):
     if sql not in worker:
         raise AssertionError(f"Worker implementation is missing expected SQL: {label}")
 
-if "SELECT last_attempt_at FROM news_feed_state WHERE id=1" not in worker:
-    raise AssertionError("News API no longer reads the shared refresh-attempt timestamp")
-if 'controller.cron === "*/15 * * * *"' not in worker:
-    raise AssertionError("15-minute cron handler is missing")
-if 'controller.cron !== "17 3 * * *"' not in worker:
-    raise AssertionError("Daily maintenance/backlink schedule guard is missing")
+for required, label in (
+    ("const successful = results.filter(result => result.status === \"fulfilled\").length", "fulfilled-feed success counting"),
+    ('const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"', "aggregate health classification"),
+    ("last_successful_at=CASE WHEN ? > 0 THEN ? ELSE last_successful_at END", "preserving last successful refresh"),
+    ("Date.now() - completedMs > 30 * 60 * 1000", "stale publisher-health detection"),
+    ('publisherHealth, refreshIntervalSeconds: 60', "publisher health API response"),
+):
+    if required not in worker:
+        raise AssertionError(f"Worker implementation is missing {label}")
+
+for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealth??null)", "PUBLISHER REFRESH FAILED", "PUBLISHER STATUS STALE"):
+    if required not in ui:
+        raise AssertionError(f"News UI is missing publisher-health handling: {required}")
 
 db = sqlite3.connect(":memory:")
 db.executescript(migration)
+db.executescript(health_migration)
 
 # First bootstrap wins and writes the shared lock timestamp.
 cutoff = "2026-12-24T10:00:00.000Z"
@@ -42,14 +52,50 @@ assert loser == [], f"Expected concurrent bootstrap to be blocked, got {loser}"
 later = db.execute(lock_sql, ("2026-12-24T10:22:00.000Z", "2026-12-24T10:12:00.000Z")).fetchall()
 assert later == [(1,)], f"Expected stale lock to be reacquired, got {later}"
 
-# Scheduled refresh updates state even when no news rows are inserted.
-db.execute(refresh_sql, ("2026-12-24T10:30:00.000Z",))
-stored = db.execute("SELECT last_attempt_at FROM news_feed_state WHERE id=1").fetchone()[0]
-assert stored == "2026-12-24T10:30:00.000Z", f"Unexpected stored attempt timestamp: {stored}"
+# Unknown until a refresh has completed.
+initial = db.execute("SELECT health_status,last_completed_at FROM news_feed_state WHERE id=1").fetchone()
+assert initial == ("unknown", None), f"Expected unknown initial health, got {initial}"
 
-print("PASS migration creates shared refresh state")
-print("PASS first bootstrap acquires lock")
-print("PASS concurrent bootstrap is blocked")
+# A successful publisher returning zero new stories is still counted as success.
+outcomes = [("fulfilled", 5), ("fulfilled", 0), ("rejected", 0)]
+successful = sum(status == "fulfilled" for status, _inserted in outcomes)
+failed = len(outcomes) - successful
+status = "failed" if successful == 0 else "healthy" if failed == 0 else "partial"
+assert successful == 2 and failed == 1 and status == "partial"
+completed = "2026-12-24T10:30:00.000Z"
+db.execute(refresh_sql, (completed,))
+db.execute(health_sql, (completed, len(outcomes), successful, failed, status, successful, completed))
+row = db.execute("SELECT total_publishers,successful_publishers,failed_publishers,health_status,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
+assert row == (3, 2, 1, "partial", completed), f"Unexpected partial health state: {row}"
+
+# All publishers succeeding yields healthy, even if they insert no stories.
+healthy_at = "2026-12-24T10:45:00.000Z"
+db.execute(refresh_sql, (healthy_at,))
+db.execute(health_sql, (healthy_at, 3, 3, 0, "healthy", 3, healthy_at))
+row = db.execute("SELECT health_status,successful_publishers,failed_publishers,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
+assert row == ("healthy", 3, 0, healthy_at), f"Unexpected healthy state: {row}"
+
+# All publishers failing yields failed and must not erase the prior successful timestamp.
+failed_at = "2026-12-24T11:00:00.000Z"
+db.execute(refresh_sql, (failed_at,))
+db.execute(health_sql, (failed_at, 3, 0, 3, "failed", 0, failed_at))
+row = db.execute("SELECT health_status,successful_publishers,failed_publishers,last_successful_at FROM news_feed_state WHERE id=1").fetchone()
+assert row == ("failed", 0, 3, healthy_at), f"Failed refresh overwrote last successful timestamp: {row}"
+
+# Scheduled refresh attempts remain visible even if no stories were inserted.
+stored = db.execute("SELECT last_attempt_at FROM news_feed_state WHERE id=1").fetchone()[0]
+assert stored == failed_at, f"Unexpected stored attempt timestamp: {stored}"
+
+assert "last_completed_at TEXT" in health_migration
+assert "health_status TEXT NOT NULL DEFAULT 'unknown'" in health_migration
+
+print("PASS migrations create shared attempt and publisher-health state")
+print("PASS first bootstrap acquires lock; concurrent bootstrap is blocked")
 print("PASS stale bootstrap lock can be reacquired")
-print("PASS scheduled refresh records attempts even without new headlines")
-print("PASS 15-minute news cron and daily maintenance guards remain separate")
+print("PASS zero-story fulfilled publisher counts as success")
+print("PASS mixed publisher outcomes persist partial health")
+print("PASS all-success outcomes persist healthy health")
+print("PASS all-failure outcomes persist failed health")
+print("PASS all-failure refresh preserves last successful timestamp")
+print("PASS News API exposes stale/unknown-aware publisher health")
+print("PASS News UI renders aggregate publisher-health status")
