@@ -92,8 +92,8 @@ jobs:
               throw new Error('Invalid publisher health timestamp: ' + key);
             }
           }
-          if (health.status !== 'unknown' || health.totalPublishers !== 0) {
-            throw new Error('Isolated smoke-test seed did not remain in the expected unknown state');
+          if (health.status !== 'checking' || health.totalPublishers !== 0) {
+            throw new Error('Isolated smoke-test seed did not report the expected in-progress checking state');
           }
           console.log('PASS local News Worker API contract; publisher health:', JSON.stringify(health));
           NODE
