@@ -23,7 +23,7 @@ for sql, label in ((refresh_sql, "scheduled refresh state update"), (lock_sql, "
 for required, label in (
     ("const successful = results.filter(result => result.status === \"fulfilled\").length", "fulfilled-feed success counting"),
     ('const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"', "aggregate health classification"),
-    ("last_successful_at=CASE WHEN ? > 0 THEN ? ELSE last_successful_at END", "preserving last fully healthy refresh"),
+    ("last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END", "preserving last fully healthy refresh"),
     ("Date.now() - completedMs > 30 * 60 * 1000", "stale publisher-health detection"),
     ('publisherHealth, refreshIntervalSeconds: 60', "publisher health API response"),
 ):
