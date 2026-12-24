@@ -689,7 +689,10 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         const rows = category && category !== "All"
           ? await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE category=? AND published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(category, since, limit).all<NewsItem>()
           : await env.BENCHMARKS_DB.prepare("SELECT id,title,summary,source_name,article_url,image_url,published_at,category FROM news_items WHERE published_at >= ?" + relevantNewsFilter + " ORDER BY published_at DESC LIMIT ?").bind(since, limit).all<NewsItem>()
-        const refreshCheckedAt = feedState.results[0]?.last_attempt_at ?? null
+        // Re-read after the refresh attempt: the initial feedState snapshot predates
+        // the bootstrap lock update and can otherwise return a stale timestamp.
+        const refreshedFeedState = await env.BENCHMARKS_DB.prepare("SELECT last_attempt_at FROM news_feed_state WHERE id=1").all<{last_attempt_at:string}>()
+        const refreshCheckedAt = refreshedFeedState.results[0]?.last_attempt_at ?? null
         return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok: true, items: rows.results, updatedAt: refreshCheckedAt, refreshIntervalSeconds: 60 }), {
           status: 200,
           headers: { ...noStore, "Cache-Control": "public, max-age=60, stale-while-revalidate=120", "Content-Type": "application/json; charset=utf-8", "X-API-Version": "v1" },
