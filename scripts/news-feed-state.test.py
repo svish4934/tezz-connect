@@ -47,7 +47,7 @@ for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealt
         raise AssertionError(f"News UI is missing publisher-health handling: {required}")
 
 def is_feed_document(xml):
-    document = xml.lstrip("\\ufeff")
+    document = xml.lstrip("\ufeff")
     stack = []
     index = 0
     root_name = ""
@@ -83,7 +83,7 @@ def is_feed_document(xml):
                 return False
             index = end + 2
             continue
-        if re.match(r"(?i)^<!DOCTYPE\\b", document[index:]):
+        if re.match(r"(?i)^<!DOCTYPE\b", document[index:]):
             if stack or root_name or saw_doctype:
                 return False
             cursor = index + 9
@@ -94,7 +94,7 @@ def is_feed_document(xml):
                 if quote:
                     if char == quote:
                         quote = ""
-                elif char in "\\\"'":
+                elif char in "\"'":
                     quote = char
                 elif char == "[":
                     subset_depth += 1
@@ -113,7 +113,7 @@ def is_feed_document(xml):
         if document.startswith("<!", index):
             return False
         if document.startswith("</", index):
-            match = re.match(r"</([A-Za-z_:][A-Za-z0-9_.:-]*)\\s*>", document[index:])
+            match = re.match(r"</([A-Za-z_:][A-Za-z0-9_.:-]*)\s*>", document[index:])
             if not match or not stack or stack.pop() != match.group(1):
                 return False
             index += len(match.group(0))
@@ -127,7 +127,7 @@ def is_feed_document(xml):
             if quote:
                 if char == quote:
                     quote = ""
-            elif char in "\\\"'":
+            elif char in "\"'":
                 quote = char
             elif char == ">":
                 break
@@ -135,11 +135,11 @@ def is_feed_document(xml):
         if cursor >= len(document) or quote:
             return False
         body = document[index + 1:cursor]
-        opening = re.match(r"([A-Za-z_:][A-Za-z0-9_.:-]*)(?=\\s|/|$)", body)
+        opening = re.match(r"([A-Za-z_:][A-Za-z0-9_.:-]*)(?=\s|/|$)", body)
         if not opening or root_closed:
             return False
         name = opening.group(1)
-        self_closing = re.search(r"/\\s*$", body) is not None
+        self_closing = re.search(r"/\s*$", body) is not None
         if not stack:
             if root_name or name not in ("rss", "feed", "rdf:RDF", "RDF") or self_closing:
                 return False
