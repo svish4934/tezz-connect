@@ -54,7 +54,6 @@ def is_feed_document(xml):
         return False
     closing_name = re.escape(root.group(1))
     return re.search(r"</" + closing_name + r"\s*>\s*(?:<!--[\s\S]*?-->\s*)*$", document, flags=re.IGNORECASE) is not None
-    return re.search(r"</" + closing_name + r"\\s*>\\s*(?:<!--[\\s\\S]*?-->\\s*)*$", document, flags=re.IGNORECASE) is not None
 
 assert "function isNewsFeedDocument(xml: string): boolean" in worker
 assert "if (!isNewsFeedDocument(xml))" in worker
