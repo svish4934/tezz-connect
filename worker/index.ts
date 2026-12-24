@@ -216,7 +216,7 @@ async function runNewsRefresh(env: Env): Promise<void> {
   const healthStatus = successful === 0 ? "failed" : failed === 0 ? "healthy" : "partial"
   const completedAt = new Date().toISOString()
   // A fulfilled feed is successful even when it inserted zero new stories.
-  // Preserve the last successful refresh timestamp when every publisher fails.
+  // Only a fully healthy refresh advances last_successful_at; partial/failed runs preserve it.
   await env.BENCHMARKS_DB.prepare("UPDATE news_feed_state SET last_completed_at=?,total_publishers=?,successful_publishers=?,failed_publishers=?,health_status=?,last_successful_at=CASE WHEN ? = ? THEN ? ELSE last_successful_at END WHERE id=1")
     .bind(completedAt, NEWS_FEEDS.length, successful, failed, healthStatus, successful, NEWS_FEEDS.length, completedAt).run()
   // Enrich a bounded batch of recent entries when publishers omit RSS thumbnails.
