@@ -92,14 +92,94 @@ async function newsId(value: string): Promise<string> {
   return Array.from(digest.slice(0, 16), byte => byte.toString(16).padStart(2, "0")).join("")
 }
 function isNewsFeedDocument(xml: string): boolean {
-  // Require an actual document root, not an RSS-looking token inside an HTML error page.
-  const document = xml.replace(/^\uFEFF/, "").trim().replace(/^(?:<\?[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE\s+[^>]+>\s*)*/i, "")
-  const root = document.match(/^<(rss|feed|rdf:RDF|RDF)\b[^>]*>/i)
-  if (!root || /\/\s*>$/.test(root[0])) return false
-  const closingName = root[1]
-  return new RegExp("</" + closingName + "\\s*>\\s*(?:<!--[\\s\\S]*?-->\\s*)*$", "i").test(document)
+  // Validate the XML element nesting and require one supported feed document root.
+  const document = xml.replace(/^\\uFEFF/, "")
+  const stack: string[] = []
+  let index = 0
+  let rootName = ""
+  let rootClosed = false
+  let sawDoctype = false
+  while (index < document.length) {
+    if (document[index] !== "<") {
+      const next = document.indexOf("<", index)
+      const text = document.slice(index, next < 0 ? document.length : next)
+      if (stack.length === 0 && text.trim()) return false
+      if (text.includes("]]>")) return false
+      index = next < 0 ? document.length : next
+      continue
+    }
+    if (document.startsWith("<!--", index)) {
+      const end = document.indexOf("-->", index + 4)
+      if (end < 0 || document.slice(index + 4, end).includes("--")) return false
+      index = end + 3
+      continue
+    }
+    if (document.startsWith("<![CDATA[", index)) {
+      if (stack.length === 0) return false
+      const end = document.indexOf("]]>", index + 9)
+      if (end < 0) return false
+      index = end + 3
+      continue
+    }
+    if (document.startsWith("<?", index)) {
+      const end = document.indexOf("?>", index + 2)
+      if (end < 0) return false
+      index = end + 2
+      continue
+    }
+    if (/^<!DOCTYPE\\b/i.test(document.slice(index))) {
+      if (stack.length !== 0 || rootName || sawDoctype) return false
+      let cursor = index + 9
+      let quote = ""
+      let subsetDepth = 0
+      for (; cursor < document.length; cursor++) {
+        const char = document[cursor]
+        if (quote) {
+          if (char === quote) quote = ""
+        } else if (char === '"' || char === "'") quote = char
+        else if (char === "[") subsetDepth++
+        else if (char === "]") subsetDepth--
+        else if (char === ">" && subsetDepth === 0) break
+        if (subsetDepth < 0) return false
+      }
+      if (cursor >= document.length || quote || subsetDepth !== 0) return false
+      sawDoctype = true
+      index = cursor + 1
+      continue
+    }
+    if (document.startsWith("<!", index)) return false
+    if (document.startsWith("</", index)) {
+      const match = document.slice(index).match(/^<\\/([A-Za-z_:][A-Za-z0-9_.:-]*)\\s*>/)
+      if (!match || stack.pop() !== match[1]) return false
+      index += match[0].length
+      if (stack.length === 0) rootClosed = true
+      continue
+    }
+    let cursor = index + 1
+    let quote = ""
+    for (; cursor < document.length; cursor++) {
+      const char = document[cursor]
+      if (quote) {
+        if (char === quote) quote = ""
+      } else if (char === '"' || char === "'") quote = char
+      else if (char === ">") break
+    }
+    if (cursor >= document.length || quote) return false
+    const body = document.slice(index + 1, cursor)
+    const opening = body.match(/^([A-Za-z_:][A-Za-z0-9_.:-]*)(?=\\s|\\/|$)/)
+    if (!opening || rootClosed) return false
+    const name = opening[1]
+    const selfClosing = /\\/\\s*$/.test(body)
+    if (stack.length === 0) {
+      if (rootName || !["rss", "feed", "rdf:RDF", "RDF"].includes(name) || selfClosing) return false
+      rootName = name
+    }
+    if (!selfClosing) stack.push(name)
+    else if (stack.length === 0) return false
+    index = cursor + 1
+  }
+  return Boolean(rootName && rootClosed && stack.length === 0)
 }
-
 async function ingestNewsFeed(feedUrl: string, env: Env): Promise<number> {
   const response = await fetch(feedUrl, { headers: { "User-Agent": "TEZZ-CONNECT-NewsBot/1.0 (+https://tezzconnect.online/news)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw new Error("Feed returned HTTP " + response.status)
