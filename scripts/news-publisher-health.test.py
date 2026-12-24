@@ -14,6 +14,19 @@ assert "publisher_success_count" in WORKER and "publisher_failure_count" in WORK
 assert "publisherHealth" in WORKER
 assert "inserted" not in WORKER[WORKER.index("const publisherStatus"):WORKER.index("const publisherHealth")]
 assert "WHERE id=1 AND last_attempt_at=?" in WORKER
+assert all(column in MIGRATION for column in (
+    "publisher_count", "publisher_success_count", "publisher_failure_count",
+    "last_completed_at", "last_success_at",
+))
+
+# Empty-but-valid RSS/Atom feeds count as a successful fetch; HTML/empty bodies do not.
+import re
+feed_root = re.compile(r"<(?:rss|feed|rdf:RDF|RDF)\\b", re.IGNORECASE)
+assert feed_root.search("<rss version='2.0'><channel></channel></rss>")
+assert feed_root.search("<feed xmlns='http://www.w3.org/2005/Atom'></feed>")
+assert feed_root.search("<rdf:RDF></rdf:RDF>")
+assert not feed_root.search("<html><body>temporary error</body></html>")
+assert not feed_root.search("")
 
 db = sqlite3.connect(":memory:")
 db.executescript((ROOT / "migrations/0005_news_feed_state.sql").read_text())
