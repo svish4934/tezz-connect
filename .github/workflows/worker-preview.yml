@@ -29,6 +29,8 @@ jobs:
         run: npm run build
       - name: Test Live News refresh-state lock and cron separation
         run: python3 scripts/news-feed-state.test.py
+      - name: Test aggregate News publisher health states
+        run: python3 scripts/news-publisher-health.test.py
       - name: Test Blog category JavaScript rendering
         run: |
           node <<'NODE'
