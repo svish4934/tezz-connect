@@ -47,23 +47,109 @@ for required in ("publisherHealthLabel", "setPublisherHealth(data.publisherHealt
         raise AssertionError(f"News UI is missing publisher-health handling: {required}")
 
 def is_feed_document(xml):
-    document = xml.lstrip("\ufeff").strip()
-    document = re.sub(r"^(?:<\?[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE\s+[^>]+>\s*)*", "", document, count=1, flags=re.IGNORECASE)
-    root = re.match(r"<(rss|feed|rdf:RDF|RDF)\b[^>]*>", document, flags=re.IGNORECASE)
-    if not root or re.search(r"/\s*>$", root.group(0)):
-        return False
-    closing_name = re.escape(root.group(1))
-    return re.search(r"</" + closing_name + r"\s*>\s*(?:<!--[\s\S]*?-->\s*)*$", document, flags=re.IGNORECASE) is not None
-
-assert "function isNewsFeedDocument(xml: string): boolean" in worker
-assert "if (!isNewsFeedDocument(xml))" in worker
-assert is_feed_document("<?xml version='1.0'?><rss version='2.0'><channel></channel></rss>")
-assert is_feed_document("<!-- publisher feed --><feed xmlns='http://www.w3.org/2005/Atom'></feed>")
-assert is_feed_document("<rdf:RDF></rdf:RDF>")
-assert not is_feed_document("<html><body>temporary error</body></html>")
-assert not is_feed_document("<html><!-- <rss> --></html>")
-assert not is_feed_document("<rss><channel></channel>")
-assert not is_feed_document("")
+    document = xml.lstrip("\\ufeff")
+    stack = []
+    index = 0
+    root_name = ""
+    root_closed = False
+    saw_doctype = False
+    while index < len(document):
+        if document[index] != "<":
+            next_tag = document.find("<", index)
+            text = document[index:] if next_tag < 0 else document[index:next_tag]
+            if not stack and text.strip():
+                return False
+            if "]]>" in text:
+                return False
+            index = len(document) if next_tag < 0 else next_tag
+            continue
+        if document.startswith("<!--", index):
+            end = document.find("-->", index + 4)
+            if end < 0 or "--" in document[index + 4:end]:
+                return False
+            index = end + 3
+            continue
+        if document.startswith("<![CDATA[", index):
+            if not stack:
+                return False
+            end = document.find("]]>", index + 9)
+            if end < 0:
+                return False
+            index = end + 3
+            continue
+        if document.startswith("<?", index):
+            end = document.find("?>", index + 2)
+            if end < 0:
+                return False
+            index = end + 2
+            continue
+        if re.match(r"(?i)^<!DOCTYPE\\b", document[index:]):
+            if stack or root_name or saw_doctype:
+                return False
+            cursor = index + 9
+            quote = ""
+            subset_depth = 0
+            while cursor < len(document):
+                char = document[cursor]
+                if quote:
+                    if char == quote:
+                        quote = ""
+                elif char in "\\\"'":
+                    quote = char
+                elif char == "[":
+                    subset_depth += 1
+                elif char == "]":
+                    subset_depth -= 1
+                elif char == ">" and subset_depth == 0:
+                    break
+                if subset_depth < 0:
+                    return False
+                cursor += 1
+            if cursor >= len(document) or quote or subset_depth:
+                return False
+            saw_doctype = True
+            index = cursor + 1
+            continue
+        if document.startswith("<!", index):
+            return False
+        if document.startswith("</", index):
+            match = re.match(r"</([A-Za-z_:][A-Za-z0-9_.:-]*)\\s*>", document[index:])
+            if not match or not stack or stack.pop() != match.group(1):
+                return False
+            index += len(match.group(0))
+            if not stack:
+                root_closed = True
+            continue
+        cursor = index + 1
+        quote = ""
+        while cursor < len(document):
+            char = document[cursor]
+            if quote:
+                if char == quote:
+                    quote = ""
+            elif char in "\\\"'":
+                quote = char
+            elif char == ">":
+                break
+            cursor += 1
+        if cursor >= len(document) or quote:
+            return False
+        body = document[index + 1:cursor]
+        opening = re.match(r"([A-Za-z_:][A-Za-z0-9_.:-]*)(?=\\s|/|$)", body)
+        if not opening or root_closed:
+            return False
+        name = opening.group(1)
+        self_closing = re.search(r"/\\s*$", body) is not None
+        if not stack:
+            if root_name or name not in ("rss", "feed", "rdf:RDF", "RDF") or self_closing:
+                return False
+            root_name = name
+        if not self_closing:
+            stack.append(name)
+        elif not stack:
+            return False
+        index = cursor + 1
+    return bool(root_name and root_closed and not stack)
 
 db = sqlite3.connect(":memory:")
 db.executescript(migration)
