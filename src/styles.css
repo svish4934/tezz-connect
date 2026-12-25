@@ -7280,3 +7280,28 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   white-space:nowrap!important;
   border:0!important;
 }
+
+/* Compact standalone-page brand: normal document flow, scrolls away with the page. */
+.speed-landing-brand{
+  position:static!important;
+  display:flex;
+  width:max-content;
+  max-width:100%;
+  align-items:center;
+  justify-content:flex-start;
+  margin:0 0 22px;
+  padding:0;
+  text-decoration:none;
+}
+.speed-landing-brand .tezz-brand-image{
+  width:clamp(132px,18vw,164px);
+  max-height:36px;
+  object-fit:contain;
+  object-position:left center;
+}
+.speed-landing-content{padding-top:24px}
+@media(max-width:720px){
+  .speed-landing-brand{margin-bottom:18px}
+  .speed-landing-brand .tezz-brand-image{width:142px;max-height:34px}
+  .speed-landing-content{padding-top:18px}
+}
