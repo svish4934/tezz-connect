@@ -1283,6 +1283,7 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       "/history",
       "/report",
       "/fast",
+      "/speed",
     ])
     const legacyLocaleRoute = url.pathname.match(/^\/(hi|mr|bn|zh-CN|pt-BR|es|fr|ar)(\/.*)?$/)
     if (legacyLocaleRoute && (request.method === "GET" || request.method === "HEAD")) {
@@ -1290,6 +1291,9 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
       return Response.redirect(new URL(englishPath + url.search, url.origin), 301)
     }
     const normalizedPath = url.pathname.replace(/\/+$/, "") || "/"
+    if (normalizedPath === "/speed" && url.pathname !== "/speed/" && (request.method === "GET" || request.method === "HEAD")) {
+      return Response.redirect(new URL("/speed/" + url.search, url.origin), 308)
+    }
     const localizedAppMatch = normalizedPath.match(/^\/(hi|mr|bn|zh-CN|pt-BR|es|fr|ar)(\/.*)?$/)
     const localizedAppPath = localizedAppMatch
       ? (localizedAppMatch[2] ?? "/").replace(/\/+$/, "") || "/"
@@ -1543,6 +1547,46 @@ Sitemap: https://tezzconnect.online/blog/sitemap.xml
         .on('meta[property="og:url"]', { element(element) { element.setAttribute("content", "https://tezzconnect.online/news") } })
         .transform(response)
       return newsResponse
+    }
+
+    // Give the standalone speed-test route its own canonical metadata and useful crawler HTML.
+    if ((url.pathname === "/speed" || url.pathname === "/speed/") && response.status === 200 &&
+        (response.headers.get("Content-Type") ?? "").includes("text/html")) {
+      const title = "Internet Speed Test – Download, Upload & Ping | TEZZ CONNECT"
+      const description = "Run the TEZZ CONNECT internet speed test to measure download and upload throughput and browser HTTP response timing. Test Wi-Fi, broadband or mobile data and understand your results."
+      const canonical = "https://tezzconnect.online/speed/"
+      const userAgent = request.headers.get("User-Agent") ?? ""
+      const isCrawler = /Googlebot|Mediapartners-Google|AdsBot-Google|Bingbot|DuckDuckBot|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|LinkedInBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|OpenSEO|SEO.?crawler|crawler|spider|HeadlessChrome|Lighthouse|PageSpeed/i.test(userAgent)
+      const schema = {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": canonical + "#application",
+        name: "TEZZ CONNECT Internet Speed Test",
+        url: canonical,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        description,
+        isPartOf: { "@id": "https://tezzconnect.online/#website" },
+      }
+      const fallback = '<main id="speed-test-seo-fallback"><h1>Internet Speed Test</h1><p>' + description +
+        '</p><h2>Measure download and upload speed</h2><p>Check how quickly your browser receives and sends data, then review HTTP response timing and variation to the TEZZ CONNECT network edge. These are browser measurements, not ICMP ping or packet-level jitter.</p>' +
+        '<h2>Get a more consistent result</h2><p>Pause large transfers, test near your Wi-Fi router, compare Ethernet when available, and repeat under similar conditions.</p>' +
+        '<nav aria-label="Related resources"><a href="/">TEZZ CONNECT home</a> · <a href="/guides/internet-speed-explained/">Internet speed explained</a> · <a href="/guides/latency-and-jitter/">Latency and jitter</a> · <a href="/guides/speed-test-methodology/">Measurement methodology</a></nav></main>'
+      const transformed = new HTMLRewriter()
+        .on("title", { element(element) { element.setInnerContent(title) } })
+        .on('meta[name="description"]', { element(element) { element.setAttribute("content", description) } })
+        .on('link[rel="canonical"]', { element(element) { element.setAttribute("href", canonical) } })
+        .on('meta[property="og:title"]', { element(element) { element.setAttribute("content", title) } })
+        .on('meta[property="og:description"]', { element(element) { element.setAttribute("content", description) } })
+        .on('meta[property="og:url"]', { element(element) { element.setAttribute("content", canonical) } })
+        .on('meta[name="twitter:title"]', { element(element) { element.setAttribute("content", title) } })
+        .on('meta[name="twitter:description"]', { element(element) { element.setAttribute("content", description) } })
+        .on("head", { element(element) { element.append('<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>', { html: true }) } })
+        .on("#root", { element(element) { if (isCrawler) element.append(fallback, { html: true }) } })
+        .transform(response)
+      const headers = new Headers(transformed.headers)
+      headers.set("Cache-Control", "no-store")
+      return new Response(transformed.body, { status: transformed.status, statusText: transformed.statusText, headers })
     }
 
     // The About route is a client-rendered SPA view. Set its SEO metadata at
