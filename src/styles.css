@@ -7263,3 +7263,7 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 @media(min-width:721px){
   .speed-landing-content{padding-top:18px}
 }
+
+/* Standalone /speed/: remove the empty rounded header shell as well as its logo */
+.speed-landing-shell .speed-landing-header{display:none!important}
+.speed-landing-shell .speed-landing-content{padding-top:12px}
