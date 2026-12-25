@@ -1537,8 +1537,7 @@ function App() {
             <section className="speed-landing-intro" aria-labelledby="speed-landing-page-title">
               <span className="speed-landing-eyebrow">TEZZ CONNECT · CONNECTION CHECK</span>
               <h1 id="speed-landing-page-title">Internet Speed Test</h1>
-              <p>Check how your internet connection performs right now. Measure download speed, upload speed, latency and jitter in one simple browser test—then use the results to understand what your connection can handle.</p>
-              <a className="speed-landing-primary-cta" href="#tezz-speed-test"><Zap size={17} fill="currentColor"/> Run your speed test</a>
+              <p>Measure download speed, upload speed, latency and jitter in one simple browser-based test.</p>
             </section>
             <section className={`tezz-hero speed-landing-test ${state === 'running' ? 'is-testing' : ''}`} aria-labelledby="speed-landing-test-title">
               <div className="tezz-meter-wrap tezz-digital-wrap" id="tezz-speed-test">
