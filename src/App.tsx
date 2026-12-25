@@ -1531,7 +1531,6 @@ function App() {
       <div className="app-shell speed-landing-shell">
         <main className="main tezz-main speed-landing-main" id="tezz-top">
           <header className="tezz-header speed-landing-header">
-            <a className="tezz-logo" href="/" aria-label="TEZZ CONNECT"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT" /></a>
             <nav className="tezz-nav"><a href="/">Home</a><a className="selected" href="/speed/">Internet Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a><a href="/guides/">Knowledge Hub</a></nav>
           </header>
           <div className="content speed-landing-content">
