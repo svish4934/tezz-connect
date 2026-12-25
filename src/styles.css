@@ -7267,3 +7267,16 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 /* Standalone /speed/: remove the empty rounded header shell as well as its logo */
 .speed-landing-shell .speed-landing-header{display:none!important}
 .speed-landing-shell .speed-landing-content{padding-top:12px}
+
+/* Keep the semantic page title available to assistive technology without visual clutter */
+.speed-landing-content>.sr-only{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;
+  border:0!important;
+}
