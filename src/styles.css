@@ -7382,3 +7382,34 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   }
   .speed-landing-shell .speed-landing-content{padding-top:96px!important}
 }
+
+
+/* Final /speed/ brand proportion: smaller capsule, logo fills more of it. */
+.speed-landing-shell .speed-landing-header{
+  width:156px!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  padding:2px 4px!important;
+}
+.speed-landing-shell .speed-landing-header .tezz-brand-image{
+  width:148px!important;
+  height:36px!important;
+  max-height:36px!important;
+}
+.speed-landing-shell .speed-landing-content{padding-top:94px!important}
+@media(max-width:720px){
+  .speed-landing-shell .speed-landing-header{
+    width:148px!important;
+    height:38px!important;
+    min-height:38px!important;
+    max-height:38px!important;
+    padding:1px 3px!important;
+  }
+  .speed-landing-shell .speed-landing-header .tezz-brand-image{
+    width:140px!important;
+    height:34px!important;
+    max-height:34px!important;
+  }
+  .speed-landing-shell .speed-landing-content{padding-top:90px!important}
+}
