@@ -622,6 +622,7 @@ function App() {
 
   const routeToTab: Record<string, string> = {
     '/': 'Overview',
+    '/speed': 'Speed Test',
     '/internet-doctor': 'Internet Doctor',
     '/tools': 'Network',
     '/global-network': 'Global Network',
@@ -666,6 +667,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchPages, setSearchPages] = useState<Array<{ title: string; url: string; keywords: string }>>([
     { title: 'Free Internet Speed Test', url: '/', keywords: 'speed test download upload ping latency' },
+    { title: 'Standalone Internet Speed Test', url: '/speed/', keywords: 'internet speed test download upload latency jitter Mbps' },
     { title: 'Internet Doctor', url: '/internet-doctor', keywords: 'troubleshoot slow internet connection problems' },
     { title: 'Network Tools', url: '/tools', keywords: 'public ip dns lookup wifi tools' },
     { title: 'Global Network', url: '/global-network', keywords: 'network map benchmarks' },
@@ -744,6 +746,7 @@ function App() {
   useEffect(() => {
     const titles: Record<string, string> = {
       Overview: 'Internet Speed Test – TEZZ CONNECT',
+      'Speed Test': 'Internet Speed Test – Download, Upload & Ping | TEZZ CONNECT',
       'Internet Doctor': 'Internet Doctor | TEZZ CONNECT',
       Network: 'Network Tools | TEZZ CONNECT',
       'Global Network': 'Global Network Intelligence | TEZZ CONNECT',
@@ -760,6 +763,7 @@ function App() {
 
     const descriptions: Record<string, string> = {
       Overview: 'Test your internet speed with TEZZ CONNECT. Measure download, upload, HTTP latency and response variation on Wi-Fi, broadband or mobile data.',
+      'Speed Test': 'Run the TEZZ CONNECT internet speed test to measure download and upload throughput, HTTP response time and response variation on Wi-Fi, broadband or mobile data. Learn how to interpret your results.',
       'Internet Doctor': 'Investigate slow or unstable internet with practical connection checks. Review speed, response time, Wi-Fi and stability signals, then follow clear troubleshooting steps.',
       Network: 'Free IP address lookup, DNS record checker, Wi-Fi troubleshooting and browser-based network diagnostics from TEZZ CONNECT.',
       'Global Network': 'Explore aggregate regional internet performance benchmarks from participating TEZZ CONNECT tests. See how opt-in samples are grouped and understand their limits.',
@@ -824,6 +828,18 @@ function App() {
             isPartOf: { '@id': 'https://tezzconnect.online/#website' },
             about: { '@id': 'https://tezzconnect.online/#organization' },
           })
+          if (canonicalPath === '/speed') {
+            routeGraph.push({
+              '@type': 'WebApplication',
+              '@id': 'https://tezzconnect.online/speed/#application',
+              name: 'TEZZ CONNECT Internet Speed Test',
+              url: 'https://tezzconnect.online/speed/',
+              applicationCategory: 'UtilitiesApplication',
+              operatingSystem: 'Any',
+              description: 'Browser-based measurement of download and upload throughput and HTTP response timing to the TEZZ CONNECT network edge.',
+              isPartOf: { '@id': 'https://tezzconnect.online/#website' },
+            })
+          }
         }
         structuredDataScript.textContent = JSON.stringify({ ...originalGraph, '@graph': routeGraph })
       } catch {
@@ -1509,6 +1525,79 @@ function App() {
     void runTest()
   }, [state])
 
+  if (activeTab === 'Speed Test') {
+    return (
+      <div className="app-shell speed-landing-shell">
+        <main className="main tezz-main speed-landing-main" id="tezz-top">
+          <header className="tezz-header speed-landing-header">
+            <a className="tezz-logo" href="/" aria-label="TEZZ CONNECT"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT" /></a>
+            <nav className="tezz-nav"><a href="/">Home</a><a className="selected" href="/speed/">Internet Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a><a href="/guides/">Knowledge Hub</a></nav>
+          </header>
+          <div className="content speed-landing-content">
+            <section className="speed-landing-intro">
+              <span className="section-kicker">TEZZ CONNECT · INTERNET PERFORMANCE</span>
+              <h1>Internet Speed Test</h1>
+              <p>Measure your download speed, upload speed, and browser response timing. Run the test on Wi-Fi, broadband or mobile data, then use the explanations below to understand what the results mean.</p>
+            </section>
+            <section className={`tezz-hero speed-landing-test ${state === 'running' ? 'is-testing' : ''}`} aria-labelledby="speed-landing-test-title">
+              <div className="tezz-meter-wrap tezz-digital-wrap" id="tezz-speed-test">
+                <span className="tezz-meter-heading" id="speed-landing-test-title">INTERNET SPEED TEST</span>
+                <div className="tezz-digital-meter signature-live-meter" aria-live="polite">
+                  <div className="tezz-gauge-wrap">
+                    <div className="tezz-meter-topline"><span className="tezz-digital-label">{state === 'running' && testPhase.toLowerCase().includes('upload') ? 'UPLOAD' : state === 'running' && testPhase.toLowerCase().includes('download') ? 'DOWNLOAD' : 'LIVE SPEED'}</span><span className={`tezz-meter-status ${state === 'running' ? 'active' : result ? 'complete' : ''}`}><i/>{state === 'running' ? 'TESTING' : result ? 'MEASURED' : 'READY'}</span></div>
+                    <div className="tezz-digital-reading"><strong>{state === 'running' ? testPhase.toLowerCase().includes('upload') ? uploadLiveSpeed.toFixed(1) : testPhase.toLowerCase().includes('download') ? liveSpeed.toFixed(1) : '—' : result ? result.download.toFixed(1) : '—'}</strong><span>Mbps</span></div>
+                    <div className="tezz-digital-caption">{state === 'running' ? 'Live measurement in progress' : result ? 'Latest download measurement' : 'Your connection speed, measured live'}</div>
+                  </div>
+                  <div className="tezz-meter-scale" aria-hidden="true"><div className="tezz-meter-scale-track"><span className="tezz-meter-scale-sweep"/></div><div className="tezz-meter-scale-caption"><span>CONNECTION THROUGHPUT</span><span>{state === 'running' ? 'LIVE' : result ? 'RECORDED' : 'READY'}</span></div></div>
+                  <div className={`tezz-throughput-chart ${state === 'running' ? 'is-live' : 'is-idle'}`} role="img" aria-label="Live throughput trace">
+                    <svg viewBox="0 0 320 52" preserveAspectRatio="none" role="img" aria-hidden="true"><path className="tezz-chart-grid" d="M0 12H320 M0 26H320 M0 40H320"/>{speedTrace.length > 1 && <polyline className="tezz-chart-line" points={speedTrace.map((value,index)=>{const max=Math.max(1,...speedTrace);return `${(index/(speedTrace.length-1)*320).toFixed(1)},${(46-(value/max)*38).toFixed(1)}`}).join(' ')}/ >}{speedTrace.length <= 1 && <polyline className="tezz-chart-idle-line" points="0,28 20,28 34,26 48,29 63,27 78,28 93,25 108,29 123,27 138,28 153,25 168,29 183,27 198,28 213,25 228,29 243,27 258,28 273,25 288,29 304,27 320,28"/>}</svg>
+                  </div>
+                </div>
+                <button className={`tezz-digital-start ${state === 'running' ? 'testing' : ''}`} onClick={runTest} disabled={state === 'running'}><Zap size={19} fill="currentColor"/>{state === 'running' ? 'TEST IN PROGRESS' : state === 'complete' ? 'TEST AGAIN' : 'START SPEED TEST'}</button>
+                {state === 'running' && <div className="tezz-live-progress" role="status" aria-live="polite"><div className="tezz-progress-topline"><span className="tezz-progress-phase">{testPhase}</span><span className="tezz-progress-value">{Math.round(progress)}%</span></div><div className="tezz-progress-track" aria-hidden="true"><span style={{width:`${Math.max(0,Math.min(100,progress))}%`}}/></div><div className="tezz-progress-detail">{testPhase.toLowerCase().includes('upload') ? `${(uploadBytes/1_000_000).toFixed(1)} MB sent · ${uploadLiveSpeed.toFixed(1)} Mbps` : testPhase.toLowerCase().includes('download') ? `${(downloadBytes/1_000_000).toFixed(1)} MB received` : 'Preparing measurement…'}</div></div>}
+                {state === 'error' && <div className="tezz-live-progress error-note" role="alert">{testError || 'The test could not complete. Please try again.'}</div>}
+                <section className="tezz-stat-grid">
+                  <div className="tezz-stat cyan"><div className="tezz-stat-icon"><ArrowDown size={18}/></div><span>Download</span><strong>{result ? result.download.toFixed(2) : '—'} <small>Mbps</small></strong></div>
+                  <div className="tezz-stat violet"><div className="tezz-stat-icon"><ArrowUp size={18}/></div><span>Upload</span><strong>{result ? result.upload.toFixed(2) : '—'} <small>Mbps</small></strong></div>
+                  <div className="tezz-stat green"><div className="tezz-stat-icon"><ArrowLeftRight size={18}/></div><span>Latency</span><strong>{result ? result.ping : '—'} <small>ms</small></strong></div>
+                  <div className="tezz-stat red"><div className="tezz-stat-icon"><Activity size={18}/></div><span>Jitter</span><strong>{result ? result.jitter.toFixed(1) : '—'} <small>ms</small></strong></div>
+                </section>
+                {state === 'complete' && result && <button type="button" className="doctor-run-test" onClick={() => navigateTo('Report')}>View detailed test report <span aria-hidden="true">→</span></button>}
+              </div>
+            </section>
+            <section className="speed-landing-explain">
+              <h2>What does an internet speed test measure?</h2>
+              <p>Download speed describes how quickly data is received by your device. Upload speed describes how quickly your device sends data. Both are shown in megabits per second (Mbps).</p>
+              <div className="speed-landing-metrics">
+                <article><h3>Download speed</h3><p>Relevant to loading websites, streaming video, downloading files and receiving updates.</p></article>
+                <article><h3>Upload speed</h3><p>Important for video calls, sending files, cloud backups, live streaming and sharing content.</p></article>
+                <article><h3>Latency and response variation</h3><p>These results describe browser HTTP response timing to the TEZZ CONNECT edge. They are not ICMP ping or packet-level jitter measurements.</p></article>
+              </div>
+            </section>
+            <section className="speed-landing-explain">
+              <h2>How to get a more consistent result</h2>
+              <ul><li>Pause large downloads, uploads and streaming on other devices.</li><li>For a Wi-Fi comparison, test near your router and repeat from the same location.</li><li>Use Ethernet when you want to compare wired and wireless performance.</li><li>Run more than one test and compare results rather than relying on a single measurement.</li><li>Close unnecessary background activity and keep the device connected to power during longer tests.</li></ul>
+            </section>
+            <section className="speed-landing-explain">
+              <h2>Understand your connection</h2>
+              <p>Wi-Fi signal strength, router placement, device capability, background traffic, ISP routing and distance to the test endpoint can all affect measurements.</p>
+              <div className="speed-landing-related"><a href="/guides/internet-speed-explained/">Internet speed explained</a><a href="/guides/latency-and-jitter/">Latency and jitter explained</a><a href="/guides/improve-wifi-speed/">Improve your Wi-Fi speed</a><a href="/guides/speed-test-methodology/">Speed test methodology</a><a href="/internet-doctor">Troubleshoot with Internet Doctor</a></div>
+            </section>
+            <section className="speed-landing-faq">
+              <h2>Internet speed test FAQs</h2>
+              <details><summary>How accurate is this internet speed test?</summary><p>Results are browser-based measurements and can vary with the device, browser, local network, background activity, provider routing and test endpoint. Repeat tests under similar conditions for a more useful comparison.</p></details>
+              <details><summary>What is a good download speed?</summary><p>The speed you need depends on the number of people and devices sharing the connection and the activities you use. Video quality, large downloads, gaming and video calls have different requirements.</p></details>
+              <details><summary>Why is my upload speed lower than my download speed?</summary><p>Many broadband plans provide different download and upload capacities. Wi-Fi conditions, device limits and network congestion can also affect upload measurements.</p></details>
+              <details><summary>Does this test measure ping?</summary><p>It measures browser HTTP request and response timing to the TEZZ CONNECT network edge. It does not send ICMP ping packets or measure latency to every website, game server or application.</p></details>
+            </section>
+            <div className="speed-landing-home-link"><a href="/">← Back to TEZZ CONNECT homepage</a></div>
+          </div>
+          <footer className="tezz-site-footer speed-landing-footer"><div className="tezz-footer-main"><div className="tezz-footer-brand"><a className="tezz-logo" href="/"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT"/></a><p>Fast, clear insights into your internet connection.</p><small>Made in India</small></div><div className="tezz-footer-links"><div><strong>Explore</strong><a href="/">Home</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a></div><div><strong>Learn</strong><a href="/guides/">Internet Knowledge Hub</a><a href="/blog/">Blog</a><a href="/measurement-methodology/">Measurement methodology</a></div></div></div><div className="tezz-footer-bottom"><span>© 2026 TEZZCONNECT. All rights reserved.</span><span className="tezz-systems-status"><i/> Systems Operational</span></div></footer>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell">
       <main className="main tezz-main" id="tezz-top">
@@ -1625,6 +1714,7 @@ function App() {
               {state === 'complete' && result && <button type="button" className="doctor-run-test" onClick={() => navigateTo('Report')}>View detailed test report <span aria-hidden="true">↓</span></button>}
             </div>
           </section>
+          <div className="homepage-full-speed-link"><a href="/speed/">Open the dedicated Speed Test page <span aria-hidden="true">→</span></a></div>
           <section className="homepage-network-diagnostics" aria-labelledby="homepage-network-diagnostics-title">
             <div className="homepage-network-diagnostics-heading">
               <div><span className="section-kicker">NETWORK QUALITY</span><h2 id="homepage-network-diagnostics-title">Know more about your connection.</h2><p>Explore the signals behind a better internet experience.</p></div>
