@@ -7521,3 +7521,18 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   .speed-landing-shell .speed-landing-footer .tezz-footer-links strong{margin:0 0 4px!important;font-size:11px!important}
   .speed-landing-shell .speed-landing-footer .tezz-footer-bottom{min-height:0!important;align-items:center!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:space-between!important;gap:8px!important;padding:10px 0!important;font-size:9px!important}
 }
+
+
+/* /speed/: keep the consent settings pill clear of the resource heading on mobile. */
+.speed-landing-shell ~ .fc-privacy-button,
+.speed-landing-shell ~ #fc-privacy-button,
+body:has(.speed-landing-shell) .fc-privacy-button,
+body:has(.speed-landing-shell) #fc-privacy-button,
+body:has(.speed-landing-shell) button[aria-label*="Cookie settings" i],
+body:has(.speed-landing-shell) button[title*="Cookie settings" i],
+body:has(.speed-landing-shell) [data-testid*="cookie-settings" i]{
+  left:auto!important;
+  right:12px!important;
+  bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;
+  z-index:1000!important;
+}
