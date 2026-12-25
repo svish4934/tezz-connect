@@ -1531,10 +1531,9 @@ function App() {
       <div className="app-shell speed-landing-shell">
         <main className="main tezz-main speed-landing-main" id="tezz-top">
           <header className="tezz-header speed-landing-header">
-            <nav className="tezz-nav"><a href="/">Home</a><a className="selected" href="/speed/">Internet Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a><a href="/guides/">Knowledge Hub</a></nav>
+            <a className="speed-landing-brand" href="/" aria-label="TEZZ CONNECT homepage"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT" /></a>
           </header>
           <div className="content speed-landing-content">
-            <a className="speed-landing-brand" href="/" aria-label="TEZZ CONNECT homepage"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT" /></a>
             <h1 className="sr-only">Internet Speed Test</h1>
             <section className={`tezz-hero speed-landing-test ${state === 'running' ? 'is-testing' : ''}`} aria-labelledby="speed-landing-test-title">
               <div className="tezz-meter-wrap tezz-digital-wrap" id="tezz-speed-test">
