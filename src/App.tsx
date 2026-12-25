@@ -1566,23 +1566,14 @@ function App() {
                 {state === 'complete' && result && <button type="button" className="doctor-run-test" onClick={() => navigateTo('Report')}>View detailed test report <span aria-hidden="true">→</span></button>}
               </div>
             </section>
-            <section className="speed-landing-explain">
-              <h2>What does an internet speed test measure?</h2>
-              <p>Download speed describes how quickly data is received by your device. Upload speed describes how quickly your device sends data. Both are shown in megabits per second (Mbps).</p>
-              <div className="speed-landing-metrics">
-                <article><h3>Download speed</h3><p>Relevant to loading websites, streaming video, downloading files and receiving updates.</p></article>
-                <article><h3>Upload speed</h3><p>Important for video calls, sending files, cloud backups, live streaming and sharing content.</p></article>
-                <article><h3>Latency and response variation</h3><p>These results describe browser HTTP response timing to the TEZZ CONNECT edge. They are not ICMP ping or packet-level jitter measurements.</p></article>
+            <section className="speed-landing-resources" aria-label="Helpful internet tools and guides">
+              <h2>Explore more</h2>
+              <div className="speed-landing-resource-grid">
+                <a className="speed-landing-resource-card" href="/guides/internet-speed-explained/"><span aria-hidden="true">↗</span><strong>Speed explained</strong><small>Understand download and upload results</small></a>
+                <a className="speed-landing-resource-card" href="/guides/latency-and-jitter/"><span aria-hidden="true">◉</span><strong>Latency matters</strong><small>Learn what response time means</small></a>
+                <a className="speed-landing-resource-card" href="/guides/improve-wifi-speed/"><span aria-hidden="true">⌁</span><strong>Improve Wi-Fi</strong><small>Get a more reliable connection</small></a>
+                <a className="speed-landing-resource-card" href="/internet-doctor"><span aria-hidden="true">＋</span><strong>Get help</strong><small>Troubleshoot connection problems</small></a>
               </div>
-            </section>
-            <section className="speed-landing-explain">
-              <h2>How to get a more consistent result</h2>
-              <ul><li>Pause large downloads, uploads and streaming on other devices.</li><li>For a Wi-Fi comparison, test near your router and repeat from the same location.</li><li>Use Ethernet when you want to compare wired and wireless performance.</li><li>Run more than one test and compare results rather than relying on a single measurement.</li><li>Close unnecessary background activity and keep the device connected to power during longer tests.</li></ul>
-            </section>
-            <section className="speed-landing-explain">
-              <h2>Understand your connection</h2>
-              <p>Wi-Fi signal strength, router placement, device capability, background traffic, ISP routing and distance to the test endpoint can all affect measurements.</p>
-              <div className="speed-landing-related"><a href="/guides/internet-speed-explained/">Internet speed explained</a><a href="/guides/latency-and-jitter/">Latency and jitter explained</a><a href="/guides/improve-wifi-speed/">Improve your Wi-Fi speed</a><a href="/guides/speed-test-methodology/">Speed test methodology</a><a href="/internet-doctor">Troubleshoot with Internet Doctor</a></div>
             </section>
             <div className="speed-landing-home-link"><a href="/">← Back to TEZZ CONNECT homepage</a></div>
           </div>
