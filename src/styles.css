@@ -7283,6 +7283,7 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 
 /* Compact centred fixed brand for standalone /speed/. */
 .speed-landing-shell .speed-landing-header{
+  display:flex!important;
   position:fixed!important;
   top:7px!important;
   left:50%!important;
