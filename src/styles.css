@@ -7428,3 +7428,43 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
     max-height:32px!important;
   }
 }
+
+
+/* /speed/: align resource heading, homepage return link and footer with the
+   approved Dopamine Sunset homepage palette. Keep layout and meter untouched. */
+.speed-landing-shell .speed-landing-resources h2{
+  color:#18181B!important;
+}
+.speed-landing-shell .speed-landing-home-link a{
+  color:#EF4444!important;
+  text-decoration:none!important;
+}
+.speed-landing-shell .speed-landing-home-link a:hover{
+  color:#DC2626!important;
+  text-decoration:underline!important;
+}
+.speed-landing-shell .speed-landing-footer{
+  background:#FFF7ED!important;
+  color:#52525B!important;
+  border-top:1.5px solid #FF9E7D!important;
+  font-family:'Plus Jakarta Sans',sans-serif!important;
+  letter-spacing:normal!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-main,
+.speed-landing-shell .speed-landing-footer .tezz-footer-bottom{
+  background:transparent!important;
+  color:#52525B!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-brand p,
+.speed-landing-shell .speed-landing-footer .tezz-footer-brand small{
+  color:#52525B!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-links strong{
+  color:#18181B!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-links a{
+  color:#EF4444!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-systems-status{
+  color:#52525B!important;
+}
