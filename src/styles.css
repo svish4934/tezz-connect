@@ -7561,3 +7561,32 @@ body:has(.speed-landing-shell) [data-testid*="cookie-settings" i]{
     padding-right:14px!important;
   }
 }
+
+
+/* Dedicated /speed/ landing page content. The approved live 3D meter styles remain untouched. */
+.speed-landing-shell .speed-landing-intro{max-width:850px;margin:0 auto 28px;padding:0 12px;text-align:center}
+.speed-landing-shell .speed-landing-eyebrow{display:inline-block;color:#ef4444;font-size:11px;font-weight:800;letter-spacing:.13em}
+.speed-landing-shell .speed-landing-intro h1{margin:12px 0 14px;color:#18181b;font-size:clamp(36px,5.4vw,58px);font-weight:800;line-height:1.08;letter-spacing:-.055em}
+.speed-landing-shell .speed-landing-intro p{max-width:730px;margin:0 auto;color:#52525b;font-size:15px;line-height:1.8}
+.speed-landing-primary-cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:22px;padding:13px 20px;border-radius:999px;background:#ef4444;color:#fff;text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 5px 0 rgba(153,27,27,.15),0 12px 22px rgba(239,68,68,.18);transition:transform .18s ease,background .18s ease}
+.speed-landing-primary-cta:hover{transform:translateY(-2px);background:#dc2626}
+.speed-landing-primary-cta:focus-visible{outline:3px solid #facc15;outline-offset:4px}
+.speed-landing-value,.speed-landing-how{max-width:900px;margin:42px auto;padding:0 4px}
+.speed-landing-section-heading{max-width:720px;margin:0 auto 20px;text-align:center}
+.speed-landing-section-heading h2{margin:8px 0;color:#18181b;font-size:clamp(24px,3.5vw,34px);font-weight:800;letter-spacing:-.04em}
+.speed-landing-section-heading p{margin:0;color:#626b78;font-size:13px;line-height:1.75}
+.speed-landing-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.speed-landing-metric-grid article{min-width:0;padding:18px 16px;border:1px solid #ece7e2;border-radius:16px;background:linear-gradient(150deg,#fff 0%,#fffaf5 100%);box-shadow:0 7px 20px rgba(24,24,27,.045)}
+.speed-landing-metric-symbol{display:grid;width:36px;height:36px;place-items:center;border-radius:11px;background:#fff0e9;color:#ef4444}
+.speed-landing-metric-grid h3{margin:13px 0 7px;color:#18181b;font-size:14px}
+.speed-landing-metric-grid p{margin:0;color:#626b78;font-size:12px;line-height:1.7}
+.speed-landing-metric-grid small{display:block;margin-top:12px;color:#b4533c;font-size:10px;font-weight:800;letter-spacing:.04em}
+.speed-landing-how{padding:28px;border:1px solid #f1e5dc;border-radius:20px;background:#fffaf5}
+.speed-landing-how ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0;padding:0;list-style:none}
+.speed-landing-how li{display:flex;gap:12px;align-items:flex-start}
+.speed-landing-how li>span{flex:0 0 34px;display:grid;width:34px;height:34px;place-items:center;border-radius:50%;background:#fee2d5;color:#b9382d;font-size:11px;font-weight:900}
+.speed-landing-how h3{margin:2px 0 6px;color:#18181b;font-size:14px}
+.speed-landing-how li p{margin:0;color:#626b78;font-size:12px;line-height:1.7}
+.speed-landing-test-note{margin:20px 0 0;padding-top:16px;border-top:1px solid #f1e5dc;color:#77717a;font-size:11px;line-height:1.7}
+@media(max-width:760px){.speed-landing-shell .speed-landing-intro{margin-bottom:22px;padding:0 3px}.speed-landing-shell .speed-landing-intro p{font-size:13px}.speed-landing-value,.speed-landing-how{margin:30px auto}.speed-landing-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.speed-landing-metric-grid article{padding:14px 12px}.speed-landing-how{padding:20px 16px}.speed-landing-how ol{grid-template-columns:1fr;gap:16px}.speed-landing-section-heading p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.speed-landing-primary-cta{transition:none}}
