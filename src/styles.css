@@ -7281,27 +7281,37 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   border:0!important;
 }
 
-/* Compact standalone-page brand: normal document flow, scrolls away with the page. */
-.speed-landing-brand{
-  position:static!important;
+/* Compact fixed TEZZ CONNECT brand on standalone /speed/; remains visible while scrolling. */
+.speed-landing-shell .speed-landing-brand{
+  position:fixed!important;
+  top:10px!important;
+  left:14px!important;
+  z-index:1200!important;
   display:flex;
   width:max-content;
-  max-width:100%;
+  max-width:calc(100vw - 28px);
   align-items:center;
   justify-content:flex-start;
-  margin:0 0 22px;
-  padding:0;
+  margin:0!important;
+  padding:7px 11px;
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(24,24,27,.10);
+  border-radius:999px;
+  box-shadow:0 3px 14px rgba(24,24,27,.10);
   text-decoration:none;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
 }
-.speed-landing-brand .tezz-brand-image{
-  width:clamp(132px,18vw,164px);
-  max-height:36px;
+.speed-landing-shell .speed-landing-brand .tezz-brand-image{
+  display:block;
+  width:116px;
+  max-height:28px;
   object-fit:contain;
   object-position:left center;
 }
-.speed-landing-content{padding-top:24px}
+.speed-landing-shell .speed-landing-content{padding-top:66px!important}
 @media(max-width:720px){
-  .speed-landing-brand{margin-bottom:18px}
-  .speed-landing-brand .tezz-brand-image{width:142px;max-height:34px}
-  .speed-landing-content{padding-top:18px}
+  .speed-landing-shell .speed-landing-brand{top:8px!important;left:10px!important;padding:6px 10px}
+  .speed-landing-shell .speed-landing-brand .tezz-brand-image{width:108px;max-height:26px}
+  .speed-landing-shell .speed-landing-content{padding-top:60px!important}
 }
