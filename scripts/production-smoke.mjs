@@ -246,6 +246,29 @@ for (const [name, path] of [
     r.status === 200 && !body.includes('id="seo-fallback"'))
 }
 
+await check('News API and publisher-health contract', '/api/v1/news?limit=1', (r, body) => {
+  let data
+  try { data = JSON.parse(body) } catch { return 'response is not valid JSON' }
+  const health = data.publisherHealth
+  const validStatuses = ['unknown', 'checking', 'healthy', 'partial', 'failed', 'stale']
+  const countsValid = health &&
+    Number.isInteger(health.totalPublishers) && health.totalPublishers >= 0 &&
+    (['unknown', 'checking'].includes(health.status) || health.totalPublishers >= 1) &&
+    Number.isInteger(health.successfulPublishers) && health.successfulPublishers >= 0 &&
+    Number.isInteger(health.failedPublishers) && health.failedPublishers >= 0 &&
+    health.successfulPublishers + health.failedPublishers <= health.totalPublishers
+  const nullableTimestamps = ['lastAttemptAt', 'lastCompletedAt', 'lastSuccessfulAt']
+  const timestampsValid = health && nullableTimestamps.every(key =>
+    health[key] === null || (typeof health[key] === 'string' && Number.isFinite(Date.parse(health[key]))))
+  return r.status === 200 &&
+    r.headers.get('content-type')?.includes('application/json') &&
+    r.headers.get('x-api-version') === 'v1' &&
+    data.ok === true && Array.isArray(data.items) &&
+    health && validStatuses.includes(health.status) &&
+    validStatuses.includes(health.lastStatus) &&
+    countsValid && timestampsValid
+})
+
 await check('API health and version', '/api/v1/health', (r, body) => {
   const data = JSON.parse(body)
   return r.status === 200 && data.ok === true && data.version === 'v1' && r.headers.get('x-api-version') === 'v1' && Boolean(r.headers.get('x-request-id')) && Boolean(r.headers.get('server-timing'))
