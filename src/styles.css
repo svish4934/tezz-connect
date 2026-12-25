@@ -7199,3 +7199,34 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .tezz-main .tezz-hero .tezz-stat .tezz-stat-icon svg{
   filter:drop-shadow(0 1px 1px rgba(24,24,27,.16));
 }
+
+/* Standalone internet speed test landing page */
+.speed-landing-shell .main{margin-left:0;width:100%;min-height:100vh}
+.speed-landing-header{max-width:1240px;margin:0 auto;padding-left:28px;padding-right:28px}
+.speed-landing-content{max-width:1080px;padding-top:54px}
+.speed-landing-intro{max-width:820px;margin:0 auto 30px;text-align:center}
+.speed-landing-intro h1{font-size:clamp(34px,5vw,54px);letter-spacing:-2px;margin:12px 0}
+.speed-landing-intro p{max-width:760px;margin:0 auto;color:#a6b4c8;font-size:15px;line-height:1.8}
+.speed-landing-test{max-width:900px;margin:0 auto 34px}
+.speed-landing-test .tezz-meter-wrap{width:100%}
+.speed-landing-explain,.speed-landing-faq{max-width:900px;margin:28px auto;padding:26px 28px;border:1px solid #22364d;border-radius:15px;background:linear-gradient(145deg,#101b2d,#0b1422)}
+.speed-landing-explain h2,.speed-landing-faq h2{margin:0 0 12px;font-size:22px;letter-spacing:-.5px}
+.speed-landing-explain p,.speed-landing-explain li,.speed-landing-faq details{color:#a2b0c4;font-size:13px;line-height:1.8}
+.speed-landing-explain ul{padding-left:22px;margin:10px 0 0}
+.speed-landing-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.speed-landing-metrics article{padding:16px;border:1px solid #273b52;border-radius:11px;background:#0c1727}
+.speed-landing-metrics h3{font-size:14px;margin:0 0 8px;color:#e9f2ff}
+.speed-landing-metrics p{font-size:11px;line-height:1.7;margin:0}
+.speed-landing-related{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.speed-landing-related a,.speed-landing-home-link a{color:#69dcd6;text-decoration:none;font-size:12px}
+.speed-landing-related a{padding:9px 12px;border:1px solid #2b4a60;border-radius:8px;background:#102337}
+.speed-landing-faq details{padding:13px 0;border-top:1px solid #26384d}
+.speed-landing-faq details:first-of-type{margin-top:8px}
+.speed-landing-faq summary{color:#e7effb;font-weight:700;cursor:pointer}
+.speed-landing-faq details p{margin:9px 0 0}
+.speed-landing-home-link{max-width:900px;margin:24px auto 36px;text-align:center}
+.speed-landing-footer{max-width:1240px;margin:0 auto;padding:28px}
+.homepage-full-speed-link{display:flex;justify-content:center;margin:18px auto 28px}
+.homepage-full-speed-link a{display:inline-flex;gap:10px;align-items:center;padding:11px 16px;border:1px solid #2b6574;border-radius:9px;color:#8be7e2;background:#10283a;text-decoration:none;font-size:12px;font-weight:700}
+.homepage-full-speed-link a:hover{border-color:#58d8d1;background:#143448}
+@media(max-width:720px){.speed-landing-header{padding-left:15px;padding-right:15px}.speed-landing-header .tezz-nav{gap:10px;overflow-x:auto}.speed-landing-header .tezz-nav a{white-space:nowrap}.speed-landing-content{padding:30px 14px 18px}.speed-landing-intro{margin-bottom:22px}.speed-landing-intro p{font-size:13px}.speed-landing-explain,.speed-landing-faq{padding:19px 16px;margin:18px auto}.speed-landing-metrics{grid-template-columns:1fr}.speed-landing-explain h2,.speed-landing-faq h2{font-size:19px}.speed-landing-footer{padding:20px 15px}}
