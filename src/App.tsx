@@ -1534,12 +1534,6 @@ function App() {
             <a className="speed-landing-brand" href="/" aria-label="TEZZ CONNECT homepage"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT" /></a>
           </header>
           <div className="content speed-landing-content">
-            <section className="speed-landing-intro" aria-labelledby="speed-landing-page-title">
-              <span className="speed-landing-eyebrow">TEZZ CONNECT · CONNECTION CHECK</span>
-              <h1 id="speed-landing-page-title">Internet Speed Test</h1>
-              <p>Check how your internet connection performs right now. Measure download speed, upload speed, latency and jitter in one simple browser test—then use the results to understand what your connection can handle.</p>
-              <a className="speed-landing-primary-cta" href="#tezz-speed-test"><Zap size={17} fill="currentColor"/> Run your speed test</a>
-            </section>
             <section className={`tezz-hero speed-landing-test ${state === 'running' ? 'is-testing' : ''}`} aria-labelledby="speed-landing-test-title">
               <div className="tezz-meter-wrap tezz-digital-wrap" id="tezz-speed-test">
                 <span className="tezz-meter-heading" id="speed-landing-test-title">INTERNET SPEED TEST</span>
@@ -1566,24 +1560,6 @@ function App() {
                 {state === 'complete' && result && <button type="button" className="doctor-run-test" onClick={() => navigateTo('Report')}>View detailed test report <span aria-hidden="true">→</span></button>}
               </div>
             </section>
-            <section className="speed-landing-value" aria-labelledby="speed-landing-meaning-title">
-              <div className="speed-landing-section-heading"><span className="speed-landing-eyebrow">UNDERSTAND YOUR CONNECTION</span><h2 id="speed-landing-meaning-title">More than a download number</h2><p>A useful connection check looks at how quickly data arrives, how quickly it leaves, and how consistently your device can reach the test service.</p></div>
-              <div className="speed-landing-metric-grid">
-                <article><span className="speed-landing-metric-symbol"><ArrowDown size={19}/></span><h3>Download speed</h3><p>How quickly data reaches your device. It matters for streaming, browsing, downloads and receiving files.</p><small>Measured in Mbps</small></article>
-                <article><span className="speed-landing-metric-symbol"><ArrowUp size={19}/></span><h3>Upload speed</h3><p>How quickly your device sends data. It matters for video calls, cloud backups, sharing files and live streaming.</p><small>Measured in Mbps</small></article>
-                <article><span className="speed-landing-metric-symbol"><ArrowLeftRight size={19}/></span><h3>Latency</h3><p>The browser's measured response time to the test service. Lower response times can make interactive apps feel more responsive.</p><small>Measured in milliseconds</small></article>
-                <article><span className="speed-landing-metric-symbol"><Activity size={19}/></span><h3>Jitter</h3><p>How much the response time varies between samples. More variation can affect real-time voice, video and gaming.</p><small>Measured in milliseconds</small></article>
-              </div>
-            </section>
-            <section className="speed-landing-how" aria-labelledby="speed-landing-how-title">
-              <div className="speed-landing-section-heading"><span className="speed-landing-eyebrow">A SIMPLE CONNECTION CHECK</span><h2 id="speed-landing-how-title">How the speed test works</h2></div>
-              <ol>
-                <li><span>01</span><div><h3>Start the test</h3><p>Tap the button above. The test runs in your browser and exchanges data with the TEZZ CONNECT test service.</p></div></li>
-                <li><span>02</span><div><h3>Measure your connection</h3><p>Download, upload and response-time samples are collected while the test runs. Keep other heavy network activity paused for a clearer comparison.</p></div></li>
-                <li><span>03</span><div><h3>Review your results</h3><p>Compare the four measurements, run the test again under different conditions, or open the detailed report for more context.</p></div></li>
-              </ol>
-              <p className="speed-landing-test-note">Results can vary with Wi-Fi signal, device performance, network congestion, background activity and the route to the test service. A browser-based test is an estimate of this connection at this moment, not a guarantee of your ISP plan speed.</p>
-            </section>
             <section className="speed-landing-resources" aria-label="Helpful internet tools and guides">
               <h2>Explore more</h2>
               <div className="speed-landing-resource-grid">
@@ -1593,7 +1569,6 @@ function App() {
                 <a className="speed-landing-resource-card" href="/internet-doctor"><span aria-hidden="true">＋</span><strong>Get help</strong><small>Troubleshoot connection problems</small></a>
               </div>
             </section>
-            <div className="speed-landing-home-link"><a href="/">← Back to TEZZ CONNECT homepage</a></div>
           </div>
           <footer className="tezz-site-footer speed-landing-footer"><div className="tezz-footer-main"><div className="tezz-footer-brand"><a className="tezz-logo" href="/"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT"/></a><p>Fast, clear insights into your internet connection.</p><small>Made in India</small></div><div className="tezz-footer-links"><div><strong>Explore</strong><a href="/">Home</a><a href="/#tezz-speed-test">Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a></div><div><strong>Discover</strong><a href="/global-network">Global Network</a><a href="/news">Live Internet News</a><a href="/blog/">Blog</a><a href="/guides/">Internet Knowledge Hub</a><a href="/about">About Us</a><a href="/contact">Contact Us</a></div><div><strong>Legal</strong><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-use">Terms &amp; Disclaimer</a><a href="/cookie-policy/">Cookie Policy</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a></div></div></div><div className="tezz-footer-bottom"><span>© 2026 TEZZCONNECT. All rights reserved.</span><span className="tezz-systems-status"><i/> Systems Operational</span></div><div className="tezz-footer-gradient" aria-hidden="true"/></footer>
         </main>
