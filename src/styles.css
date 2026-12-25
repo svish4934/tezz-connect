@@ -7281,21 +7281,25 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   border:0!important;
 }
 
-/* Minimal centered fixed header for standalone /speed/. */
+/* Compact centred fixed brand for standalone /speed/. */
 .speed-landing-shell .speed-landing-header{
   position:fixed!important;
-  top:8px!important;
+  top:7px!important;
   left:50%!important;
   transform:translateX(-50%)!important;
   z-index:1200!important;
   display:flex!important;
-  width:max-content!important;
+  box-sizing:border-box!important;
+  width:220px!important;
   max-width:calc(100vw - 28px)!important;
-  min-height:52px;
+  height:50px!important;
+  min-height:50px!important;
+  max-height:50px!important;
   align-items:center!important;
   justify-content:center!important;
   margin:0!important;
-  padding:6px 20px!important;
+  padding:4px 14px!important;
+  overflow:hidden!important;
   background:rgba(255,255,255,.97)!important;
   border:1px solid rgba(24,24,27,.10)!important;
   border-radius:999px!important;
@@ -7306,10 +7310,12 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .speed-landing-shell .speed-landing-header .speed-landing-brand{
   position:static!important;
   display:flex!important;
-  align-items:center;
-  justify-content:center;
-  width:auto;
-  max-width:100%;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
   margin:0!important;
   padding:0!important;
   background:transparent!important;
@@ -7319,23 +7325,28 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   text-decoration:none;
 }
 .speed-landing-shell .speed-landing-header .tezz-brand-image{
-  display:block;
-  width:150px;
-  max-height:34px;
-  object-fit:contain;
-  object-position:center;
+  display:block!important;
+  width:116px!important;
+  height:26px!important;
+  max-height:26px!important;
+  object-fit:contain!important;
+  object-position:center!important;
 }
 .speed-landing-shell .speed-landing-header .tezz-nav{display:none!important}
-.speed-landing-shell .speed-landing-content{padding-top:76px!important}
+.speed-landing-shell .speed-landing-content{padding-top:112px!important}
 @media(max-width:720px){
   .speed-landing-shell .speed-landing-header{
     top:7px!important;
-    min-height:48px;
-    padding:5px 16px!important;
+    width:204px!important;
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    padding:3px 12px!important;
   }
   .speed-landing-shell .speed-landing-header .tezz-brand-image{
-    width:138px;
-    max-height:31px;
+    width:110px!important;
+    height:24px!important;
+    max-height:24px!important;
   }
-  .speed-landing-shell .speed-landing-content{padding-top:68px!important}
+  .speed-landing-shell .speed-landing-content{padding-top:108px!important}
 }
