@@ -7413,3 +7413,18 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
   }
   .speed-landing-shell .speed-landing-content{padding-top:90px!important}
 }
+
+
+/* /speed/: preserve the existing logo dimensions; only keep the capsule reduced. */
+.speed-landing-shell .speed-landing-header .tezz-brand-image{
+  width:150px!important;
+  height:34px!important;
+  max-height:34px!important;
+}
+@media(max-width:720px){
+  .speed-landing-shell .speed-landing-header .tezz-brand-image{
+    width:144px!important;
+    height:32px!important;
+    max-height:32px!important;
+  }
+}
