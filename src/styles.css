@@ -7230,3 +7230,16 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .homepage-full-speed-link a{display:inline-flex;gap:10px;align-items:center;padding:11px 16px;border:1px solid #2b6574;border-radius:9px;color:#8be7e2;background:#10283a;text-decoration:none;font-size:12px;font-weight:700}
 .homepage-full-speed-link a:hover{border-color:#58d8d1;background:#143448}
 @media(max-width:720px){.speed-landing-header{padding-left:15px;padding-right:15px}.speed-landing-header .tezz-nav{gap:10px;overflow-x:auto}.speed-landing-header .tezz-nav a{white-space:nowrap}.speed-landing-content{padding:30px 14px 18px}.speed-landing-intro{margin-bottom:22px}.speed-landing-intro p{font-size:13px}.speed-landing-explain,.speed-landing-faq{padding:19px 16px;margin:18px auto}.speed-landing-metrics{grid-template-columns:1fr}.speed-landing-explain h2,.speed-landing-faq h2{font-size:19px}.speed-landing-footer{padding:20px 15px}}
+
+/* Standalone Speed Test: improve text contrast without changing the meter */
+.speed-landing-intro p{color:#626b78}
+.speed-landing-explain h2,.speed-landing-faq h2{color:#f1f5f9}
+.speed-landing-explain p,.speed-landing-explain li,.speed-landing-faq details{color:#c5d0df}
+.speed-landing-metrics h3{color:#f1f5f9}
+.speed-landing-metrics p{color:#c0ccdc;font-size:12px;line-height:1.75}
+.speed-landing-faq summary{color:#f1f5f9}
+.speed-landing-related a,.speed-landing-home-link a{color:#8ce7e2}
+@media(max-width:720px){
+  .speed-landing-intro p{color:#626b78}
+  .speed-landing-metrics p{font-size:12px}
+}
