@@ -7199,3 +7199,365 @@ button[class*="primary"]:hover,button[class*="start"]:hover{
 .tezz-main .tezz-hero .tezz-stat .tezz-stat-icon svg{
   filter:drop-shadow(0 1px 1px rgba(24,24,27,.16));
 }
+
+/* Standalone internet speed test landing page */
+.speed-landing-shell .main{margin-left:0;width:100%;min-height:100vh}
+.speed-landing-header{max-width:1240px;margin:0 auto;padding-left:28px;padding-right:28px}
+.speed-landing-content{max-width:1080px;padding-top:54px}
+.speed-landing-intro{max-width:820px;margin:0 auto 30px;text-align:center}
+.speed-landing-intro h1{font-size:clamp(34px,5vw,54px);letter-spacing:-2px;margin:12px 0}
+.speed-landing-intro p{max-width:760px;margin:0 auto;color:#a6b4c8;font-size:15px;line-height:1.8}
+.speed-landing-test{max-width:900px;margin:0 auto 34px}
+.speed-landing-test .tezz-meter-wrap{width:100%}
+.speed-landing-explain,.speed-landing-faq{max-width:900px;margin:28px auto;padding:26px 28px;border:1px solid #22364d;border-radius:15px;background:linear-gradient(145deg,#101b2d,#0b1422)}
+.speed-landing-explain h2,.speed-landing-faq h2{margin:0 0 12px;font-size:22px;letter-spacing:-.5px}
+.speed-landing-explain p,.speed-landing-explain li,.speed-landing-faq details{color:#a2b0c4;font-size:13px;line-height:1.8}
+.speed-landing-explain ul{padding-left:22px;margin:10px 0 0}
+.speed-landing-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.speed-landing-metrics article{padding:16px;border:1px solid #273b52;border-radius:11px;background:#0c1727}
+.speed-landing-metrics h3{font-size:14px;margin:0 0 8px;color:#e9f2ff}
+.speed-landing-metrics p{font-size:11px;line-height:1.7;margin:0}
+.speed-landing-related{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.speed-landing-related a,.speed-landing-home-link a{color:#69dcd6;text-decoration:none;font-size:12px}
+.speed-landing-related a{padding:9px 12px;border:1px solid #2b4a60;border-radius:8px;background:#102337}
+.speed-landing-faq details{padding:13px 0;border-top:1px solid #26384d}
+.speed-landing-faq details:first-of-type{margin-top:8px}
+.speed-landing-faq summary{color:#e7effb;font-weight:700;cursor:pointer}
+.speed-landing-faq details p{margin:9px 0 0}
+.speed-landing-home-link{max-width:900px;margin:24px auto 36px;text-align:center}
+.speed-landing-footer{max-width:1240px;margin:0 auto;padding:28px}
+.homepage-full-speed-link{display:flex;justify-content:center;margin:18px auto 28px}
+.homepage-full-speed-link a{display:inline-flex;gap:10px;align-items:center;padding:11px 16px;border:1px solid #2b6574;border-radius:9px;color:#8be7e2;background:#10283a;text-decoration:none;font-size:12px;font-weight:700}
+.homepage-full-speed-link a:hover{border-color:#58d8d1;background:#143448}
+@media(max-width:720px){.speed-landing-header{padding-left:15px;padding-right:15px}.speed-landing-header .tezz-nav{gap:10px;overflow-x:auto}.speed-landing-header .tezz-nav a{white-space:nowrap}.speed-landing-content{padding:30px 14px 18px}.speed-landing-intro{margin-bottom:22px}.speed-landing-intro p{font-size:13px}.speed-landing-explain,.speed-landing-faq{padding:19px 16px;margin:18px auto}.speed-landing-metrics{grid-template-columns:1fr}.speed-landing-explain h2,.speed-landing-faq h2{font-size:19px}.speed-landing-footer{padding:20px 15px}}
+
+/* Standalone Speed Test: improve text contrast without changing the meter */
+.speed-landing-intro p{color:#626b78}
+.speed-landing-explain h2,.speed-landing-faq h2{color:#f1f5f9}
+.speed-landing-explain p,.speed-landing-explain li,.speed-landing-faq details{color:#c5d0df}
+.speed-landing-metrics h3{color:#f1f5f9}
+.speed-landing-metrics p{color:#c0ccdc;font-size:12px;line-height:1.75}
+.speed-landing-faq summary{color:#f1f5f9}
+.speed-landing-related a,.speed-landing-home-link a{color:#8ce7e2}
+@media(max-width:720px){
+  .speed-landing-intro p{color:#626b78}
+  .speed-landing-metrics p{font-size:12px}
+}
+
+/* Compact resource cards for the standalone Speed Test page */
+.speed-landing-resources{max-width:900px;margin:24px auto 30px}
+.speed-landing-resources h2{margin:0 0 14px;color:#20242b;font-size:18px;font-weight:700}
+.speed-landing-resource-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.speed-landing-resource-card{display:flex;min-height:132px;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border:1px solid #e4e8ed;border-radius:14px;background:#fff;color:#20242b;text-decoration:none;box-shadow:0 5px 16px rgba(20,32,48,.06);transition:transform .18s ease,border-color .18s ease}
+.speed-landing-resource-card:hover{transform:translateY(-2px);border-color:#7bd8d2}
+.speed-landing-resource-card>span{display:grid;width:34px;height:34px;place-items:center;border-radius:10px;background:#e8fbf8;color:#078d88;font-size:22px;font-weight:700}
+.speed-landing-resource-card strong{font-size:14px;line-height:1.3}
+.speed-landing-resource-card small{color:#667085;font-size:11px;line-height:1.5}
+@media(max-width:720px){.speed-landing-resources{margin:20px auto 26px}.speed-landing-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.speed-landing-resource-card{min-height:120px;padding:13px}.speed-landing-resources h2{font-size:17px}}
+
+/* Keep the standalone test focused: no brand pill on mobile, compact top spacing */
+@media(max-width:720px){
+  .speed-landing-header{display:none}
+  .speed-landing-content{padding-top:12px}
+}
+@media(min-width:721px){
+  .speed-landing-content{padding-top:18px}
+}
+
+/* Standalone /speed/: remove the empty rounded header shell as well as its logo */
+.speed-landing-shell .speed-landing-header{display:none!important}
+.speed-landing-shell .speed-landing-content{padding-top:12px}
+
+/* Keep the semantic page title available to assistive technology without visual clutter */
+.speed-landing-content>.sr-only{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;
+  border:0!important;
+}
+
+/* Compact centred fixed brand for standalone /speed/. */
+.speed-landing-shell .speed-landing-header{
+  display:flex!important;
+  position:fixed!important;
+  top:7px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  z-index:1200!important;
+  display:flex!important;
+  box-sizing:border-box!important;
+  width:220px!important;
+  max-width:calc(100vw - 28px)!important;
+  height:50px!important;
+  min-height:50px!important;
+  max-height:50px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+  padding:4px 14px!important;
+  overflow:hidden!important;
+  background:rgba(255,255,255,.97)!important;
+  border:1px solid rgba(24,24,27,.10)!important;
+  border-radius:999px!important;
+  box-shadow:0 3px 14px rgba(24,24,27,.10)!important;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.speed-landing-shell .speed-landing-header .speed-landing-brand{
+  position:static!important;
+  display:flex!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  text-decoration:none;
+}
+.speed-landing-shell .speed-landing-header .tezz-brand-image{
+  display:block!important;
+  width:116px!important;
+  height:26px!important;
+  max-height:26px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+.speed-landing-shell .speed-landing-header .tezz-nav{display:none!important}
+.speed-landing-shell .speed-landing-content{padding-top:112px!important}
+@media(max-width:720px){
+  .speed-landing-shell .speed-landing-header{
+    top:7px!important;
+    width:204px!important;
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    padding:3px 12px!important;
+  }
+  .speed-landing-shell .speed-landing-header .tezz-brand-image{
+    width:110px!important;
+    height:24px!important;
+    max-height:24px!important;
+  }
+  .speed-landing-shell .speed-landing-content{padding-top:108px!important}
+}
+
+
+/* /speed/ header refinement: tighter brand capsule, larger readable logo. */
+.speed-landing-shell .speed-landing-header{
+  width:174px!important;
+  height:44px!important;
+  min-height:44px!important;
+  max-height:44px!important;
+  padding:3px 8px!important;
+}
+.speed-landing-shell .speed-landing-header .tezz-brand-image{
+  width:150px!important;
+  height:34px!important;
+  max-height:34px!important;
+}
+.speed-landing-shell .speed-landing-content{padding-top:100px!important}
+@media(max-width:720px){
+  .speed-landing-shell .speed-landing-header{
+    width:166px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    padding:2px 7px!important;
+  }
+  .speed-landing-shell .speed-landing-header .tezz-brand-image{
+    width:144px!important;
+    height:32px!important;
+    max-height:32px!important;
+  }
+  .speed-landing-shell .speed-landing-content{padding-top:96px!important}
+}
+
+
+/* Final /speed/ brand proportion: smaller capsule, logo fills more of it. */
+.speed-landing-shell .speed-landing-header{
+  width:156px!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  padding:2px 4px!important;
+}
+.speed-landing-shell .speed-landing-header .tezz-brand-image{
+  width:148px!important;
+  height:36px!important;
+  max-height:36px!important;
+}
+.speed-landing-shell .speed-landing-content{padding-top:94px!important}
+@media(max-width:720px){
+  .speed-landing-shell .speed-landing-header{
+    width:148px!important;
+    height:38px!important;
+    min-height:38px!important;
+    max-height:38px!important;
+    padding:1px 3px!important;
+  }
+  .speed-landing-shell .speed-landing-header .tezz-brand-image{
+    width:140px!important;
+    height:34px!important;
+    max-height:34px!important;
+  }
+  .speed-landing-shell .speed-landing-content{padding-top:90px!important}
+}
+
+
+/* /speed/: preserve the existing logo dimensions; only keep the capsule reduced. */
+.speed-landing-shell .speed-landing-header .tezz-brand-image{
+  width:150px!important;
+  height:34px!important;
+  max-height:34px!important;
+}
+@media(max-width:720px){
+  .speed-landing-shell .speed-landing-header .tezz-brand-image{
+    width:144px!important;
+    height:32px!important;
+    max-height:32px!important;
+  }
+}
+
+
+/* /speed/: align resource heading, homepage return link and footer with the
+   approved Dopamine Sunset homepage palette. Keep layout and meter untouched. */
+.speed-landing-shell .speed-landing-resources h2{
+  color:#18181B!important;
+}
+.speed-landing-shell .speed-landing-home-link a{
+  color:#EF4444!important;
+  text-decoration:none!important;
+}
+.speed-landing-shell .speed-landing-home-link a:hover{
+  color:#DC2626!important;
+  text-decoration:underline!important;
+}
+.speed-landing-shell .speed-landing-footer{
+  background:#FFF7ED!important;
+  color:#52525B!important;
+  border-top:1.5px solid #FF9E7D!important;
+  font-family:'Plus Jakarta Sans',sans-serif!important;
+  letter-spacing:normal!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-main,
+.speed-landing-shell .speed-landing-footer .tezz-footer-bottom{
+  background:transparent!important;
+  color:#52525B!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-brand p,
+.speed-landing-shell .speed-landing-footer .tezz-footer-brand small{
+  color:#52525B!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-links strong{
+  color:#18181B!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-links a{
+  color:#EF4444!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-systems-status{
+  color:#52525B!important;
+}
+
+
+/* Standalone Speed page footer mirrors the homepage footer layout and mobile rhythm. */
+.speed-landing-shell .speed-landing-footer{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:38px max(24px,calc((100% - 1100px)/2)) 0!important;
+  border-top:1.5px solid #FF9E7D!important;
+  background:#FFF7ED!important;
+  color:#18181B!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-main{
+  display:grid!important;
+  grid-template-columns:minmax(220px,.9fr) 1.6fr!important;
+  gap:40px!important;
+  max-width:1100px!important;
+  margin:0 auto 30px!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-links{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:24px!important;
+}
+.speed-landing-shell .speed-landing-footer .tezz-footer-links>div{display:grid!important;align-content:start!important;gap:5px!important}
+.speed-landing-shell .speed-landing-footer .tezz-footer-bottom{
+  max-width:1100px!important;
+  min-height:62px!important;
+  margin:0 auto!important;
+  padding:14px 0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+  border-top:1px solid #FF9E7D!important;
+  font-size:11px!important;
+}
+@media(max-width:767px){
+  .speed-landing-shell .speed-landing-footer{padding:20px 16px 0!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-main{
+    grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin-bottom:14px!important
+  }
+  .speed-landing-shell .speed-landing-footer .tezz-footer-brand .tezz-brand-image{width:158px!important;max-height:38px!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-brand p{max-width:none!important;margin:5px 0 2px!important;font-size:11px!important;line-height:1.4!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-brand small{font-size:10px!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-links{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 14px!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-links>div{gap:2px!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-links>div:nth-child(3){grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:14px!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-links>div:nth-child(3) strong{grid-column:1/-1!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-links a{min-height:30px!important;font-size:11px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-links strong{margin:0 0 4px!important;font-size:11px!important}
+  .speed-landing-shell .speed-landing-footer .tezz-footer-bottom{min-height:0!important;align-items:center!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:space-between!important;gap:8px!important;padding:10px 0!important;font-size:9px!important}
+}
+
+
+/* /speed/: keep the consent settings pill clear of the resource heading on mobile. */
+.speed-landing-shell ~ .fc-privacy-button,
+.speed-landing-shell ~ #fc-privacy-button,
+body:has(.speed-landing-shell) .fc-privacy-button,
+body:has(.speed-landing-shell) #fc-privacy-button,
+body:has(.speed-landing-shell) button[aria-label*="Cookie settings" i],
+body:has(.speed-landing-shell) button[title*="Cookie settings" i],
+body:has(.speed-landing-shell) [data-testid*="cookie-settings" i]{
+  left:auto!important;
+  right:12px!important;
+  bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;
+  z-index:1000!important;
+}
+
+
+/* /speed/: centre the complete page content column on narrow and wide screens. */
+.speed-landing-shell .speed-landing-content{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1080px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.speed-landing-shell .speed-landing-test,
+.speed-landing-shell .speed-landing-resources,
+.speed-landing-shell .speed-landing-home-link{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+@media(max-width:720px){
+  .speed-landing-shell .speed-landing-content{
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+}

@@ -622,6 +622,7 @@ function App() {
 
   const routeToTab: Record<string, string> = {
     '/': 'Overview',
+    '/speed': 'Speed Test',
     '/internet-doctor': 'Internet Doctor',
     '/tools': 'Network',
     '/global-network': 'Global Network',
@@ -638,6 +639,7 @@ function App() {
   routeToTab['/fast'] = 'Overview'
   const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).filter(([path]) => path !== '/fast').map(([path, tab]) => [tab, path]))
   routeToTab['/news/'] = 'News'
+  routeToTab['/speed/'] = 'Speed Test'
   const [activeTab, setActiveTab] = useState(() => routeToTab[stripLocalePrefix(window.location.pathname)] ?? 'Overview')
 
   const [showChristmasGreeting, setShowChristmasGreeting] = useState(false)
@@ -666,6 +668,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchPages, setSearchPages] = useState<Array<{ title: string; url: string; keywords: string }>>([
     { title: 'Free Internet Speed Test', url: '/', keywords: 'speed test download upload ping latency' },
+    { title: 'Standalone Internet Speed Test', url: '/speed/', keywords: 'internet speed test download upload latency jitter Mbps' },
     { title: 'Internet Doctor', url: '/internet-doctor', keywords: 'troubleshoot slow internet connection problems' },
     { title: 'Network Tools', url: '/tools', keywords: 'public ip dns lookup wifi tools' },
     { title: 'Global Network', url: '/global-network', keywords: 'network map benchmarks' },
@@ -744,6 +747,7 @@ function App() {
   useEffect(() => {
     const titles: Record<string, string> = {
       Overview: 'Internet Speed Test – TEZZ CONNECT',
+      'Speed Test': 'Internet Speed Test – Download, Upload & Ping | TEZZ CONNECT',
       'Internet Doctor': 'Internet Doctor | TEZZ CONNECT',
       Network: 'Network Tools | TEZZ CONNECT',
       'Global Network': 'Global Network Intelligence | TEZZ CONNECT',
@@ -760,6 +764,7 @@ function App() {
 
     const descriptions: Record<string, string> = {
       Overview: 'Test your internet speed with TEZZ CONNECT. Measure download, upload, HTTP latency and response variation on Wi-Fi, broadband or mobile data.',
+      'Speed Test': 'Run the TEZZ CONNECT internet speed test to measure download and upload throughput, HTTP response time and response variation on Wi-Fi, broadband or mobile data. Learn how to interpret your results.',
       'Internet Doctor': 'Investigate slow or unstable internet with practical connection checks. Review speed, response time, Wi-Fi and stability signals, then follow clear troubleshooting steps.',
       Network: 'Free IP address lookup, DNS record checker, Wi-Fi troubleshooting and browser-based network diagnostics from TEZZ CONNECT.',
       'Global Network': 'Explore aggregate regional internet performance benchmarks from participating TEZZ CONNECT tests. See how opt-in samples are grouped and understand their limits.',
@@ -824,6 +829,18 @@ function App() {
             isPartOf: { '@id': 'https://tezzconnect.online/#website' },
             about: { '@id': 'https://tezzconnect.online/#organization' },
           })
+          if (canonicalPath === '/speed') {
+            routeGraph.push({
+              '@type': 'WebApplication',
+              '@id': 'https://tezzconnect.online/speed/#application',
+              name: 'TEZZ CONNECT Internet Speed Test',
+              url: 'https://tezzconnect.online/speed/',
+              applicationCategory: 'UtilitiesApplication',
+              operatingSystem: 'Any',
+              description: 'Browser-based measurement of download and upload throughput and HTTP response timing to the TEZZ CONNECT network edge.',
+              isPartOf: { '@id': 'https://tezzconnect.online/#website' },
+            })
+          }
         }
         structuredDataScript.textContent = JSON.stringify({ ...originalGraph, '@graph': routeGraph })
       } catch {
@@ -1509,6 +1526,58 @@ function App() {
     void runTest()
   }, [state])
 
+  if (activeTab === 'Speed Test') {
+    return (
+      <div className="app-shell speed-landing-shell">
+        <main className="main tezz-main speed-landing-main" id="tezz-top">
+          <header className="tezz-header speed-landing-header">
+            <a className="speed-landing-brand" href="/" aria-label="TEZZ CONNECT homepage"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT" /></a>
+          </header>
+          <div className="content speed-landing-content">
+            <h1 className="sr-only">Internet Speed Test</h1>
+            <section className={`tezz-hero speed-landing-test ${state === 'running' ? 'is-testing' : ''}`} aria-labelledby="speed-landing-test-title">
+              <div className="tezz-meter-wrap tezz-digital-wrap" id="tezz-speed-test">
+                <span className="tezz-meter-heading" id="speed-landing-test-title">INTERNET SPEED TEST</span>
+                <div className="tezz-digital-meter signature-live-meter" aria-live="polite">
+                  <div className="tezz-gauge-wrap">
+                    <div className="tezz-meter-topline"><span className="tezz-digital-label">{state === 'running' && testPhase.toLowerCase().includes('upload') ? 'UPLOAD' : state === 'running' && testPhase.toLowerCase().includes('download') ? 'DOWNLOAD' : 'LIVE SPEED'}</span><span className={`tezz-meter-status ${state === 'running' ? 'active' : result ? 'complete' : ''}`}><i/>{state === 'running' ? 'TESTING' : result ? 'MEASURED' : 'READY'}</span></div>
+                    <div className="tezz-digital-reading"><strong>{state === 'running' ? testPhase.toLowerCase().includes('upload') ? uploadLiveSpeed.toFixed(1) : testPhase.toLowerCase().includes('download') ? liveSpeed.toFixed(1) : '—' : result ? result.download.toFixed(1) : '—'}</strong><span>Mbps</span></div>
+                    <div className="tezz-digital-caption">{state === 'running' ? 'Live measurement in progress' : result ? 'Latest download measurement' : 'Your connection speed, measured live'}</div>
+                  </div>
+                  <div className="tezz-meter-scale" aria-hidden="true"><div className="tezz-meter-scale-track"><span className="tezz-meter-scale-sweep"/></div><div className="tezz-meter-scale-caption"><span>CONNECTION THROUGHPUT</span><span>{state === 'running' ? 'LIVE' : result ? 'RECORDED' : 'READY'}</span></div></div>
+                  <div className={`tezz-throughput-chart ${state === 'running' ? 'is-live' : 'is-idle'}`} role="img" aria-label="Live throughput trace">
+                    <svg viewBox="0 0 320 52" preserveAspectRatio="none" role="img" aria-hidden="true"><path className="tezz-chart-grid" d="M0 12H320 M0 26H320 M0 40H320"/>{speedTrace.length > 1 && <polyline className="tezz-chart-line" points={speedTrace.map((value,index)=>{const max=Math.max(1,...speedTrace);return `${(index/(speedTrace.length-1)*320).toFixed(1)},${(46-(value/max)*38).toFixed(1)}`}).join(' ')}/>}{speedTrace.length <= 1 && <polyline className="tezz-chart-idle-line" points="0,28 20,28 34,26 48,29 63,27 78,28 93,25 108,29 123,27 138,28 153,25 168,29 183,27 198,28 213,25 228,29 243,27 258,28 273,25 288,29 304,27 320,28"/>}</svg>
+                  </div>
+                </div>
+                <button className={`tezz-digital-start ${state === 'running' ? 'testing' : ''}`} onClick={runTest} disabled={state === 'running'}><Zap size={19} fill="currentColor"/>{state === 'running' ? 'TEST IN PROGRESS' : state === 'complete' ? 'TEST AGAIN' : 'START SPEED TEST'}</button>
+                {state === 'running' && <div className="tezz-live-progress" role="status" aria-live="polite"><div className="tezz-progress-topline"><span className="tezz-progress-phase">{testPhase}</span><span className="tezz-progress-value">{Math.round(progress)}%</span></div><div className="tezz-progress-track" aria-hidden="true"><span style={{width:`${Math.max(0,Math.min(100,progress))}%`}}/></div><div className="tezz-progress-detail">{testPhase.toLowerCase().includes('upload') ? `${(uploadBytes/1_000_000).toFixed(1)} MB sent · ${uploadLiveSpeed.toFixed(1)} Mbps` : testPhase.toLowerCase().includes('download') ? `${(downloadBytes/1_000_000).toFixed(1)} MB received` : 'Preparing measurement…'}</div></div>}
+                {state === 'error' && <div className="tezz-live-progress error-note" role="alert">{testError || 'The test could not complete. Please try again.'}</div>}
+                <section className="tezz-stat-grid">
+                  <div className="tezz-stat cyan"><div className="tezz-stat-icon"><ArrowDown size={18}/></div><span>Download</span><strong>{result ? result.download.toFixed(2) : '—'} <small>Mbps</small></strong></div>
+                  <div className="tezz-stat violet"><div className="tezz-stat-icon"><ArrowUp size={18}/></div><span>Upload</span><strong>{result ? result.upload.toFixed(2) : '—'} <small>Mbps</small></strong></div>
+                  <div className="tezz-stat green"><div className="tezz-stat-icon"><ArrowLeftRight size={18}/></div><span>Latency</span><strong>{result ? result.ping : '—'} <small>ms</small></strong></div>
+                  <div className="tezz-stat red"><div className="tezz-stat-icon"><Activity size={18}/></div><span>Jitter</span><strong>{result ? result.jitter.toFixed(1) : '—'} <small>ms</small></strong></div>
+                </section>
+                {state === 'complete' && result && <button type="button" className="doctor-run-test" onClick={() => navigateTo('Report')}>View detailed test report <span aria-hidden="true">→</span></button>}
+              </div>
+            </section>
+            <section className="speed-landing-resources" aria-label="Helpful internet tools and guides">
+              <h2>Explore more</h2>
+              <div className="speed-landing-resource-grid">
+                <a className="speed-landing-resource-card" href="/guides/internet-speed-explained/"><span aria-hidden="true">↗</span><strong>Speed explained</strong><small>Understand download and upload results</small></a>
+                <a className="speed-landing-resource-card" href="/guides/latency-and-jitter/"><span aria-hidden="true">◉</span><strong>Latency matters</strong><small>Learn what response time means</small></a>
+                <a className="speed-landing-resource-card" href="/guides/improve-wifi-speed/"><span aria-hidden="true">⌁</span><strong>Improve Wi-Fi</strong><small>Get a more reliable connection</small></a>
+                <a className="speed-landing-resource-card" href="/internet-doctor"><span aria-hidden="true">＋</span><strong>Get help</strong><small>Troubleshoot connection problems</small></a>
+              </div>
+            </section>
+            <div className="speed-landing-home-link"><a href="/">← Back to TEZZ CONNECT homepage</a></div>
+          </div>
+          <footer className="tezz-site-footer speed-landing-footer"><div className="tezz-footer-main"><div className="tezz-footer-brand"><a className="tezz-logo" href="/"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT"/></a><p>Fast, clear insights into your internet connection.</p><small>Made in India</small></div><div className="tezz-footer-links"><div><strong>Explore</strong><a href="/">Home</a><a href="/#tezz-speed-test">Free Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a></div><div><strong>Discover</strong><a href="/global-network">Global Network</a><a href="/news">Live Internet News</a><a href="/blog/">Blog</a><a href="/guides/">Internet Knowledge Hub</a><a href="/about">About Us</a><a href="/contact">Contact Us</a></div><div><strong>Legal</strong><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-use">Terms &amp; Disclaimer</a><a href="/cookie-policy/">Cookie Policy</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a></div></div></div><div className="tezz-footer-bottom"><span>© 2026 TEZZCONNECT. All rights reserved.</span><span className="tezz-systems-status"><i/> Systems Operational</span></div><div className="tezz-footer-gradient" aria-hidden="true"/></footer>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell">
       <main className="main tezz-main" id="tezz-top">
@@ -1625,6 +1694,7 @@ function App() {
               {state === 'complete' && result && <button type="button" className="doctor-run-test" onClick={() => navigateTo('Report')}>View detailed test report <span aria-hidden="true">↓</span></button>}
             </div>
           </section>
+          <div className="homepage-full-speed-link"><a href="/speed/">Open the dedicated Speed Test page <span aria-hidden="true">→</span></a></div>
           <section className="homepage-network-diagnostics" aria-labelledby="homepage-network-diagnostics-title">
             <div className="homepage-network-diagnostics-heading">
               <div><span className="section-kicker">NETWORK QUALITY</span><h2 id="homepage-network-diagnostics-title">Know more about your connection.</h2><p>Explore the signals behind a better internet experience.</p></div>
