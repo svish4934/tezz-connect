@@ -1535,11 +1535,7 @@ function App() {
             <nav className="tezz-nav"><a href="/">Home</a><a className="selected" href="/speed/">Internet Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a><a href="/guides/">Knowledge Hub</a></nav>
           </header>
           <div className="content speed-landing-content">
-            <section className="speed-landing-intro">
-              <span className="section-kicker">TEZZ CONNECT · INTERNET PERFORMANCE</span>
-              <h1>Internet Speed Test</h1>
-              <p>Measure your download speed, upload speed, and browser response timing. Run the test on Wi-Fi, broadband or mobile data, then use the explanations below to understand what the results mean.</p>
-            </section>
+            <h1 className="sr-only">Internet Speed Test</h1>
             <section className={`tezz-hero speed-landing-test ${state === 'running' ? 'is-testing' : ''}`} aria-labelledby="speed-landing-test-title">
               <div className="tezz-meter-wrap tezz-digital-wrap" id="tezz-speed-test">
                 <span className="tezz-meter-heading" id="speed-landing-test-title">INTERNET SPEED TEST</span>
