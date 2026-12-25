@@ -7536,3 +7536,28 @@ body:has(.speed-landing-shell) [data-testid*="cookie-settings" i]{
   bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;
   z-index:1000!important;
 }
+
+
+/* /speed/: centre the complete page content column on narrow and wide screens. */
+.speed-landing-shell .speed-landing-content{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:1080px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.speed-landing-shell .speed-landing-test,
+.speed-landing-shell .speed-landing-resources,
+.speed-landing-shell .speed-landing-home-link{
+  box-sizing:border-box!important;
+  width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+@media(max-width:720px){
+  .speed-landing-shell .speed-landing-content{
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+}
