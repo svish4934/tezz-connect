@@ -3,7 +3,7 @@ import NetworkEdgeMap from './NetworkEdgeMap'
 import NewsPage from './NewsPage'
 import {
   Activity, ArrowDown, ArrowUp, CheckCircle2, ClipboardCopy, MonitorPlay, Video, Gamepad2, Globe2, Newspaper,
-  History, Monitor, Stethoscope, ArrowLeftRight, Search,
+  History, Monitor, Stethoscope, ArrowLeftRight, Search, Facebook, Instagram,
   ShieldCheck, Signal, Wifi, Zap, Home
 } from 'lucide-react'
 
@@ -1570,7 +1570,7 @@ function App() {
               </div>
             </section>
           </div>
-          <footer className="tezz-site-footer speed-landing-footer"><div className="tezz-footer-main"><div className="tezz-footer-brand"><a className="tezz-logo" href="/"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT"/></a><p>Fast, clear insights into your internet connection.</p><small>Made in India</small></div><div className="tezz-footer-links"><div><strong>Explore</strong><a href="/">Home</a><a href="/#tezz-speed-test">Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a></div><div><strong>Discover</strong><a href="/global-network">Global Network</a><a href="/news">Live Internet News</a><a href="/blog/">Blog</a><a href="/guides/">Internet Knowledge Hub</a><a href="/about">About Us</a><a href="/contact">Contact Us</a></div><div><strong>Legal</strong><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-use">Terms &amp; Disclaimer</a><a href="/cookie-policy/">Cookie Policy</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a></div></div></div><div className="tezz-footer-bottom"><span>© 2026 TEZZCONNECT. All rights reserved.</span><span className="tezz-systems-status"><i/> Systems Operational</span></div><div className="tezz-footer-gradient" aria-hidden="true"/></footer>
+          <footer className="tezz-site-footer speed-landing-footer"><div className="tezz-footer-main"><div className="tezz-footer-brand"><a className="tezz-logo" href="/"><img className="tezz-brand-image" src="/tezz-connect-logo.webp?v=20261126" alt="TEZZ CONNECT"/></a><p>Fast, clear insights into your internet connection.</p><small>Made in India</small><nav className="tezz-footer-social" aria-label="TEZZ CONNECT social media"><a href="https://www.facebook.com/share/1AFf4QMYHc/" target="_blank" rel="noopener noreferrer" aria-label="TEZZ CONNECT on Facebook"><Facebook size={19} aria-hidden="true" /></a><a href="https://www.instagram.com/tezzconnect/" target="_blank" rel="noopener noreferrer" aria-label="TEZZ CONNECT on Instagram"><Instagram size={19} aria-hidden="true" /></a></nav></div><div className="tezz-footer-links"><div><strong>Explore</strong><a href="/">Home</a><a href="/#tezz-speed-test">Speed Test</a><a href="/internet-doctor">Internet Doctor</a><a href="/tools">Network Tools</a></div><div><strong>Discover</strong><a href="/global-network">Global Network</a><a href="/news">Live Internet News</a><a href="/blog/">Blog</a><a href="/guides/">Internet Knowledge Hub</a><a href="/about">About Us</a><a href="/contact">Contact Us</a></div><div><strong>Legal</strong><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-use">Terms &amp; Disclaimer</a><a href="/cookie-policy/">Cookie Policy</a><a href="/affiliate-disclosure/">Affiliate Disclosure</a></div></div></div><div className="tezz-footer-bottom"><span>© 2026 TEZZCONNECT. All rights reserved.</span><span className="tezz-systems-status"><i/> Systems Operational</span></div><div className="tezz-footer-gradient" aria-hidden="true"/></footer>
         </main>
       </div>
     )
