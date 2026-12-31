@@ -7590,3 +7590,10 @@ body:has(.speed-landing-shell) [data-testid*="cookie-settings" i]{
 .speed-landing-test-note{margin:20px 0 0;padding-top:16px;border-top:1px solid #f1e5dc;color:#77717a;font-size:11px;line-height:1.7}
 @media(max-width:760px){.speed-landing-shell .speed-landing-intro{margin-bottom:22px;padding:0 3px}.speed-landing-shell .speed-landing-intro p{font-size:13px}.speed-landing-value,.speed-landing-how{margin:30px auto}.speed-landing-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.speed-landing-metric-grid article{padding:14px 12px}.speed-landing-how{padding:20px 16px}.speed-landing-how ol{grid-template-columns:1fr;gap:16px}.speed-landing-section-heading p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.speed-landing-primary-cta{transition:none}}
+
+
+/* Official TEZZ CONNECT social profile links in the footer. */
+.tezz-footer-social{display:flex;align-items:center;gap:10px;margin-top:14px}
+.tezz-footer-social a{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #E4E4E7;border-radius:50%;color:#18181B!important;background:#FFFFFF;text-decoration:none;transition:color .15s ease,border-color .15s ease,background .15s ease}
+.tezz-footer-social a:hover,.tezz-footer-social a:focus-visible{color:#EF4444!important;border-color:#EF4444;background:#FFF7ED;outline-offset:3px}
+.tezz-footer-social a:focus-visible{outline:2px solid #EF4444}
